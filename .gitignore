@@ -34,3 +34,8 @@ wheels/
 
 # Streamlit
 .streamlit/
+
+# Portable tools
+mingit/
+mingit.zip
+
