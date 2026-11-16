@@ -1,0 +1,16 @@
+{
+    "sample_rate": 22050,
+    "duration_seconds": 5.0,
+    "target_samples": 110250,
+    "n_mels": 64,
+    "n_fft": 1024,
+    "hop_length": 512,
+    "f_min": 20.0,
+    "f_max": 11025.0,
+    "time_steps": 216,
+    "input_shape": [
+        64,
+        216,
+        1
+    ]
+}

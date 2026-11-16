@@ -1,0 +1,37 @@
+{
+    "description": "Controlled synthetic Gaussian noise injection across 16 classes (Test Fold 5, 128 samples)",
+    "results": [
+        {
+            "snr_db": "Clean",
+            "label": "Clean (No Noise)",
+            "accuracy": 0.7969,
+            "accuracy_percentage": 79.69,
+            "macro_f1": 0.7803,
+            "macro_f1_percentage": 78.03
+        },
+        {
+            "snr_db": 20.0,
+            "label": "20 dB SNR",
+            "accuracy": 0.6328,
+            "accuracy_percentage": 63.28,
+            "macro_f1": 0.5907,
+            "macro_f1_percentage": 59.07
+        },
+        {
+            "snr_db": 10.0,
+            "label": "10 dB SNR",
+            "accuracy": 0.6328,
+            "accuracy_percentage": 63.28,
+            "macro_f1": 0.6156,
+            "macro_f1_percentage": 61.56
+        },
+        {
+            "snr_db": 5.0,
+            "label": "5 dB SNR",
+            "accuracy": 0.5234,
+            "accuracy_percentage": 52.34,
+            "macro_f1": 0.5225,
+            "macro_f1_percentage": 52.25
+        }
+    ]
+}

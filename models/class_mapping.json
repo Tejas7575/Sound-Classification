@@ -1,0 +1,206 @@
+{
+    "class_to_idx": {
+        "car_horn": 0,
+        "cat": 1,
+        "cow": 2,
+        "crow": 3,
+        "dog": 4,
+        "footsteps": 5,
+        "frog": 6,
+        "glass_breaking": 7,
+        "helicopter": 8,
+        "pig": 9,
+        "rain": 10,
+        "rooster": 11,
+        "sea_waves": 12,
+        "sheep": 13,
+        "siren": 14,
+        "thunderstorm": 15
+    },
+    "idx_to_class": {
+        "0": "car_horn",
+        "1": "cat",
+        "2": "cow",
+        "3": "crow",
+        "4": "dog",
+        "5": "footsteps",
+        "6": "frog",
+        "7": "glass_breaking",
+        "8": "helicopter",
+        "9": "pig",
+        "10": "rain",
+        "11": "rooster",
+        "12": "sea_waves",
+        "13": "sheep",
+        "14": "siren",
+        "15": "thunderstorm"
+    },
+    "classes": [
+        "car_horn",
+        "cat",
+        "cow",
+        "crow",
+        "dog",
+        "footsteps",
+        "frog",
+        "glass_breaking",
+        "helicopter",
+        "pig",
+        "rain",
+        "rooster",
+        "sea_waves",
+        "sheep",
+        "siren",
+        "thunderstorm"
+    ],
+    "animal_classes": [
+        "dog",
+        "cat",
+        "cow",
+        "pig",
+        "rooster",
+        "frog",
+        "sheep",
+        "crow"
+    ],
+    "environmental_classes": [
+        "car_horn",
+        "siren",
+        "glass_breaking",
+        "rain",
+        "thunderstorm",
+        "sea_waves",
+        "footsteps",
+        "helicopter"
+    ],
+    "display_metadata": {
+        "dog": {
+            "label": "Dog Bark",
+            "group": "Animal Sounds",
+            "icon": "\ud83d\udc15",
+            "color": "#FF9F43",
+            "desc": "Short, repetitive acoustic bursts with harmonic resonance in the mid-frequency range (~500 Hz - 2.5 kHz).",
+            "acoustic_profile": "Mid-frequency transient bursts with pitch variation"
+        },
+        "cat": {
+            "label": "Cat Meow",
+            "group": "Animal Sounds",
+            "icon": "\ud83d\udc31",
+            "color": "#FECA57",
+            "desc": "High-pitched tonal vocalizations with distinct rising or falling formant trajectories (~700 Hz - 4 kHz).",
+            "acoustic_profile": "Harmonic tonal contours with gradual pitch inflection"
+        },
+        "cow": {
+            "label": "Cow Moo",
+            "group": "Animal Sounds",
+            "icon": "\ud83d\udc04",
+            "color": "#8395A7",
+            "desc": "Low-frequency, sustained resonant moos with rich sub-harmonics (~100 Hz - 800 Hz).",
+            "acoustic_profile": "Deep low-frequency sustained vowel-like formants"
+        },
+        "pig": {
+            "label": "Pig Oink / Grunt",
+            "group": "Animal Sounds",
+            "icon": "\ud83d\udc16",
+            "color": "#FF6B81",
+            "desc": "Short guttural grunts or high-pitched squeals with irregular harmonic spacing (~200 Hz - 3 kHz).",
+            "acoustic_profile": "Broadband guttural bursts and nasal formants"
+        },
+        "rooster": {
+            "label": "Rooster Crow",
+            "group": "Animal Sounds",
+            "icon": "\ud83d\udc13",
+            "color": "#FF4757",
+            "desc": "High-energy, multi-syllabic crowing with prominent sharp harmonics (~1 kHz - 5 kHz).",
+            "acoustic_profile": "Multi-phase high-amplitude harmonic lines"
+        },
+        "frog": {
+            "label": "Frog Croak",
+            "group": "Animal Sounds",
+            "icon": "\ud83d\udc38",
+            "color": "#2ED573",
+            "desc": "Pulsed, rhythmic clicking or low croaking tones with repeated temporal signatures (~300 Hz - 2 kHz).",
+            "acoustic_profile": "Rhythmic low-rate acoustic pulses / chirps"
+        },
+        "sheep": {
+            "label": "Sheep Bleat",
+            "group": "Animal Sounds",
+            "icon": "\ud83d\udc11",
+            "color": "#F1F2F6",
+            "desc": "Tremulous, vibrato-like vocalizations with modulated mid frequencies (~400 Hz - 2.5 kHz).",
+            "acoustic_profile": "Amplitude-modulated vibrato formants"
+        },
+        "crow": {
+            "label": "Crow Caw",
+            "group": "Animal Sounds",
+            "icon": "\ud83e\udd85",
+            "color": "#57606F",
+            "desc": "Harsh, raspy vocalizations with dense harmonic sidebands and rapid onset (~800 Hz - 4 kHz).",
+            "acoustic_profile": "Harsh broadband nasal harmonics with steep decay"
+        },
+        "car_horn": {
+            "label": "Car Horn",
+            "group": "Environmental Sounds",
+            "icon": "\ud83d\ude97",
+            "color": "#0ABDE3",
+            "desc": "Dual-tone harmonic acoustic blast designed for alert signaling (~1 kHz - 4 kHz).",
+            "acoustic_profile": "Stationary dual-frequency tone with sharp onset"
+        },
+        "siren": {
+            "label": "Emergency Siren",
+            "group": "Environmental Sounds",
+            "icon": "\ud83d\udea8",
+            "color": "#EE5253",
+            "desc": "Periodic wailing frequency modulation characteristic of police or ambulance sirens (~600 Hz - 1.8 kHz).",
+            "acoustic_profile": "Sinusoidal frequency modulation over time"
+        },
+        "glass_breaking": {
+            "label": "Glass Breaking",
+            "group": "Environmental Sounds",
+            "icon": "\ud83d\udd28",
+            "color": "#10AC84",
+            "desc": "Extremely sharp, high-frequency impact transient followed by a cascade of brittle shards (~3.5 kHz - 11 kHz).",
+            "acoustic_profile": "Broadband impulse transient with high-frequency scatter"
+        },
+        "rain": {
+            "label": "Rain Falling",
+            "group": "Environmental Sounds",
+            "icon": "\ud83c\udf27\ufe0f",
+            "color": "#54A0FF",
+            "desc": "Continuous broadband noise resembling colored/pink noise with subtle droplet impacts (~200 Hz - 8 kHz).",
+            "acoustic_profile": "Continuous stationary diffuse noise with low crest factor"
+        },
+        "thunderstorm": {
+            "label": "Thunderstorm",
+            "group": "Environmental Sounds",
+            "icon": "\u26a1",
+            "color": "#5F27CD",
+            "desc": "Deep, low-frequency rumble accompanied by explosive claps with extended acoustic decay (~20 Hz - 500 Hz).",
+            "acoustic_profile": "High-energy low-frequency boom with reverberant tail"
+        },
+        "sea_waves": {
+            "label": "Sea Waves",
+            "group": "Environmental Sounds",
+            "icon": "\ud83c\udf0a",
+            "color": "#00D2D3",
+            "desc": "Periodic swell and wash of ocean water with surging energy and cyclical envelopment (~50 Hz - 4 kHz).",
+            "acoustic_profile": "Low-frequency periodic swells with turbulent crests"
+        },
+        "footsteps": {
+            "label": "Footsteps",
+            "group": "Environmental Sounds",
+            "icon": "\ud83d\udc63",
+            "color": "#C8D6E5",
+            "desc": "Rhythmic, low-to-mid frequency transient thumps with regular pacing (~80 Hz - 1.5 kHz).",
+            "acoustic_profile": "Periodic low-frequency impact spikes with short decay"
+        },
+        "helicopter": {
+            "label": "Helicopter",
+            "group": "Environmental Sounds",
+            "icon": "\ud83d\ude81",
+            "color": "#FF9F1A",
+            "desc": "Low-frequency 'blade slap' rotor beat with distinct fundamental repetition rate (~10 Hz - 600 Hz).",
+            "acoustic_profile": "Highly regular low-frequency acoustic blade pulsations"
+        }
+    }
+}

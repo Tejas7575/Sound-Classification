@@ -1,0 +1,47 @@
+{
+    "total_target_samples": 640,
+    "total_classes": 16,
+    "classes": [
+        "car_horn",
+        "cat",
+        "cow",
+        "crow",
+        "dog",
+        "footsteps",
+        "frog",
+        "glass_breaking",
+        "helicopter",
+        "pig",
+        "rain",
+        "rooster",
+        "sea_waves",
+        "sheep",
+        "siren",
+        "thunderstorm"
+    ],
+    "animal_classes_count": 8,
+    "environmental_classes_count": 8,
+    "class_counts": {
+        "car_horn": 40,
+        "cat": 40,
+        "cow": 40,
+        "crow": 40,
+        "dog": 40,
+        "footsteps": 40,
+        "frog": 40,
+        "glass_breaking": 40,
+        "helicopter": 40,
+        "pig": 40,
+        "rain": 40,
+        "rooster": 40,
+        "sea_waves": 40,
+        "sheep": 40,
+        "siren": 40,
+        "thunderstorm": 40
+    },
+    "folds": {
+        "train (folds 1,2,3)": 384,
+        "validation (fold 4)": 128,
+        "test (fold 5)": 128
+    }
+}
