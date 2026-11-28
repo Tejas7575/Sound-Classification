@@ -1,1 +1,108 @@
-[]
+[
+  {
+    "timestamp": "2026-11-25 19:40:05",
+    "source_name": "Audio Source",
+    "predicted_class": "siren",
+    "predicted_label": "Emergency Siren",
+    "predicted_icon": "\ud83d\udea8",
+    "confidence_percentage": 99.31,
+    "is_uncertain": false,
+    "inference_time_ms": 3.06,
+    "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
+    "top_5": [
+      {
+        "category": "siren",
+        "label": "Emergency Siren",
+        "group": "Environmental Sounds",
+        "icon": "\ud83d\udea8",
+        "probability": 0.9931,
+        "percentage": 99.31
+      },
+      {
+        "category": "rooster",
+        "label": "Rooster Crow",
+        "group": "Animal Sounds",
+        "icon": "\ud83d\udc13",
+        "probability": 0.0052,
+        "percentage": 0.52
+      },
+      {
+        "category": "car_horn",
+        "label": "Car Horn",
+        "group": "Environmental Sounds",
+        "icon": "\ud83d\ude97",
+        "probability": 0.0012,
+        "percentage": 0.12
+      },
+      {
+        "category": "dog",
+        "label": "Dog Bark",
+        "group": "Animal Sounds",
+        "icon": "\ud83d\udc15",
+        "probability": 0.0003,
+        "percentage": 0.03
+      },
+      {
+        "category": "helicopter",
+        "label": "Helicopter",
+        "group": "Environmental Sounds",
+        "icon": "\ud83d\ude81",
+        "probability": 0.0001,
+        "percentage": 0.01
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-11-25 19:40:05",
+    "source_name": "Audio Source",
+    "predicted_class": "footsteps",
+    "predicted_label": "Footsteps",
+    "predicted_icon": "\ud83d\udc63",
+    "confidence_percentage": 65.88,
+    "is_uncertain": true,
+    "inference_time_ms": 3.1,
+    "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
+    "top_5": [
+      {
+        "category": "footsteps",
+        "label": "Footsteps",
+        "group": "Environmental Sounds",
+        "icon": "\ud83d\udc63",
+        "probability": 0.6588,
+        "percentage": 65.88
+      },
+      {
+        "category": "car_horn",
+        "label": "Car Horn",
+        "group": "Environmental Sounds",
+        "icon": "\ud83d\ude97",
+        "probability": 0.1348,
+        "percentage": 13.48
+      },
+      {
+        "category": "glass_breaking",
+        "label": "Glass Breaking",
+        "group": "Environmental Sounds",
+        "icon": "\ud83d\udd28",
+        "probability": 0.1147,
+        "percentage": 11.47
+      },
+      {
+        "category": "dog",
+        "label": "Dog Bark",
+        "group": "Animal Sounds",
+        "icon": "\ud83d\udc15",
+        "probability": 0.0751,
+        "percentage": 7.51
+      },
+      {
+        "category": "helicopter",
+        "label": "Helicopter",
+        "group": "Environmental Sounds",
+        "icon": "\ud83d\ude81",
+        "probability": 0.0049,
+        "percentage": 0.49
+      }
+    ]
+  }
+]
