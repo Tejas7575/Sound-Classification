@@ -1,11 +1,11 @@
-"""Environmental Sound Intelligence - Professional Streamlit Dashboard.
+"""Environmental Sound Intelligence - Noise-Robust 50-Class Multi-Label Dashboard.
 
-16-Class Explainable Environmental Sound Classification System Using Lightweight Deep Learning for Edge Devices.
-College Mini-Project - 5th Semester Computer Science (AI & ML).
+Offline-ready Streamlit application supporting GPU DirectML acceleration with
+automatic CPU fallback (ONNX Runtime / TFLite / Keras), multi-label sound detection,
+sound-in-the-middle-of-noise localization, closest-match F1 scoring, and Grad-CAM XAI.
 """
 
 import csv
-from datetime import datetime
 import html
 import io
 import json
@@ -14,22 +14,23 @@ from typing import Dict, List, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
-import streamlit as st
 import soundfile as sf
+import streamlit as st
 
 import config
+from src.download_data import ensure_esc50_audio_file
 from src.explainability import overlay_heatmap_on_spectrogram
 from src.gpu_utils import get_gpu_telemetry, is_directml_available
+from src.noise_testing import add_gaussian_noise
 from src.predict import (
     clear_prediction_history,
     get_model_size_mb,
     get_prediction_history,
-    load_class_mapping,
+    load_thresholds_and_f1,
     predict_sound,
 )
-from src.preprocessing import preprocess_audio
+from src.preprocessing import normalize_audio, preprocess_audio
 
-# Page Configuration
 st.set_page_config(
     page_title="Environmental Sound Intelligence",
     page_icon="🎧",
@@ -37,7 +38,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Custom Professional Dark Theme Styling
 CUSTOM_CSS = """
 <style>
     .main {
@@ -71,13 +71,13 @@ CUSTOM_CSS = """
         border-color: #38bdf8;
     }
     .metric-value {
-        font-size: 1.85rem;
+        font-size: 1.75rem;
         font-weight: 800;
         color: #38bdf8;
         line-height: 1.2;
     }
     .metric-label {
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         color: #94a3b8;
@@ -91,7 +91,7 @@ CUSTOM_CSS = """
         color: white;
         padding: 14px 24px;
         border-radius: 12px;
-        font-size: 1.4rem;
+        font-size: 1.35rem;
         font-weight: 700;
         margin-bottom: 12px;
         box-shadow: 0 0 25px rgba(2, 132, 199, 0.4);
@@ -139,12 +139,24 @@ CUSTOM_CSS = """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
-# Helper Functions
-def get_cached_metrics():
-    """Load evaluation metrics if available."""
+@st.cache_data(ttl=30)
+def get_cached_metrics() -> Optional[Dict]:
+    """Load Fold 5 evaluation metrics if available."""
     if config.METRICS_PATH.exists():
         try:
-            with open(config.METRICS_PATH, "r") as f:
+            with open(config.METRICS_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return None
+
+
+@st.cache_data(ttl=30)
+def get_cached_noise_metrics() -> Optional[Dict]:
+    """Load Fold 5 noise robustness metrics if available."""
+    if config.NOISE_METRICS_PATH.exists():
+        try:
+            with open(config.NOISE_METRICS_PATH, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
             pass
@@ -177,26 +189,27 @@ def plot_waveform_figure(audio: np.ndarray, sr: int = config.SAMPLE_RATE):
     return fig
 
 
-def plot_top_predictions_figure(
-    top_5: List[Dict],
-    figsize: Tuple[float, float] = (6, 2.8),
-):
-    """Generate horizontal bar chart figure for top candidate predictions."""
+def plot_top_predictions_figure(top_5: List[Dict], figsize: Tuple[float, float] = (6, 2.8)):
+    """Generate horizontal bar chart figure for top candidate matches."""
     fig, ax = plt.subplots(figsize=figsize)
     fig.patch.set_facecolor("#0b0f19")
     ax.set_facecolor("#0b0f19")
 
     reversed_items = list(reversed(top_5))
-    labels = [f"{r['icon']} {r['label']}" for r in reversed_items]
+    labels = [
+        f"{r['icon']} {r['label']}"
+        + (f" (F1 {r['class_f1_pct']}%)" if r.get("class_f1_pct") is not None else "")
+        for r in reversed_items
+    ]
     scores = [r["percentage"] for r in reversed_items]
 
     bars = ax.barh(labels, scores, color="#38bdf8", height=0.55)
     if len(bars) > 0:
-        bars[-1].set_color("#0284c7")  # Highlight top choice
+        bars[-1].set_color("#0284c7")
 
-    ax.set_xlim([0, 105])
-    ax.set_xlabel("Probability (%)", color="#94a3b8", fontsize=9)
-    ax.tick_params(colors="#cbd5e1", labelsize=9)
+    ax.set_xlim([0, 108])
+    ax.set_xlabel("Match Score (%)", color="#94a3b8", fontsize=9)
+    ax.tick_params(colors="#cbd5e1", labelsize=8.5)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_color("#1e293b")
@@ -221,6 +234,7 @@ def plot_top_predictions_figure(
     return fig
 
 
+@st.cache_data(ttl=60)
 def load_fold5_samples_by_category(csv_path: Path) -> Dict[str, List[str]]:
     """Load Fold 5 benchmark audio filenames grouped by category from CSV."""
     grouped: Dict[str, List[str]] = {}
@@ -232,6 +246,260 @@ def load_fold5_samples_by_category(csv_path: Path) -> Dict[str, List[str]]:
                 if cat and filename:
                     grouped.setdefault(cat, []).append(filename)
     return grouped
+
+
+def inject_synthetic_environment_noise(
+    audio: np.ndarray,
+    snr_db: float,
+    noise_type: str = "pink",
+    sr: int = config.SAMPLE_RATE,
+) -> np.ndarray:
+    """Mix controlled ambient pink or white Gaussian noise at a target SNR (dB)."""
+    if noise_type == "white":
+        return add_gaussian_noise(audio, snr_db=snr_db)
+    sig_power = float(np.mean(np.square(audio)))
+    if sig_power < 1e-10:
+        return audio
+    rng = np.random.default_rng(config.RANDOM_SEED)
+    white = rng.normal(0.0, 1.0, size=len(audio))
+    freqs = np.fft.rfftfreq(len(white), 1.0 / sr)
+    pink = np.fft.irfft(np.fft.rfft(white) / (np.maximum(freqs, 20.0) ** 0.5), n=len(audio))
+    pink = pink / (float(np.sqrt(np.mean(np.square(pink)))) + 1e-10)
+    noise_power = sig_power / (10.0 ** (snr_db / 10.0))
+    return normalize_audio((audio + pink * np.sqrt(noise_power)).astype(np.float32))
+
+
+def embed_sound_in_middle_of_noise(
+    audio: np.ndarray,
+    snr_db: float,
+    noise_type: str = "pink",
+    offset_sec: float = 1.7,
+    burst_sec: float = 1.6,
+    sr: int = config.SAMPLE_RATE,
+) -> np.ndarray:
+    """Extract active foreground sound burst and bury it inside 5.0s of background noise."""
+    win = min(len(audio), int(burst_sec * sr))
+    cs = np.concatenate([[0.0], np.cumsum(audio.astype(np.float64) ** 2)])
+    best_s = int(np.argmax(cs[win:] - cs[:-win]))
+    burst = audio[best_s : best_s + win].copy()
+
+    fade = min(int(0.025 * sr), len(burst) // 6)
+    if fade > 4:
+        w = 0.5 * (1.0 - np.cos(np.linspace(0.0, np.pi, fade, dtype=np.float32)))
+        burst[:fade] *= w
+        burst[-fade:] *= w[::-1]
+
+    rng = np.random.default_rng(config.RANDOM_SEED + 7)
+    white = rng.normal(0.0, 1.0, size=config.TARGET_SAMPLES).astype(np.float32)
+    if noise_type == "white":
+        noise = white
+    else:
+        freqs = np.fft.rfftfreq(len(white), 1.0 / sr)
+        noise = np.fft.irfft(np.fft.rfft(white) / (np.maximum(freqs, 20.0) ** 0.5), n=len(white)).astype(np.float32)
+
+    p_b = float(np.mean(burst ** 2)) + 1e-10
+    p_n = float(np.mean(noise ** 2)) + 1e-10
+    scale = float(np.sqrt(p_b / (p_n * (10.0 ** (snr_db / 10.0)))))
+    composite = (noise * scale).astype(np.float32)
+    offset = min(max(0, int(offset_sec * sr)), max(0, len(composite) - win))
+    composite[offset : offset + win] += burst
+    return normalize_audio(composite)
+
+
+def render_detected_sounds_chips(res: Dict) -> None:
+    """Render simultaneous multi-label detections and closest-match F1 status."""
+    detected = res.get("detected_sounds", [])
+    status = res.get("match_status", "Exact Match")
+    if detected:
+        chips = []
+        for d in detected[:5]:
+            f1_txt = f" • F1 {d['class_f1_pct']}%" if d.get("class_f1_pct") is not None else ""
+            win_txt = f" • ⏱️ {d['active_time_window']}" if d.get("active_time_window") else ""
+            chips.append(
+                f"<span style='background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); "
+                f"padding: 5px 10px; border-radius: 8px; color: #86efac; font-size: 0.82rem; font-weight: 600;'>"
+                f"{d['icon']} {html.escape(d['label'])}: <strong>{d['percentage']}%</strong>{f1_txt}{win_txt}</span>"
+            )
+        st.markdown(
+            f"<div style='margin: 6px 0 12px 0; display: flex; gap: 8px; flex-wrap: wrap;'>{''.join(chips)}</div>",
+            unsafe_allow_html=True,
+        )
+    else:
+        top1 = res["top_5"][0] if res.get("top_5") else None
+        f1_txt = f" (Class F1: {top1['class_f1_pct']}%)" if top1 and top1.get("class_f1_pct") is not None else ""
+        closest_lbl = f"{top1['icon']} {top1['label']} ({top1['percentage']}%{f1_txt})" if top1 else "None"
+        st.markdown(
+            f"<div style='margin: 6px 0 12px 0;'>"
+            f"<span style='background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.4); "
+            f"padding: 5px 10px; border-radius: 8px; color: #fef08a; font-size: 0.82rem;'>"
+            f"🏷️ Status: <strong>{html.escape(status)}</strong> • Closest Match: <strong>{html.escape(closest_lbl)}</strong>"
+            f"</span></div>",
+            unsafe_allow_html=True,
+        )
+
+
+def render_environment_and_timeline(res: Dict, show_audio_compare: bool = True) -> None:
+    """Render SNR diagnostics, before/after denoised audio comparison, and 2s timeline scan."""
+    env = res.get("environment_metrics", {})
+    if env:
+        snr_db = env.get("estimated_snr_db", 0.0)
+        quality = env.get("environment_quality", "Unknown")
+        active_pct = env.get("active_ratio_pct", 0.0)
+        reduction_db = env.get("noise_reduction_db", 0.0)
+        mode_lbl = {"auto": "Auto Adaptive", "noisy": "Noisy Place", "clean": "Studio Raw"}.get(
+            res.get("noise_mode", "auto"), "Auto"
+        )
+        q_color = "#34d399" if quality == "Clean" else ("#facc15" if quality == "Moderate Noise" else "#f87171")
+        room_badge = (
+            "<span style='background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); "
+            "padding: 3px 8px; border-radius: 6px; color: #34d399;'>🎧 Room Profile Active</span>"
+            if env.get("used_room_noise_profile")
+            else ""
+        )
+        tiled_badge = (
+            "<span style='background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); "
+            "padding: 3px 8px; border-radius: 6px; color: #38bdf8;'>🔁 Short Clip Looped</span>"
+            if env.get("short_clip_tiled")
+            else ""
+        )
+        st.markdown(
+            f"""
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 10px 0; font-size: 0.8rem;">
+                <span style="background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; padding: 3px 8px; border-radius: 6px; color: {q_color};">
+                    📶 Est. SNR: <strong>{snr_db} dB</strong> ({html.escape(str(quality))})
+                </span>
+                <span style="background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; padding: 3px 8px; border-radius: 6px; color: #cbd5e1;">
+                    🎚️ Mode: <strong>{mode_lbl}</strong>
+                </span>
+                <span style="background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; padding: 3px 8px; border-radius: 6px; color: #cbd5e1;">
+                    🔇 Denoise: <strong>-{reduction_db} dB</strong> • Active: <strong>{active_pct}%</strong>
+                </span>
+                {room_badge}
+                {tiled_badge}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    if show_audio_compare and res.get("noise_mode", "auto") != "clean" and res.get("original_waveform") is not None:
+        c_a1, c_a2 = st.columns(2)
+        with c_a1:
+            st.caption("🎙️ Original Input Audio")
+            st.audio(audio_to_wav_bytes(res["original_waveform"]), format="audio/wav")
+        with c_a2:
+            st.caption("✨ Preprocessed / Cleaned Audio (Model Input)")
+            st.audio(audio_to_wav_bytes(res["audio_waveform"]), format="audio/wav")
+
+    timeline = res.get("segment_predictions", [])
+    if timeline:
+        st.markdown("#### 🕒 Temporal Event Scan (2.0s Sliding Windows)")
+        cols = st.columns(len(timeline))
+        for col, seg in zip(cols, timeline):
+            with col:
+                border = "#38bdf8" if seg["category"] == res.get("predicted_class") else "#334155"
+                st.markdown(
+                    f"""
+                    <div style="background: #131c2e; border: 1px solid {border}; border-radius: 8px; padding: 8px; text-align: center;">
+                        <div style="font-size: 0.72rem; color: #94a3b8;">{html.escape(seg['time_range'])}</div>
+                        <div style="font-size: 1.35rem; margin: 2px 0;">{seg['icon']}</div>
+                        <div style="font-size: 0.78rem; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {html.escape(seg['label'])}
+                        </div>
+                        <div style="font-size: 0.72rem; color: #38bdf8;">{seg['confidence_percentage']}%</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+
+def render_prediction_summary_card(res: Dict) -> None:
+    """Render prediction badge, F1/confidence/latency/device pills, and waveform figure."""
+    status = res.get("match_status", "Exact Match")
+    sub_hdr = f"{res['predicted_group']} • {status}"
+    st.markdown(
+        f"""
+        <div class="pred-badge">
+            <span style="font-size: 2.2rem;">{res['predicted_icon']}</span>
+            <div>
+                <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85;">
+                    {html.escape(sub_hdr)}
+                </div>
+                <div style="font-size: 1.75rem; line-height: 1.1;">{html.escape(res['predicted_label'])}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    dev_label = res.get("compute_device", "CPU")
+    is_gpu = "GPU" in dev_label or "RTX" in dev_label or "DirectML" in dev_label and "Fallback" not in dev_label
+    dev_badge = f"🎮 {html.escape(dev_label)}" if is_gpu else f"⚡ {html.escape(dev_label)}"
+    f1_val = res.get("predicted_class_f1_pct")
+    f1_pill = (
+        f"<span style='background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); "
+        f"padding: 4px 8px; border-radius: 6px; color: #fbbf24;'>Class F1: <strong>{f1_val}%</strong></span>"
+        if f1_val is not None
+        else ""
+    )
+    st.markdown(
+        f"""
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; margin-bottom: 8px; font-size: 0.82rem;">
+            <span style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 8px; border-radius: 6px; color: #38bdf8;">
+                Match Score: <strong>{res['confidence_percentage']}%</strong>
+            </span>
+            {f1_pill}
+            <span style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 8px; border-radius: 6px; color: #34d399;">
+                ⚡ Latency: <strong>{res['inference_time_ms']} ms</strong>
+            </span>
+            <span style="background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.35); padding: 4px 8px; border-radius: 6px; color: #c084fc;">
+                {dev_badge}
+            </span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    fig_wave = plot_waveform_figure(res["audio_waveform"])
+    st.pyplot(fig_wave)
+    plt.close(fig_wave)
+
+
+def render_inline_result_section(res: Dict) -> None:
+    """Shared inline result panel for Live Sound Detection and Upload Audio pages."""
+    if res.get("is_uncertain"):
+        st.markdown(
+            f'<div class="callout-warning">⚠️ <strong>{html.escape(res.get("match_status", "Uncertain"))}:</strong> '
+            f'{html.escape(res.get("interpretation", ""))}</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            f'<div class="callout-success">✅ <strong>{html.escape(res.get("match_status", "Match"))}:</strong> '
+            f'{html.escape(res.get("interpretation", ""))}</div>',
+            unsafe_allow_html=True,
+        )
+
+    render_detected_sounds_chips(res)
+
+    col_p1, col_p2 = st.columns([1, 1.3])
+    with col_p1:
+        render_prediction_summary_card(res)
+        st.caption(f"ℹ️ {res.get('out_of_domain_notice')}")
+
+    with col_p2:
+        st.markdown("#### Closest Acoustic Matches & Class F1 Scores")
+        fig_top = plot_top_predictions_figure(res["top_5"], figsize=(6, 2.8))
+        st.pyplot(fig_top)
+        plt.close(fig_top)
+
+        for rank, cand in enumerate(res.get("top_5", []), 1):
+            f1_str = f" | Class F1: `{cand['class_f1_pct']}%`" if cand.get("class_f1_pct") is not None else ""
+            win_str = f" | Active: `{cand['active_time_window']}`" if cand.get("active_time_window") else ""
+            st.write(
+                f"{rank}. {cand['icon']} **{cand['label']}** ({cand['group']}): "
+                f"`{cand['percentage']}%`{f1_str}{win_str}"
+            )
+
+    render_environment_and_timeline(res, show_audio_compare=True)
+    st.info("👉 Open **📊 Prediction Results** to inspect 3-channel Log-Mel/PCEN spectrograms and Grad-CAM heatmaps!")
 
 
 def render_history_table(rows: List[Dict[str, str]]) -> str:
@@ -250,7 +518,7 @@ def render_history_table(rows: List[Dict[str, str]]) -> str:
         bg = "#0f172a" if idx % 2 == 0 else "#131c2e"
         cells = "".join(
             f"<td style='padding: 9px 12px; border-bottom: 1px solid #1e293b; color: #e2e8f0; "
-            f"font-size: 0.88rem; white-space: nowrap;'>{html.escape(str(row.get(h, '')))}</td>"
+            f"font-size: 0.86rem; white-space: nowrap;'>{html.escape(str(row.get(h, '')))}</td>"
             for h in headers
         )
         body_rows.append(f"<tr style='background: {bg};'>{cells}</tr>")
@@ -263,26 +531,34 @@ def render_history_table(rows: List[Dict[str, str]]) -> str:
     )
 
 
-# -------------------------------------------------------------------------
-# State Management with Dynamic Widget Reset
-# -------------------------------------------------------------------------
+# Session State
 if "mic_recorder_key" not in st.session_state:
     st.session_state.mic_recorder_key = 0
+if "noise_recorder_key" not in st.session_state:
+    st.session_state.noise_recorder_key = 0
+if "room_noise_profile_bytes" not in st.session_state:
+    st.session_state.room_noise_profile_bytes = None
 if "prediction_result" not in st.session_state:
     st.session_state.prediction_result = None
 if "current_audio_label" not in st.session_state:
     st.session_state.current_audio_label = None
 
 
-def reset_microphone_state():
-    """Clear previous recording, prediction, and confidence scores to allow immediate re-recording."""
+def reset_microphone_state() -> None:
+    """Clear previous recording, prediction, and confidence scores for immediate retry."""
     st.session_state.mic_recorder_key += 1
     st.session_state.prediction_result = None
     st.session_state.current_audio_label = None
 
 
+def reset_noise_profile_state() -> None:
+    """Clear calibrated ambient room noise recording."""
+    st.session_state.noise_recorder_key += 1
+    st.session_state.room_noise_profile_bytes = None
+
+
 # -------------------------------------------------------------------------
-# Sidebar Navigation (Streamlined)
+# Sidebar
 # -------------------------------------------------------------------------
 with st.sidebar:
     st.markdown(
@@ -293,7 +569,7 @@ with st.sidebar:
                 Environmental Sound<br><span style="color: #38bdf8;">Intelligence</span>
             </h2>
             <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">
-                16-Class Edge Deep Learning
+                50-Class Noise-Robust Multi-Label SED
             </div>
         </div>
         """,
@@ -315,27 +591,28 @@ with st.sidebar:
     )
 
     st.markdown("---")
-    st.markdown("### ⚙️ Hardware & Edge Profile")
+    st.markdown("### ⚙️ Hardware & Offline Profile")
 
     gpu_telemetry = get_gpu_telemetry()
-    if gpu_telemetry.get("available") and is_directml_available():
-        gpu_name = gpu_telemetry.get("name", "NVIDIA RTX 3050 Laptop GPU")
-        temp_c = gpu_telemetry.get("temperature_c", 50)
-        vram_total = gpu_telemetry.get("vram_gb", 4.0)
-        gpu_util = gpu_telemetry.get("gpu_util_pct", 0)
+    dml_ready = is_directml_available()
+    if dml_ready:
+        if gpu_telemetry.get("available"):
+            gpu_name = gpu_telemetry.get("name", "DirectML GPU")
+            gpu_details = (
+                f"VRAM: <strong>{gpu_telemetry.get('vram_gb', 4.0)} GB</strong> • "
+                f"Temp: <strong>{gpu_telemetry.get('temperature_c', 50)}°C</strong> • "
+                f"Load: <strong>{gpu_telemetry.get('gpu_util_pct', 0)}%</strong>"
+            )
+        else:
+            gpu_name = "DirectX 12 GPU (DirectML)"
+            gpu_details = "Hardware telemetry unavailable"
 
         st.markdown(
             f"""
             <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
-                <div style="color: #34d399; font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 6px;">
-                    <span>🎮</span> <span>GPU Accelerated (DirectML)</span>
-                </div>
-                <div style="font-size: 0.84rem; color: #f1f5f9; margin-top: 5px; font-weight: 600;">
-                    {gpu_name}
-                </div>
-                <div style="font-size: 0.77rem; color: #94a3b8; margin-top: 3px;">
-                    VRAM: <strong>{vram_total} GB</strong> • Temp: <strong>{temp_c}°C</strong> • Load: <strong>{gpu_util}%</strong>
-                </div>
+                <div style="color: #34d399; font-weight: 700; font-size: 0.88rem;">🎮 GPU Accelerated (DirectML)</div>
+                <div style="font-size: 0.84rem; color: #f1f5f9; margin-top: 5px; font-weight: 600;">{html.escape(gpu_name)}</div>
+                <div style="font-size: 0.77rem; color: #94a3b8; margin-top: 3px;">{gpu_details}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -343,181 +620,207 @@ with st.sidebar:
 
         compute_mode = st.radio(
             "Compute Acceleration Engine",
-            [
-                "🎮 NVIDIA RTX 3050 (DirectML GPU)",
-                "⚡ Intel Core i5 (CPU oneDNN)",
-            ],
+            ["🎮 DirectML GPU (Auto CPU Fallback)", "⚡ CPU Only (Offline ONNX/TFLite)"],
             index=0,
             key="hardware_engine_selector",
         )
-        st.session_state["compute_device_choice"] = "gpu" if "NVIDIA" in compute_mode else "cpu"
+        st.session_state["compute_device_choice"] = "gpu" if "GPU" in compute_mode else "cpu"
     else:
-        st.markdown("⚡ **Device:** `Intel Core i5 CPU (oneDNN Optimized)`")
+        st.markdown("⚡ **Device:** `CPU Only (Offline ONNX / TFLite)`")
         st.session_state["compute_device_choice"] = "cpu"
 
-    model_ready = config.BEST_MODEL_PATH.exists()
-    model_size = get_model_size_mb()
-    tflite_ready = config.TFLITE_MODEL_PATH.exists()
-    onnx_ready = getattr(config, "ONNX_MODEL_PATH", config.MODELS_DIR / "model.onnx").exists()
-
-    if model_ready:
-        st.markdown("🟢 **Model:** `16-Class MobileNetV2 Adapter`")
-        st.markdown(f"💾 **Keras Model:** `{model_size} MB`")
-        if onnx_ready:
-            onnx_size = round(config.ONNX_MODEL_PATH.stat().st_size / 1024, 1)
-            st.markdown(f"🚀 **ONNX GPU Model:** `{onnx_size} KB`")
-        if tflite_ready:
-            tf_size = round(config.TFLITE_MODEL_PATH.stat().st_size / 1024, 1)
-            st.markdown(f"⚡ **TFLite Model:** `{tf_size} KB`")
-        st.markdown("🎯 **Scope:** `16 ESC-50 Categories`")
+    st.markdown("---")
+    st.markdown("### 🎚️ Noise & Environment Mode")
+    noise_label = st.radio(
+        "Acoustic Preprocessing Profile",
+        [
+            "🧠 Auto (Adaptive PCEN + TTA)",
+            "🏙️ Noisy Place (Strong Denoise + TTA)",
+            "🎙️ Studio / Clean (Raw)",
+        ],
+        index=0,
+        key="noise_mode_selector",
+    )
+    if "Noisy Place" in noise_label:
+        st.session_state["noise_mode_choice"] = "noisy"
+    elif "Studio" in noise_label:
+        st.session_state["noise_mode_choice"] = "clean"
     else:
-        st.markdown("🟡 **Model Status:** `Training in progress...`")
+        st.session_state["noise_mode_choice"] = "auto"
+
+    onnx_ready = config.ONNX_MODEL_PATH.exists()
+    keras_ready = config.BEST_MODEL_PATH.exists()
+    tflite_ready = config.TFLITE_MODEL_PATH.exists()
+    _, _, _, macro_f1_sidebar = load_thresholds_and_f1()
+
+    if keras_ready or onnx_ready or tflite_ready:
+        st.markdown("🟢 **Model:** `50-Class MobileNetV2-SED`")
+        if macro_f1_sidebar is not None:
+            st.markdown(f"📈 **Macro F1-Score:** `{macro_f1_sidebar}%`")
+        if onnx_ready:
+            onnx_mb = round(config.ONNX_MODEL_PATH.stat().st_size / (1024 * 1024), 2)
+            st.markdown(f"🚀 **ONNX SED:** `{onnx_mb} MB`")
+        if tflite_ready:
+            tf_mb = round(config.TFLITE_MODEL_PATH.stat().st_size / (1024 * 1024), 2)
+            st.markdown(f"⚡ **TFLite Edge:** `{tf_mb} MB`")
+        if keras_ready:
+            st.markdown(f"💾 **Keras Model:** `{get_model_size_mb()} MB`")
+        st.markdown("🎯 **Scope:** `50 ESC-50 Classes • Multi-Label`")
+    else:
+        st.markdown("🟡 **Model Status:** `Training required`")
 
     st.markdown("---")
-    st.caption("College Mini-Project | 5th Sem CS (AI & ML)\nESC-50 Dataset • 100% Local Inference")
+    st.caption("100% Offline Execution • CPU & GPU Ready\nESC-50 50-Class Benchmark")
 
 
 # =========================================================================
 # PAGE 1: HOME DASHBOARD
 # =========================================================================
 if page == "🏠 Home Dashboard":
-    gpu_active = is_directml_available() and get_gpu_telemetry().get("available")
-    hw_badge = "🎮 NVIDIA RTX 3050 GPU ACCELERATED" if gpu_active else "LOCAL CPU INFERENCE"
+    gpu_active = is_directml_available()
+    hw_badge = "🎮 DIRECTML GPU + CPU FALLBACK" if gpu_active else "⚡ OFFLINE CPU READY"
 
     st.markdown(
         f"""
         <div style="margin-bottom: 20px;">
-            <span class="badge-sub">COLLEGE MINI-PROJECT</span>
-            <span class="badge-sub">5TH SEMESTER CS (AI & ML)</span>
-            <span class="badge-sub">16-CLASS SYSTEM</span>
+            <span class="badge-sub">50-CLASS SYSTEM</span>
+            <span class="badge-sub">MULTI-LABEL SED</span>
+            <span class="badge-sub">SOUND-IN-NOISE LOCALIZATION</span>
             <span class="badge-sub">{hw_badge}</span>
-            <h1 style="margin: 8px 0 4px 0; font-size: 2.3rem;">Environmental Sound Intelligence</h1>
-            <p style="color: #94a3b8; font-size: 1.05rem; margin: 0;">
-                Accurate and Explainable Environmental Sound Classification for 16 Animal and Ambient Categories Using Lightweight Deep Learning
+            <h1 style="margin: 8px 0 4px 0; font-size: 2.25rem;">Environmental Sound Intelligence</h1>
+            <p style="color: #94a3b8; font-size: 1.02rem; margin: 0;">
+                Noise-Robust Multi-Label Sound Event Detection with PCEN Acoustic Features, Temporal Attention, F1-Calibrated Closest Matching, and Offline CPU/GPU Execution
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Top Metric Banner
     metrics = get_cached_metrics()
+    noise_m = get_cached_noise_metrics()
     c1, c2, c3, c4 = st.columns(4)
 
-    test_acc_display = f"{metrics['accuracy_percentage']}%" if metrics else "79.7%"
-    macro_f1_display = f"{metrics['macro_f1']*100:.1f}%" if metrics else "78.0%"
-    latency_display = "3.4 ms (GPU)" if gpu_active else (f"{metrics['avg_inference_latency_ms']:.1f} ms" if metrics else "59.8 ms")
-    latency_label = "Avg RTX 3050 Latency" if gpu_active else "Avg CPU Latency"
-    size_display = f"{metrics['model_size_mb']} MB" if metrics else "3.02 MB"
+    acc_disp = f"{metrics['accuracy_percentage']}%" if metrics else "Pending"
+    f1_disp = f"{metrics['macro_f1_percentage']}%" if metrics else "Pending"
+    core16_disp = f"{metrics.get('core_16_accuracy_percentage', 'N/A')}%" if metrics else "Pending"
+    lat_disp = f"{metrics['avg_inference_latency_ms']} ms" if metrics else "N/A"
 
     with c1:
         st.markdown(
-            f'<div class="metric-box"><div class="metric-value">16</div>'
-            f'<div class="metric-label">Sound Categories</div></div>',
+            '<div class="metric-box"><div class="metric-value">50</div>'
+            '<div class="metric-label">ESC-50 Categories</div></div>',
             unsafe_allow_html=True,
         )
     with c2:
         st.markdown(
-            f'<div class="metric-box"><div class="metric-value">8 / 8</div>'
-            f'<div class="metric-label">Animal / Environmental</div></div>',
+            f'<div class="metric-box"><div class="metric-value">{acc_disp}</div>'
+            '<div class="metric-label">50-Class Fold 5 Acc</div></div>',
             unsafe_allow_html=True,
         )
     with c3:
         st.markdown(
-            f'<div class="metric-box"><div class="metric-value">{test_acc_display}</div>'
-            f'<div class="metric-label">Test Set Accuracy</div></div>',
+            f'<div class="metric-box"><div class="metric-value">{f1_disp}</div>'
+            '<div class="metric-label">Macro F1-Score</div></div>',
             unsafe_allow_html=True,
         )
     with c4:
         st.markdown(
-            f'<div class="metric-box"><div class="metric-value">{latency_display}</div>'
-            f'<div class="metric-label">{latency_label}</div></div>',
+            f'<div class="metric-box"><div class="metric-value">{core16_disp}</div>'
+            '<div class="metric-label">Core-16 Benchmark Acc</div></div>',
             unsafe_allow_html=True,
         )
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    if metrics or noise_m:
+        st.markdown("<br>", unsafe_allow_html=True)
+        col_b1, col_b2 = st.columns(2)
+        with col_b1:
+            ov_f1 = metrics.get("multilabel_overlap_micro_f1_pct", "N/A") if metrics else "N/A"
+            ov_top3 = metrics.get("multilabel_both_in_top3_pct", "N/A") if metrics else "N/A"
+            rej = metrics.get("pure_noise_rejection_pct", "N/A") if metrics else "N/A"
+            st.markdown(
+                f"""
+                <div class="esi-card" style="border-left: 4px solid #38bdf8;">
+                    <h3 style="margin-top: 0; color: #38bdf8;">🎯 Multi-Label & Noise Rejection</h3>
+                    <p style="color: #cbd5e1; font-size: 0.92rem; margin: 0;">
+                        • <strong>Simultaneous 2-Sound Overlap Micro-F1:</strong> {ov_f1}% (Both in Top-3: {ov_top3}%)<br>
+                        • <strong>Pure Noise / Unmatched Rejection Rate:</strong> {rej}%<br>
+                        • <strong>50-Class Top-3 Recall:</strong> {metrics.get('top3_accuracy_percentage', 'N/A') if metrics else 'N/A'}%
+                        &nbsp;|&nbsp; <strong>Offline CPU Latency:</strong> {lat_disp}
+                    </p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with col_b2:
+            mid_items = noise_m.get("sound_in_middle_of_noise", []) if noise_m else []
+            mid_5 = next((x for x in mid_items if x.get("snr_db") == 5.0), None)
+            if mid_5:
+                fused = mid_5["segment_fused"]
+                mid_txt = (
+                    f"• <strong>Sound-in-Noise (5 dB Mid-Burst, 50-Class):</strong> {fused['accuracy_percentage']}% (Top-3: {fused['top3_percentage']}%)<br>"
+                    f"• <strong>Core-16 Mid-Burst (5 dB):</strong> {fused['core_16_accuracy_percentage']}% (vs 23.44% baseline)"
+                )
+            else:
+                mid_txt = "Run noise_testing.py to inspect mid-noise burst benchmarks."
+            st.markdown(
+                f"""
+                <div class="esi-card" style="border-left: 4px solid #22c55e;">
+                    <h3 style="margin-top: 0; color: #22c55e;">🔊 Sound-in-the-Middle-of-Noise</h3>
+                    <p style="color: #cbd5e1; font-size: 0.92rem; margin: 0;">
+                        {mid_txt}<br>
+                        • <strong>Pipeline:</strong> 3-Ch (Log-Mel + PCEN + Delta) + Attention SED + 2s Sliding Fusion
+                    </p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-    # Quick Access Cards
-    col_q1, col_q2 = st.columns(2)
-    with col_q1:
-        st.markdown(
-            """
-            <div class="esi-card" style="border-left: 4px solid #38bdf8;">
-                <h3 style="margin-top: 0; color: #38bdf8;">🎙️ Live Microphone Detection</h3>
-                <p style="color: #cbd5e1; font-size: 0.95rem;">
-                    Capture live acoustic events using your laptop's built-in microphone, 
-                    view immediate prediction confidence, top alternative candidate sounds, 
-                    and test repeatedly with the <strong>🔄 Retry</strong> button.
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with col_q2:
-        st.markdown(
-            """
-            <div class="esi-card" style="border-left: 4px solid #2ecc71;">
-                <h3 style="margin-top: 0; color: #2ecc71;">📁 Upload Audio Recording</h3>
-                <p style="color: #cbd5e1; font-size: 0.95rem;">
-                    Upload WAV, MP3, OGG, or FLAC recordings or choose from verified ESC-50 test samples 
-                    to inspect predictions, confidence breakdowns, Mel-spectrograms, and Grad-CAM heatmaps.
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    # 16 Categories Grid
-    st.markdown("### 🏷️ 16 Supported Environmental Categories")
-    col_a, col_e = st.columns(2)
-
-    with col_a:
-        st.markdown("#### 🐾 Animal Sounds (8 Classes)")
-        animal_items = "".join([
+    st.markdown("### 🏷️ 50 Supported Environmental Categories (5 Acoustic Domains)")
+    for grp, cats in config.CATEGORY_GROUPS.items():
+        st.markdown(f"**{grp} ({len(cats)})**")
+        badges = "".join(
             f"<span class='badge-sub'>{config.CATEGORY_METADATA[c]['icon']} {config.CATEGORY_METADATA[c]['label']}</span>"
-            for c in config.ANIMAL_CATEGORIES
-        ])
-        st.markdown(f"<div>{animal_items}</div>", unsafe_allow_html=True)
-
-    with col_e:
-        st.markdown("#### 🌍 Environmental Sounds (8 Classes)")
-        env_items = "".join([
-            f"<span class='badge-sub'>{config.CATEGORY_METADATA[c]['icon']} {config.CATEGORY_METADATA[c]['label']}</span>"
-            for c in config.ENVIRONMENTAL_CATEGORIES
-        ])
-        st.markdown(f"<div>{env_items}</div>", unsafe_allow_html=True)
+            for c in cats
+        )
+        st.markdown(f"<div>{badges}</div>", unsafe_allow_html=True)
 
 
 # =========================================================================
-# PAGE 2: LIVE SOUND DETECTION (MICROPHONE + WORKING RETRY BUTTON)
+# PAGE 2: LIVE SOUND DETECTION
 # =========================================================================
 elif page == "🎙️ Live Sound Detection":
     st.markdown(
         """
         <div>
             <h1>🎙️ Live Sound Detection</h1>
-            <p style="color: #94a3b8; font-size: 1.05rem;">
-                Capture real-time acoustic input using your laptop's built-in microphone with instant prediction and 🔄 retry testing.
+            <p style="color: #94a3b8; font-size: 1.02rem;">
+                Real-time laptop microphone classification supporting background noise, simultaneous sounds, closest acoustic matching, and instant 🔄 retry.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.markdown(
-        """
-        <div class="callout-info">
-            <strong>How to use Live Detection:</strong><br>
-            1. Click the microphone button below to start recording.<br>
-            2. Make an animal sound (dog bark, cat meow, cow moo, rooster) or an environmental sound (clap footsteps, break glass audio, siren).<br>
-            3. Click stop. Review playback, then click <strong>🚀 Detect Sound</strong>.<br>
-            4. Click the <strong>🔄 Retry / Record Another Sound</strong> button after each detection to reset and test another sound immediately!
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    with st.expander("🎧 Room Noise Calibration (Optional — Recommended in Noisy Places)", expanded=False):
+        st.caption(
+            "Record 1–3 seconds of ambient background noise alone (fan, street traffic, AC) so the denoiser "
+            "learns your room's noise spectrum before detecting target sounds."
+        )
+        noise_mic = st.audio_input(
+            "Record ambient background noise sample:",
+            key=f"noise_mic_{st.session_state.noise_recorder_key}",
+        )
+        if noise_mic is not None:
+            st.session_state.room_noise_profile_bytes = noise_mic.getvalue()
+        if st.session_state.room_noise_profile_bytes is not None:
+            c_np1, c_np2 = st.columns([2.5, 1.5])
+            with c_np1:
+                st.success("✅ Room noise profile calibrated and active.")
+            with c_np2:
+                if st.button("🗑️ Clear Noise Profile", width="stretch"):
+                    reset_noise_profile_state()
+                    st.rerun()
 
-    # Microphone recording with dynamic widget key for reliable reset
     recorder_key = f"audio_mic_{st.session_state.mic_recorder_key}"
     audio_mic = st.audio_input(
         "Record sound using built-in laptop microphone:",
@@ -526,356 +829,262 @@ elif page == "🎙️ Live Sound Detection":
 
     if audio_mic is not None:
         audio_bytes = audio_mic.getvalue()
-        st.success("✅ Audio captured successfully! Play it back or click Detect Sound:")
+        st.success("✅ Audio captured! Click Detect Sound:")
         st.audio(audio_mic, format="audio/wav")
 
         col_b1, col_b2 = st.columns([1.5, 2.5])
         with col_b1:
-            if st.button("🚀 Detect Sound", type="primary", use_container_width=True):
-                with st.spinner("Classifying recording through trained edge model..."):
+            if st.button("🚀 Detect Sound", type="primary", width="stretch"):
+                with st.spinner("Extracting Log-Mel + PCEN + Delta features & running SED localization..."):
                     result = predict_sound(
                         audio_bytes,
                         with_explanation=True,
                         source_name="Laptop Microphone Recording",
-                        device=st.session_state.get("compute_device_choice", "gpu"),
+                        device=st.session_state.get("compute_device_choice", "auto"),
+                        noise_mode=st.session_state.get("noise_mode_choice", "auto"),
+                        noise_profile_audio=st.session_state.get("room_noise_profile_bytes"),
                     )
                     st.session_state.prediction_result = result
                     st.session_state.current_audio_label = "Live Laptop Microphone Recording"
                 st.rerun()
 
         with col_b2:
-            if st.button("🔄 Reset / Clear Recording", use_container_width=True):
+            if st.button("🔄 Reset / Clear Recording", width="stretch"):
                 reset_microphone_state()
                 st.rerun()
 
-    # Display Prediction Results for Microphone Input
     res = st.session_state.prediction_result
     if res is not None and st.session_state.current_audio_label == "Live Laptop Microphone Recording":
         st.markdown("---")
         st.markdown("### 🎯 Live Detection Output")
-
-        # Working Retry Button
-        c_retry1, c_retry2 = st.columns([1.8, 2.2])
-        with c_retry1:
-            if st.button("🔄 Retry Detection / Record Another Sound", type="primary", use_container_width=True):
-                reset_microphone_state()
-                st.rerun()
-        with c_retry2:
-            st.caption("Clicking **Retry** clears previous results, resets the microphone buffer, and lets you record a new sound immediately.")
-
-        # Uncertainty or Result Interpretation Callout
-        if res.get("is_uncertain"):
-            st.markdown(
-                f"""
-                <div class="callout-warning">
-                    ⚠️ <strong>Uncertainty Notice:</strong> {res.get('interpretation', res.get('uncertainty_message'))}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        else:
-            st.markdown(
-                f"""
-                <div class="callout-success">
-                    ✅ <strong>Detection Interpretation:</strong> {res.get('interpretation', 'Classification successful.')}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        col_p1, col_p2 = st.columns([1, 1.3])
-        with col_p1:
-            # Prediction Badge
-            st.markdown(
-                f"""
-                <div class="pred-badge">
-                    <span style="font-size: 2.2rem;">{res['predicted_icon']}</span>
-                    <div>
-                        <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85;">
-                            {res['predicted_group']}
-                        </div>
-                        <div style="font-size: 1.8rem; line-height: 1.1;">{res['predicted_label']}</div>
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            dev_label = res.get("compute_device", "Intel Core i5 (CPU)")
-            is_gpu = "GPU" in dev_label or "RTX" in dev_label
-            dev_badge = "🎮 NVIDIA RTX 3050 GPU" if is_gpu else "⚡ Intel Core i5 CPU"
-            st.markdown(
-                f"""
-                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; margin-bottom: 8px; font-size: 0.82rem;">
-                    <span style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 8px; border-radius: 6px; color: #38bdf8;">
-                        Confidence: <strong>{res['confidence_percentage']}%</strong>
-                    </span>
-                    <span style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 8px; border-radius: 6px; color: #34d399;">
-                        ⚡ Latency: <strong>{res['inference_time_ms']} ms</strong>
-                    </span>
-                    <span style="background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.35); padding: 4px 8px; border-radius: 6px; color: #c084fc;">
-                        {dev_badge}
-                    </span>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-            # Waveform Plot
-            st.pyplot(plot_waveform_figure(res["audio_waveform"]))
-
-            # Out of domain reminder
-            st.caption(f"ℹ️ {res.get('out_of_domain_notice')}")
-
-        with col_p2:
-            st.markdown("#### Top Alternative Predictions")
-            fig_top = plot_top_predictions_figure(res["top_5"], figsize=(6, 2.8))
-            st.pyplot(fig_top)
-            plt.close(fig_top)
-
-            # Top 3 alternatives text breakdown
-            alt_list = res.get("top_3_alternatives", [])
-            if alt_list:
-                st.markdown("**Top 3 Alternative Candidates:**")
-                for rank, alt in enumerate(alt_list, 1):
-                    st.write(f"{rank}. {alt['icon']} **{alt['label']}** ({alt['group']}): `{alt['percentage']}%`")
-
-        st.info("👉 Check the **📊 Prediction Results** page to inspect the Mel-Spectrogram and Grad-CAM Heatmaps!")
+        if st.button("🔄 Retry Detection / Record Another Sound", type="primary"):
+            reset_microphone_state()
+            st.rerun()
+        render_inline_result_section(res)
 
 
 # =========================================================================
-# PAGE 3: UPLOAD AUDIO
+# PAGE 3: UPLOAD AUDIO & NOISE/OVERLAP BENCHMARK SIMULATOR
 # =========================================================================
 elif page == "📁 Upload Audio":
     st.markdown(
         """
         <div>
-            <h1>📁 Audio File Classification</h1>
-            <p style="color: #94a3b8; font-size: 1.05rem;">
-                Upload an environmental audio file or test verified benchmark recordings from the ESC-50 test set.
+            <h1>📁 Audio File & Sound-in-Noise Testing</h1>
+            <p style="color: #94a3b8; font-size: 1.02rem;">
+                Upload any WAV/MP3/OGG/FLAC recording or simulate sounds buried inside noise & overlapping multi-label mixtures on Fold 5.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    tab_upload, tab_samples = st.tabs(["📤 Upload Audio File", "🎵 Pre-loaded ESC-50 Test Samples"])
+    tab_upload, tab_samples = st.tabs(["📤 Upload Audio File", "🎵 ESC-50 Fold 5 & Noise Simulator"])
 
     with tab_upload:
-        st.write("Upload an audio recording in WAV, MP3, OGG, or FLAC format:")
         uploaded_file = st.file_uploader(
             "Choose audio file",
             type=["wav", "mp3", "ogg", "flac"],
-            help="Audio will be automatically standardized to mono, 22,050 Hz, and 5.0 seconds.",
+            help="Automatically standardized to mono, 22,050 Hz, and 5.0 seconds.",
         )
-
         if uploaded_file is not None:
             st.audio(uploaded_file)
             c_u1, c_u2 = st.columns([1.5, 2.5])
             with c_u1:
-                if st.button("🚀 Classify Uploaded Audio", type="primary", use_container_width=True):
-                    with st.spinner("Processing through 16-class deep learning pipeline..."):
+                if st.button("🚀 Classify Uploaded Audio", type="primary", width="stretch"):
+                    with st.spinner("Running 50-class multi-label SED pipeline..."):
                         res = predict_sound(
                             uploaded_file,
                             with_explanation=True,
                             source_name=f"File: {uploaded_file.name}",
-                            device=st.session_state.get("compute_device_choice", "gpu"),
+                            device=st.session_state.get("compute_device_choice", "auto"),
+                            noise_mode=st.session_state.get("noise_mode_choice", "auto"),
+                            noise_profile_audio=st.session_state.get("room_noise_profile_bytes"),
                         )
                         st.session_state.prediction_result = res
                         st.session_state.current_audio_label = uploaded_file.name
                     st.rerun()
             with c_u2:
-                if st.button("🔄 Clear Upload", use_container_width=True):
+                if st.button("🔄 Clear Upload", width="stretch"):
                     st.session_state.prediction_result = None
                     st.session_state.current_audio_label = None
                     st.rerun()
 
     with tab_samples:
-        st.write("Select a genuine test recording from the ESC-50 benchmark (Fold 5 test split):")
         if config.TARGET_CSV_PATH.exists():
             samples_by_category = load_fold5_samples_by_category(config.TARGET_CSV_PATH)
-
             selected_class = st.selectbox(
-                "Select Ground-Truth Category:",
+                "Select Primary Ground-Truth Category (50 ESC-50 Classes):",
                 options=sorted(config.TARGET_CATEGORIES),
                 format_func=lambda c: f"{config.CATEGORY_METADATA.get(c, {}).get('icon', '')} {config.CATEGORY_METADATA.get(c, {}).get('label', c)} ({config.CATEGORY_METADATA.get(c, {}).get('group', '')})",
             )
-
             class_samples = samples_by_category.get(selected_class, [])
-            sample_file = st.selectbox(
-                "Select Recording:",
-                options=class_samples,
-                format_func=lambda f: f"Sample: {f}",
-            )
+            sample_file = st.selectbox("Select Fold 5 Recording:", options=class_samples, format_func=lambda f: f"Sample: {f}")
 
-            sample_path = config.ESC50_AUDIO_DIR / sample_file if sample_file else None
+            sample_path = (config.ESC50_AUDIO_DIR / sample_file) if sample_file else None
+            if sample_file and (sample_path is None or not sample_path.exists()):
+                with st.spinner(f"Fetching ESC-50 sample `{sample_file}` on-demand..."):
+                    sample_path = ensure_esc50_audio_file(sample_file)
+
             if sample_path and sample_path.exists():
                 audio_data, _ = preprocess_audio(sample_path)
-                st.audio(audio_to_wav_bytes(audio_data), format="audio/wav")
 
-                if st.button("🚀 Classify Selected Test Sample", type="primary"):
-                    with st.spinner("Classifying benchmark recording..."):
-                        res = predict_sound(
-                            sample_path,
-                            with_explanation=True,
-                            source_name=f"ESC-50 Sample: {sample_file} (Truth: {selected_class})",
-                            device=st.session_state.get("compute_device_choice", "gpu"),
+                c_sim1, c_sim2, c_sim3 = st.columns(3)
+                with c_sim1:
+                    sim_scenario = st.selectbox(
+                        "Acoustic Scenario:",
+                        [
+                            "Clean (Original)",
+                            "Full Clip + Noise",
+                            "Sound in Middle of Noise (1.6s Burst)",
+                            "2-Sound Overlapping Mix (Multi-Label)",
+                        ],
+                        index=0,
+                    )
+                with c_sim2:
+                    sim_snr = st.selectbox("Noise / Mix SNR:", ["10 dB", "5 dB", "0 dB", "20 dB"], index=1, disabled=(sim_scenario == "Clean (Original)"))
+                with c_sim3:
+                    if sim_scenario == "2-Sound Overlapping Mix (Multi-Label)":
+                        second_choices = [c for c in sorted(config.TARGET_CATEGORIES) if c != selected_class]
+                        second_class = st.selectbox(
+                            "Second Overlapping Sound:",
+                            options=second_choices,
+                            format_func=lambda c: f"{config.CATEGORY_METADATA[c]['icon']} {config.CATEGORY_METADATA[c]['label']}",
                         )
-                        st.session_state.prediction_result = res
-                        st.session_state.current_audio_label = sample_file
-                    st.rerun()
-        else:
-            st.warning("Target ESC-50 dataset metadata not found. Please train model first.")
+                    else:
+                        sim_noise_kind = st.selectbox(
+                            "Noise Type:",
+                            ["Pink / Street Noise", "White Gaussian Noise"],
+                            index=0,
+                            disabled=(sim_scenario == "Clean (Original)"),
+                        )
 
-    # Show inline summary if audio was classified from upload page
+                scenario_ready = True
+                if sim_scenario == "Clean (Original)":
+                    test_input = sample_path
+                    preview_wave = audio_data
+                    tag = "Clean"
+                elif sim_scenario == "Full Clip + Noise":
+                    snr_val = float(sim_snr.split()[0])
+                    kind_key = "pink" if "Pink" in sim_noise_kind else "white"
+                    preview_wave = inject_synthetic_environment_noise(audio_data, snr_db=snr_val, noise_type=kind_key)
+                    test_input = audio_to_wav_bytes(preview_wave)
+                    tag = f"{int(snr_val)} dB {kind_key.title()} Noise"
+                elif sim_scenario == "Sound in Middle of Noise (1.6s Burst)":
+                    snr_val = float(sim_snr.split()[0])
+                    kind_key = "pink" if "Pink" in sim_noise_kind else "white"
+                    preview_wave = embed_sound_in_middle_of_noise(audio_data, snr_db=snr_val, noise_type=kind_key)
+                    test_input = audio_to_wav_bytes(preview_wave)
+                    tag = f"Mid-Burst @ {int(snr_val)} dB {kind_key.title()} Noise"
+                else:
+                    snr_val = float(sim_snr.split()[0])
+                    sec_files = samples_by_category.get(second_class, [])
+                    sec_file = sec_files[0] if sec_files else None
+                    sec_path = (config.ESC50_AUDIO_DIR / sec_file) if sec_file else None
+                    if sec_file and (sec_path is None or not sec_path.exists()):
+                        with st.spinner(f"Fetching overlapping sample `{sec_file}`..."):
+                            sec_path = ensure_esc50_audio_file(sec_file)
+                    if sec_path and sec_path.exists():
+                        sec_wave, _ = preprocess_audio(sec_path)
+                        p1 = float(np.mean(audio_data ** 2)) + 1e-10
+                        p2 = float(np.mean(sec_wave ** 2)) + 1e-10
+                        sc = float(np.sqrt(p1 / (p2 * (10.0 ** (snr_val / 10.0)))))
+                        preview_wave = normalize_audio((audio_data + sec_wave * sc).astype(np.float32))
+                        test_input = audio_to_wav_bytes(preview_wave)
+                        tag = f"Multi-Label: {selected_class} + {second_class} ({int(snr_val)} dB)"
+                    else:
+                        scenario_ready = False
+                        st.warning(
+                            "Could not download the secondary ESC-50 sample right now. "
+                            "Try another category or use Upload Audio File / Live Sound Detection."
+                        )
+
+                if scenario_ready:
+                    st.audio(audio_to_wav_bytes(preview_wave), format="audio/wav")
+                    if st.button("🚀 Classify Selected Scenario", type="primary"):
+                        with st.spinner("Running 50-class noise-robust classification..."):
+                            res = predict_sound(
+                                test_input,
+                                with_explanation=True,
+                                source_name=f"ESC-50: {sample_file} ({tag})",
+                                device=st.session_state.get("compute_device_choice", "auto"),
+                                noise_mode=st.session_state.get("noise_mode_choice", "auto"),
+                                noise_profile_audio=st.session_state.get("room_noise_profile_bytes"),
+                            )
+                            st.session_state.prediction_result = res
+                            st.session_state.current_audio_label = sample_file
+                        st.rerun()
+            elif sample_file:
+                st.warning(
+                    f"ESC-50 sample `{sample_file}` is not cached locally and could not be downloaded right now. "
+                    "You can still use **Upload Audio File** or **Live Sound Detection**, or run `python src/download_data.py` locally."
+                )
+        else:
+            st.warning("Target ESC-50 metadata not found. Run src/download_data.py first.")
+
     res = st.session_state.prediction_result
     if res is not None and st.session_state.current_audio_label != "Live Laptop Microphone Recording":
         st.markdown("---")
         st.markdown("### 🎯 Classification Result")
-
-        if res.get("is_uncertain"):
-            st.markdown(
-                f"""
-                <div class="callout-warning">
-                    ⚠️ <strong>Uncertainty Notice:</strong> {res.get('interpretation', res.get('uncertainty_message'))}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        else:
-            st.markdown(
-                f"""
-                <div class="callout-success">
-                    ✅ <strong>Interpretation:</strong> {res.get('interpretation')}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        col_r1, col_r2 = st.columns([1, 1.3])
-        with col_r1:
-            st.markdown(
-                f"""
-                <div class="pred-badge">
-                    <span style="font-size: 2.2rem;">{res['predicted_icon']}</span>
-                    <div>
-                        <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85;">
-                            {res['predicted_group']}
-                        </div>
-                        <div style="font-size: 1.8rem; line-height: 1.1;">{res['predicted_label']}</div>
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            dev_label = res.get("compute_device", "Intel Core i5 (CPU)")
-            is_gpu = "GPU" in dev_label or "RTX" in dev_label
-            dev_badge = "🎮 NVIDIA RTX 3050 GPU" if is_gpu else "⚡ Intel Core i5 CPU"
-            st.markdown(
-                f"""
-                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; margin-bottom: 8px; font-size: 0.82rem;">
-                    <span style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 8px; border-radius: 6px; color: #38bdf8;">
-                        Confidence: <strong>{res['confidence_percentage']}%</strong>
-                    </span>
-                    <span style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 8px; border-radius: 6px; color: #34d399;">
-                        ⚡ Latency: <strong>{res['inference_time_ms']} ms</strong>
-                    </span>
-                    <span style="background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.35); padding: 4px 8px; border-radius: 6px; color: #c084fc;">
-                        {dev_badge}
-                    </span>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            st.pyplot(plot_waveform_figure(res["audio_waveform"]))
-
-        with col_r2:
-            st.markdown("#### Top Alternative Candidates")
-            alt_list = res.get("top_3_alternatives", [])
-            for rank, alt in enumerate(alt_list, 1):
-                st.write(f"{rank}. {alt['icon']} **{alt['label']}** ({alt['group']}): `{alt['percentage']}%`")
-
-            st.caption(f"ℹ️ {res.get('out_of_domain_notice')}")
-
-        st.info("👉 Check the **📊 Prediction Results** page for Mel-Spectrogram and Grad-CAM Heatmaps!")
+        render_inline_result_section(res)
 
 
 # =========================================================================
-# PAGE 4: SOUND CATEGORIES
+# PAGE 4: SOUND CATEGORIES (50 CLASSES + PER-CLASS F1)
 # =========================================================================
 elif page == "🏷️ Sound Categories":
     st.markdown(
         """
         <div>
-            <h1>🏷️ Supported Sound Categories (16 Classes)</h1>
-            <p style="color: #94a3b8; font-size: 1.05rem;">
-                Official ESC-50 environmental categories divided into Animal Vocalizations and Ambient Sounds.
+            <h1>🏷️ 50 Supported Sound Categories</h1>
+            <p style="color: #94a3b8; font-size: 1.02rem;">
+                Complete ESC-50 acoustic taxonomy across 5 domains with per-category Fold 5 F1-scores.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
-    tab_an, tab_env = st.tabs(["🐾 Animal Sounds (8)", "🌍 Environmental Sounds (8)"])
-
-    with tab_an:
-        st.write("The system classifies 8 animal vocalization categories:")
-        for cat_name in config.ANIMAL_CATEGORIES:
-            m = config.CATEGORY_METADATA.get(cat_name, {})
-            st.markdown(
-                f"""
-                <div class="esi-card" style="border-left: 4px solid {m.get('color', '#38bdf8')}; padding: 14px 18px; margin-bottom: 12px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between;">
-                        <h3 style="margin: 0; color: #f8fafc; font-size: 1.2rem;">{m.get('icon', '🔊')} {m.get('label', cat_name)}</h3>
-                        <span class="badge-sub">Code: {cat_name}</span>
+    _, _, f1_map, _ = load_thresholds_and_f1()
+    tabs = st.tabs([f"{grp} ({len(cats)})" for grp, cats in config.CATEGORY_GROUPS.items()])
+    for tab, (grp, cats) in zip(tabs, config.CATEGORY_GROUPS.items()):
+        with tab:
+            for cat_name in cats:
+                m = config.CATEGORY_METADATA.get(cat_name, {})
+                f1_val = f1_map.get(cat_name)
+                f1_badge = f"<span class='badge-sub' style='color:#34d399;'>Test F1: {f1_val}%</span>" if f1_val is not None else ""
+                st.markdown(
+                    f"""
+                    <div class="esi-card" style="border-left: 4px solid {m.get('color', '#38bdf8')}; padding: 14px 18px; margin-bottom: 12px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                            <h3 style="margin: 0; color: #f8fafc; font-size: 1.15rem;">{m.get('icon', '🔊')} {m.get('label', cat_name)}</h3>
+                            <div>{f1_badge}<span class="badge-sub">Code: {cat_name}</span></div>
+                        </div>
+                        <p style="color: #cbd5e1; margin: 8px 0 4px 0; font-size: 0.9rem;">{m.get('desc', '')}</p>
+                        <div style="font-size: 0.8rem; color: #94a3b8;">
+                            📡 <strong>Acoustic Profile:</strong> {m.get('acoustic_profile', 'N/A')}
+                        </div>
                     </div>
-                    <p style="color: #cbd5e1; margin: 8px 0 4px 0; font-size: 0.92rem;">{m.get('desc', '')}</p>
-                    <div style="font-size: 0.8rem; color: #94a3b8;">
-                        📡 <strong>Acoustic Profile:</strong> {m.get('acoustic_profile', 'N/A')}
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    with tab_env:
-        st.write("The system classifies 8 ambient and urban environmental categories:")
-        for cat_name in config.ENVIRONMENTAL_CATEGORIES:
-            m = config.CATEGORY_METADATA.get(cat_name, {})
-            st.markdown(
-                f"""
-                <div class="esi-card" style="border-left: 4px solid {m.get('color', '#38bdf8')}; padding: 14px 18px; margin-bottom: 12px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between;">
-                        <h3 style="margin: 0; color: #f8fafc; font-size: 1.2rem;">{m.get('icon', '🔊')} {m.get('label', cat_name)}</h3>
-                        <span class="badge-sub">Code: {cat_name}</span>
-                    </div>
-                    <p style="color: #cbd5e1; margin: 8px 0 4px 0; font-size: 0.92rem;">{m.get('desc', '')}</p>
-                    <div style="font-size: 0.8rem; color: #94a3b8;">
-                        📡 <strong>Acoustic Profile:</strong> {m.get('acoustic_profile', 'N/A')}
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+                    """,
+                    unsafe_allow_html=True,
+                )
 
 
 # =========================================================================
-# PAGE 5: PREDICTION RESULTS & EXPLAINABLE AI (XAI)
+# PAGE 5: PREDICTION RESULTS & EXPLAINABLE AI
 # =========================================================================
 elif page == "📊 Prediction Results":
     st.markdown(
         """
         <div>
             <h1>📊 Prediction & Explainable AI (XAI)</h1>
-            <p style="color: #94a3b8; font-size: 1.05rem;">
-                Detailed model prediction breakdown, top alternative candidates, Mel-spectrogram, and Grad-CAM saliency heatmaps.
+            <p style="color: #94a3b8; font-size: 1.02rem;">
+                Detailed multi-label probabilities, per-class F1 scores, 3-channel Log-Mel/PCEN spectrograms, and Grad-CAM heatmaps.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
     result = st.session_state.prediction_result
-
     if result is None:
         st.markdown(
             """
@@ -883,147 +1092,68 @@ elif page == "📊 Prediction Results":
                 <div style="font-size: 3rem; margin-bottom: 12px;">🎙️</div>
                 <h3 style="color: #cbd5e1;">No Audio Analyzed Yet</h3>
                 <p style="color: #94a3b8; max-width: 500px; margin: 0 auto 20px auto;">
-                    Please go to <strong>🎙️ Live Sound Detection</strong> or <strong>📁 Upload Audio</strong> 
-                    to record or upload a sound.
+                    Use <strong>🎙️ Live Sound Detection</strong> or <strong>📁 Upload Audio</strong> to analyze a sound.
                 </p>
             </div>
             """,
             unsafe_allow_html=True,
         )
     else:
-        # Display Uncertainty or Success Interpretation
-        if result.get("is_uncertain"):
-            st.markdown(
-                f"""
-                <div class="callout-warning">
-                    ⚠️ <strong>Uncertainty Notice:</strong> {result.get('interpretation', result.get('uncertainty_message'))}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        else:
-            st.markdown(
-                f"""
-                <div class="callout-success">
-                    ✅ <strong>Result Interpretation:</strong> {result.get('interpretation')}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        col_b, col_m = st.columns([1.5, 1])
-        with col_b:
-            st.markdown(
-                f"""
-                <div class="pred-badge">
-                    <span style="font-size: 2.2rem;">{result['predicted_icon']}</span>
-                    <div>
-                        <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85;">
-                            Top Predicted Category ({result['predicted_group']})
-                        </div>
-                        <div style="font-size: 1.8rem; line-height: 1.1;">{result['predicted_label']}</div>
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            st.caption(f"Input Source: `{result['source_name']}` | Timestamp: `{result['timestamp']}`")
-
-        with col_m:
-            cm1, cm2 = st.columns(2)
-            with cm1:
-                st.markdown(
-                    f'<div class="metric-box"><div class="metric-value">{result["confidence_percentage"]}%</div>'
-                    f'<div class="metric-label">Model Confidence</div></div>',
-                    unsafe_allow_html=True,
-                )
-            with cm2:
-                dev_text = result.get("compute_device", "CPU")
-                dev_short = "RTX 3050 GPU" if ("GPU" in dev_text or "RTX" in dev_text) else "CPU"
-                st.markdown(
-                    f'<div class="metric-box"><div class="metric-value">{result["inference_time_ms"]} ms</div>'
-                    f'<div class="metric-label">{dev_short} Latency</div></div>',
-                    unsafe_allow_html=True,
-                )
-
+        render_inline_result_section(result)
         st.markdown("---")
+        st.markdown("### 🧠 3-Channel Acoustic Features & Grad-CAM Saliency")
 
-        col_left, col_right = st.columns([1, 1.3])
+        raw_mel = result["raw_mel_db"]
+        pcen_mel = result.get("pcen_mel")
+        heatmap = result.get("gradcam_heatmap")
 
-        with col_left:
-            st.markdown("### 🔊 Audio Playback & Waveform")
-            wav_bytes = audio_to_wav_bytes(result["audio_waveform"])
-            st.audio(wav_bytes, format="audio/wav")
+        rows_n = 3 if pcen_mel is not None else 2
+        fig_spec, axes = plt.subplots(rows_n, 1, figsize=(9, 2.7 * rows_n), sharex=True)
+        fig_spec.patch.set_facecolor("#0b0f19")
+        for ax in axes:
+            ax.set_facecolor("#0b0f19")
+            ax.set_ylabel("Mel Bins", color="#94a3b8", fontsize=8)
+            ax.tick_params(colors="#94a3b8", labelsize=8)
 
-            # Waveform visualization
-            st.pyplot(plot_waveform_figure(result["audio_waveform"]))
+        im0 = axes[0].imshow(raw_mel, aspect="auto", origin="lower", cmap="magma")
+        axes[0].set_title(f"1. Log-Mel Spectrogram ({config.N_MELS} Mel Bins x {config.TIME_STEPS} Frames)", color="#f8fafc", fontsize=10, fontweight="bold")
+        plt.colorbar(im0, ax=axes[0], format="%+2.0f dB", pad=0.02)
 
-            # Top Alternative Predictions Chart
-            st.markdown("#### Top Alternative Predictions")
-            fig_p = plot_top_predictions_figure(result["top_5"], figsize=(6, 3))
-            st.pyplot(fig_p)
-            plt.close(fig_p)
+        idx_next = 1
+        if pcen_mel is not None:
+            im1 = axes[1].imshow(pcen_mel, aspect="auto", origin="lower", cmap="viridis")
+            axes[1].set_title("2. PCEN Foreground-in-Noise Channel (Background Noise Suppressed)", color="#f8fafc", fontsize=10, fontweight="bold")
+            plt.colorbar(im1, ax=axes[1], pad=0.02)
+            idx_next = 2
 
-            # Top 3 alternatives text breakdown
-            alt_list = result.get("top_3_alternatives", [])
-            if alt_list:
-                st.markdown("**Top 3 Alternative Candidates:**")
-                for rank, alt in enumerate(alt_list, 1):
-                    st.write(f"{rank}. {alt['icon']} **{alt['label']}** ({alt['group']}): `{alt['percentage']}%`")
+        if heatmap is not None and heatmap.ndim == 2:
+            overlay = overlay_heatmap_on_spectrogram(result["normalized_mel"], heatmap, alpha=0.55)
+            axes[idx_next].imshow(overlay, aspect="auto", origin="lower")
+        else:
+            axes[idx_next].imshow(raw_mel, aspect="auto", origin="lower", cmap="viridis")
+        axes[idx_next].set_title(f"{idx_next + 1}. Grad-CAM Attribution Overlay (Time-Frequency Saliency)", color="#f8fafc", fontsize=10, fontweight="bold")
+        axes[idx_next].set_xlabel("Time Frames (5.0s Duration)", color="#94a3b8", fontsize=8)
 
-            st.caption(f"ℹ️ {result.get('out_of_domain_notice')}")
+        plt.tight_layout()
+        st.pyplot(fig_spec)
+        plt.close(fig_spec)
 
-        with col_right:
-            st.markdown("### 🧠 Explainable AI: Mel-Spectrogram & Grad-CAM")
-
-            raw_mel = result["raw_mel_db"]
-            heatmap = result.get("gradcam_heatmap")
-
-            fig_spec, (ax_s1, ax_s2) = plt.subplots(2, 1, figsize=(8, 5.5), sharex=True)
-            fig_spec.patch.set_facecolor("#0b0f19")
-            ax_s1.set_facecolor("#0b0f19")
-            ax_s2.set_facecolor("#0b0f19")
-
-            # 1. Mel-Spectrogram
-            im1 = ax_s1.imshow(raw_mel, aspect="auto", origin="lower", cmap="magma")
-            ax_s1.set_title("1. Input Mel-Spectrogram (64 Mel Bins x 216 Time Frames)", color="#f8fafc", fontsize=10, fontweight="bold")
-            ax_s1.set_ylabel("Mel Frequency Bins", color="#94a3b8", fontsize=8)
-            ax_s1.tick_params(colors="#94a3b8", labelsize=8)
-            plt.colorbar(im1, ax=ax_s1, format="%+2.0f dB", pad=0.02)
-
-            # 2. Grad-CAM Overlay Heatmap
-            if heatmap is not None and heatmap.ndim == 2:
-                overlay = overlay_heatmap_on_spectrogram(result["normalized_mel"], heatmap, alpha=0.55)
-                ax_s2.imshow(overlay, aspect="auto", origin="lower")
-            else:
-                ax_s2.imshow(raw_mel, aspect="auto", origin="lower", cmap="viridis")
-
-            ax_s2.set_title("2. Grad-CAM Attribution Overlay (Highlighted Time-Frequency Saliency)", color="#f8fafc", fontsize=10, fontweight="bold")
-            ax_s2.set_xlabel("Time Frames (5.0s Duration)", color="#94a3b8", fontsize=8)
-            ax_s2.set_ylabel("Mel Frequency Bins", color="#94a3b8", fontsize=8)
-            ax_s2.tick_params(colors="#94a3b8", labelsize=8)
-
-            plt.tight_layout()
-            st.pyplot(fig_spec)
-            plt.close()
-
-            # Explanation Insights Box
-            expl = result.get("explanation", {})
-            st.markdown(
-                f"""
-                <div class="esi-card" style="margin-top: 10px; padding: 14px 18px;">
-                    <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 0.95rem;">🎯 Acoustic Attribution Diagnosis:</h4>
-                    <p style="color: #cbd5e1; font-size: 0.88rem; margin: 0 0 4px 0;">
-                        {expl.get('explanation_summary', 'Convolutional feature activations concentrated across specific temporal bursts.')}
-                    </p>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 6px;">
-                        ⏱️ <strong>Influential Time:</strong> {expl.get('influential_time_window', 'N/A')} &nbsp;|&nbsp; 
-                        📡 <strong>Dominant Band:</strong> {expl.get('dominant_frequency_band', 'N/A')}
-                    </div>
+        expl = result.get("explanation", {})
+        st.markdown(
+            f"""
+            <div class="esi-card" style="margin-top: 10px; padding: 14px 18px;">
+                <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 0.95rem;">🎯 Acoustic Attribution Diagnosis:</h4>
+                <p style="color: #cbd5e1; font-size: 0.88rem; margin: 0 0 4px 0;">
+                    {html.escape(str(expl.get('explanation_summary', '')))}
+                </p>
+                <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 6px;">
+                    ⏱️ <strong>Influential Time:</strong> {html.escape(str(expl.get('influential_time_window', 'N/A')))} &nbsp;|&nbsp;
+                    📡 <strong>Dominant Band:</strong> {html.escape(str(expl.get('dominant_frequency_band', 'N/A')))}
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 # =========================================================================
@@ -1034,42 +1164,38 @@ elif page == "📜 Prediction History":
         """
         <div>
             <h1>📜 Prediction History</h1>
-            <p style="color: #94a3b8; font-size: 1.05rem;">
-                Audit log of recent sound classifications processed during this session.
+            <p style="color: #94a3b8; font-size: 1.02rem;">
+                Session audit log with confidence, class F1 scores, match status, SNR diagnostics, and hardware engine.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
     history = get_prediction_history()
-
     if not history:
-        st.info("No prediction history recorded yet. Make a live recording or upload an audio file to see predictions.")
+        st.info("No prediction history recorded yet.")
     else:
-        col_h1, col_h2 = st.columns([1, 4])
-        with col_h1:
-            if st.button("🗑️ Clear History", type="secondary"):
-                clear_prediction_history()
-                st.success("Prediction history cleared.")
-                st.rerun()
+        if st.button("🗑️ Clear History", type="secondary"):
+            clear_prediction_history()
+            st.success("Prediction history cleared.")
+            st.rerun()
 
         rows = []
-        for h in reversed(history[-50:]):
-            dev_str = h.get("compute_device", "CPU")
-            dev_badge = "🎮 RTX 3050 GPU" if ("GPU" in dev_str or "RTX" in dev_str) else "⚡ Intel CPU"
+        for h in history[:50]:
+            f1_h = h.get("predicted_class_f1_pct")
+            snr_h = h.get("estimated_snr_db")
             rows.append({
                 "Timestamp": h.get("timestamp", "N/A"),
                 "Source": h.get("source_name", "N/A"),
-                "Sound Category": f"{h.get('predicted_icon', '🔊')} {h.get('predicted_label', 'Unknown')}",
-                "Group": h.get("predicted_group", "General"),
-                "Confidence": f"{h.get('confidence_percentage', 0.0)}%",
-                "Status": "⚠️ Uncertain" if h.get("is_uncertain") else "✅ Confident",
+                "Top Match": f"{h.get('predicted_icon', '🔊')} {h.get('predicted_label', 'Unknown')}",
+                "Score": f"{h.get('confidence_percentage', 0.0)}%",
+                "Class F1": f"{f1_h}%" if f1_h is not None else "—",
+                "Status": h.get("match_status", "⚠️ Uncertain" if h.get("is_uncertain") else "✅ Match"),
+                "Est. SNR": f"{snr_h} dB" if snr_h is not None else "—",
                 "Latency": f"{h.get('inference_time_ms', 0)} ms",
-                "Hardware Engine": dev_badge,
+                "Engine": h.get("compute_device", "CPU"),
             })
         st.markdown(render_history_table(rows), unsafe_allow_html=True)
-        st.caption("🔒 *Privacy Guarantee: Microphone audio recordings are strictly processed in memory and never stored without your explicit consent.*")
 
 
 # =========================================================================
@@ -1079,82 +1205,28 @@ elif page == "ℹ️ About Project":
     st.markdown(
         """
         <div>
-            <span class="badge-sub">ACADEMIC DOCUMENTATION</span>
-            <span class="badge-sub">5TH SEMESTER CS (AI & ML)</span>
+            <span class="badge-sub">50-CLASS NOISE-ROBUST SED</span>
+            <span class="badge-sub">100% OFFLINE CPU & GPU</span>
             <h1>About Environmental Sound Intelligence</h1>
-            <p style="color: #94a3b8; font-size: 1.05rem;">
-                Comprehensive system architecture, research gaps, methodology, and edge device viability analysis.
+            <p style="color: #94a3b8; font-size: 1.02rem;">
+                Architecture upgrades for high accuracy, multi-label recognition, sound-in-noise localization, and offline execution.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
     st.markdown(
         """
         <div class="esi-card">
-            <h3 style="color: #38bdf8; margin-top: 0;">📌 Problem Statement & Objectives</h3>
-            <p style="color: #cbd5e1; line-height: 1.6;">
-                Acoustic intelligence provides omnidirectional awareness without visual privacy invasion. 
-                However, standard audio transformers require high-end GPUs and gigabytes of memory. 
-                This project implements a lightweight 16-class deep learning architecture with Grad-CAM explainability 
-                optimized for offline CPU execution on standard laptops and edge hardware.
+            <h3 style="color: #38bdf8; margin-top: 0;">🚀 Key Engineering Upgrades</h3>
+            <p style="color: #cbd5e1; line-height: 1.65;">
+                1. <strong>3-Channel Noise-Invariant Features (96×216×3):</strong> Combines fixed-range Log-Mel, PCEN (adaptive foreground-vs-noise gain control), and Temporal Delta onset edges.<br>
+                2. <strong>Transfer Learning + Temporal Attention SED Head:</strong> Offline MobileNetV2 backbone with frame-level sigmoid predictions + Attention/Max temporal pooling so short target bursts inside heavy background noise are never diluted.<br>
+                3. <strong>Multi-Scenario Training (Folds 1–3 only):</strong> Trained on clean clips, 2-sound simultaneous overlaps, short bursts embedded inside real & synthetic noise, SpecAugment, Mixup, and pure noise negatives.<br>
+                4. <strong>50-Class Coverage + Calibrated Closest Matching & F1:</strong> Classifies all 50 ESC-50 sounds, detects overlapping events simultaneously, rejects pure noise, and reports closest matches with per-class F1 scores.<br>
+                5. <strong>Zero-Error Offline CPU & GPU Fallback:</strong> Uses ONNX DirectML GPU when present and falls back automatically to ONNX CPU, TFLite, or Keras without internet access.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
-    )
-
-    st.code(
-        """
-  +-------------------------------------------------------------+
-  |                        AUDIO INPUT                          |
-  |  [Option A: Laptop Microphone]   [Option B: Audio File (.wav/.mp3)]
-  +------------------------------+------------------------------+
-                                 |
-                                 v
-  +-------------------------------------------------------------+
-  |                  AUDIO PREPROCESSING PIPELINE               |
-  |  - Resample to 22,050 Hz; Mono; 5.0s (110,250 samples)      |
-  |  - Safe Amplitude Normalization [-1.0, 1.0]; Silence Check  |
-  +------------------------------+------------------------------+
-                                 |
-                                 v
-  +-------------------------------------------------------------+
-  |                 FEATURE EXTRACTION ENGINE                   |
-  |  - Log Mel-Spectrogram (64 bins, n_fft=1024, hop=512)       |
-  |  - Tensor Shape: (64, 216, 1)                               |
-  +------------------------------+------------------------------+
-                                 |
-                                 v
-  +-------------------------------------------------------------+
-  |               LIGHTWEIGHT DEEP MODEL (16 CLASSES)           |
-  |  - Multi-architecture benchmarked on Fold 4 Validation      |
-  |  - Selected best edge model with Global Average Pooling     |
-  |  - Softmax Head: 16 Environmental & Animal Categories       |
-  +------------------------------+------------------------------+
-                                 |
-           +---------------------+---------------------+
-           |                                           |
-           v                                           v
-  +-----------------------------+     +-----------------------------+
-  |    CLASSIFICATION HEAD      |     |  EXPLAINABLE AI (Grad-CAM)  |
-  | - Top Predicted Category    |     | - Gradient of class score   |
-  | - Confidence Percentage     |     |   w.r.t. 'last_conv_layer'  |
-  | - Top Alternative Rankings  |     | - Saliency overlay & bounds |
-  | - Working 🔄 Retry Button   |     | - Diagnostic region analysis|
-  +--------------+--------------+     +--------------+--------------+
-                 |                                   |
-                 +-----------------+-----------------+
-                                   |
-                                   v
-  +-------------------------------------------------------------+
-  |                   STREAMLIT DASHBOARD                       |
-  |  - Live Microphone with 🔄 Retry Reset                      |
-  |  - File Upload & ESC-50 Test Bench                          |
-  |  - Mel-Spectrogram & Grad-CAM Heatmap                       |
-  |  - Prediction History with Privacy Safeguards               |
-  +-------------------------------------------------------------+
-        """,
-        language="text",
     )

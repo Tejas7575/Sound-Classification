@@ -9,5 +9,5 @@ for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":8501 "') do taskkill /f /pi
 
 timeout /t 1 /nobreak >nul
 start "" http://localhost:8501
-".\.venv\Scripts\streamlit.exe" run app.py
+".\.venv\Scripts\python.exe" -m streamlit run app.py
 pause

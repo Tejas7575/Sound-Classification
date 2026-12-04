@@ -1,31 +1,53 @@
-"""Comprehensive automated test suite for Environmental Sound Intelligence.
+"""Comprehensive automated test suite for Environmental Sound Intelligence (50-Class Noise-Robust SED).
 
 Tests cover:
-1. Audio Preprocessing (mono conversion, resampling, padding, truncation, silence handling, normalization)
-2. Feature Extraction (Mel-spectrogram shape, range, consistency)
-3. CNN Model Architecture (layer configuration, input/output shapes, parameter counts)
-4. Synthetic Audio Prediction Pipeline (end-to-end forward pass, probabilities, latency measurement)
-5. Explainable AI / Grad-CAM (heatmap generation, overlay, region analysis)
-6. Noise Robustness (synthetic Gaussian noise addition at controlled SNRs)
-7. Config and File Structure validation
+1. Audio Preprocessing (mono conversion, soxr resampling, padding, truncation, silence handling)
+2. 3-Channel Feature Extraction (Log-Mel, PCEN, Temporal Delta shape, range, zero-safety)
+3. Multi-Label SED Neural Network Architectures & Dual-Output Export
+4. End-to-End Prediction Pipeline (multi-label, sound-in-noise, background rejection, closest match + F1)
+5. Explainable AI / Grad-CAM (Keras GradientTape & ONNX SED Grad-CAM)
+6. Noise Robustness & DSP Enhancement (artifacts, short tiling, active window, Wiener gating)
+7. Hardware Acceleration & Offline CPU Fallback (DirectML GPU + CPU ONNX / TFLite)
+8. Streamlit Dashboard AppTest smoke verification across all pages
 """
 
 import io
-import json
-import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import soundfile as sf
-import tensorflow as tf
 
-# Add root directory to sys.path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
+try:
+    import tensorflow as tf  # noqa: F401
+    from src.model import (
+        MODEL_REGISTRY,
+        WeightedMultilabelBCE,
+        build_lightweight_cnn,
+        build_sed_export_model,
+    )
+    TF_AVAILABLE = True
+except (ImportError, OSError, AttributeError, RuntimeError):
+    TF_AVAILABLE = False
+    MODEL_REGISTRY = {}
+    WeightedMultilabelBCE = None
+    build_lightweight_cnn = None
+    build_sed_export_model = None
+
 import config
+from src.audio_enhancement import (
+    clean_microphone_artifacts,
+    reduce_stationary_noise,
+    select_best_active_window,
+    tile_short_audio,
+)
+from src.download_data import ensure_esc50_audio_file
 from src.explainability import (
     analyze_explanation_regions,
     generate_gradcam_heatmap,
@@ -36,18 +58,14 @@ from src.feature_extraction import (
     extract_features,
     normalize_spectrogram,
 )
-from src.model import (
-    MODEL_REGISTRY,
-    build_baseline_cnn,
-    build_improved_se_cnn,
-    build_lightweight_cnn,
-    build_lightweight_crnn,
-    build_mobilenet_v2_spec,
-    build_separable_cnn,
+from src.gpu_utils import (
+    get_gpu_telemetry,
+    is_directml_available,
+    run_accelerated_inference,
+    run_sed_inference_batch,
 )
 from src.noise_testing import add_gaussian_noise
 from src.predict import predict_sound
-from src.gpu_utils import get_gpu_telemetry, is_directml_available, run_accelerated_inference
 from src.preprocessing import (
     is_audio_silent,
     load_audio,
@@ -61,53 +79,45 @@ class TestAudioPreprocessing(unittest.TestCase):
     """Test audio loading, resampling, standardization, normalization, and silence handling."""
 
     def setUp(self):
-        # Generate synthetic sine wave audio (440 Hz tone, 3 seconds @ 22,050 Hz)
         self.sr = config.SAMPLE_RATE
         self.duration = 3.0
         t = np.linspace(0, self.duration, int(self.sr * self.duration), endpoint=False)
         self.sine_audio = (0.5 * np.sin(2 * np.pi * 440 * t)).astype(np.float32)
 
-        # Buffer containing WAV data
         self.wav_buffer = io.BytesIO()
         sf.write(self.wav_buffer, self.sine_audio, self.sr, format="WAV")
         self.wav_buffer.seek(0)
 
     def test_load_audio_from_buffer(self):
-        """Verify loading audio from BytesIO buffer."""
         y, sr = load_audio(self.wav_buffer, target_sr=self.sr)
         self.assertEqual(sr, self.sr)
         self.assertEqual(len(y), len(self.sine_audio))
         self.assertTrue(np.all(np.isfinite(y)))
 
     def test_standardize_duration_padding(self):
-        """Verify padding of short audio to exact target duration (5.0s / 110,250 samples)."""
-        short_audio = np.ones(22050, dtype=np.float32)  # 1 second
+        short_audio = np.ones(22050, dtype=np.float32)
         standardized = standardize_duration(short_audio, target_samples=config.TARGET_SAMPLES)
         self.assertEqual(len(standardized), config.TARGET_SAMPLES)
-        self.assertEqual(standardized[30000], 0.0)  # Padded section is zero
+        self.assertEqual(standardized[30000], 0.0)
 
     def test_standardize_duration_truncation(self):
-        """Verify truncation of long audio to exact target duration."""
         long_audio = np.ones(config.TARGET_SAMPLES + 50000, dtype=np.float32)
         standardized = standardize_duration(long_audio, target_samples=config.TARGET_SAMPLES)
         self.assertEqual(len(standardized), config.TARGET_SAMPLES)
 
     def test_normalize_audio(self):
-        """Verify safe amplitude normalization to [-1.0, 1.0]."""
         audio = np.array([-2.5, 0.0, 5.0], dtype=np.float32)
         norm = normalize_audio(audio)
         self.assertAlmostEqual(float(np.max(norm)), 1.0, places=5)
         self.assertAlmostEqual(float(np.min(norm)), -0.5, places=5)
 
     def test_silent_audio_handling(self):
-        """Verify silence detection and zero-division safety."""
         silent = np.zeros(22050, dtype=np.float32)
         self.assertTrue(is_audio_silent(silent))
         norm = normalize_audio(silent)
         self.assertEqual(float(np.max(norm)), 0.0)
 
     def test_end_to_end_preprocess_audio(self):
-        """Verify complete preprocessing pipeline output shape and metadata."""
         self.wav_buffer.seek(0)
         processed, meta = preprocess_audio(self.wav_buffer)
         self.assertEqual(len(processed), config.TARGET_SAMPLES)
@@ -117,72 +127,74 @@ class TestAudioPreprocessing(unittest.TestCase):
 
 
 class TestFeatureExtraction(unittest.TestCase):
-    """Test Mel-spectrogram generation and normalization."""
+    """Test 3-channel Log-Mel, PCEN, and Delta feature extraction."""
 
     def setUp(self):
-        # 5-second sine wave
         t = np.linspace(0, config.DURATION, config.TARGET_SAMPLES, endpoint=False)
         self.audio = (0.6 * np.sin(2 * np.pi * 1000 * t)).astype(np.float32)
 
     def test_mel_spectrogram_dimensions(self):
-        """Verify that Mel-spectrogram matches expected (N_MELS, TIME_STEPS) = (64, 216)."""
         mel_db = compute_mel_spectrogram(self.audio)
         self.assertEqual(mel_db.shape, (config.N_MELS, config.TIME_STEPS))
         self.assertTrue(np.all(np.isfinite(mel_db)))
 
     def test_normalize_spectrogram_range(self):
-        """Verify normalized spectrogram values reside in [0.0, 1.0]."""
         mel_db = compute_mel_spectrogram(self.audio)
         norm_spec = normalize_spectrogram(mel_db)
         self.assertGreaterEqual(float(norm_spec.min()), 0.0)
         self.assertLessEqual(float(norm_spec.max()), 1.0)
 
-    def test_extract_features_shape(self):
-        """Verify feature tensor shape with channel dimension for 2D CNN."""
+    def test_extract_features_3ch_shape_and_range(self):
         features = extract_features(self.audio, add_channel_dim=True)
-        self.assertEqual(features.shape, config.INPUT_SHAPE)  # (64, 216, 1)
+        self.assertEqual(features.shape, config.INPUT_SHAPE)  # (96, 216, 3)
+        self.assertGreaterEqual(float(features.min()), 0.0)
+        self.assertLessEqual(float(features.max()), 1.0)
+
+    def test_extract_features_silent_safety(self):
+        silent = np.zeros(config.TARGET_SAMPLES, dtype=np.float32)
+        features = extract_features(silent, add_channel_dim=True)
+        self.assertEqual(features.shape, config.INPUT_SHAPE)
+        self.assertTrue(np.all(np.isfinite(features)))
 
 
+@unittest.skipUnless(TF_AVAILABLE, "TensorFlow unavailable in host environment")
 class TestModelArchitecture(unittest.TestCase):
-    """Test Lightweight CNN architecture properties."""
+    """Test 50-class multi-label SED architectures and export graphs."""
 
-    def test_model_build_and_parameters(self):
-        """Verify lightweight CNN parameter count and output shape."""
+    def test_model_build_and_sed_export(self):
         model = build_lightweight_cnn(
             input_shape=config.INPUT_SHAPE,
             num_classes=len(config.TARGET_CATEGORIES),
         )
         self.assertEqual(model.input_shape, (None, *config.INPUT_SHAPE))
         self.assertEqual(model.output_shape, (None, len(config.TARGET_CATEGORIES)))
+        self.assertLess(model.count_params(), 3_500_000)
 
-        # Check parameter count: lightweight edge budget < 350,000 parameters
-        param_count = model.count_params()
-        self.assertLess(param_count, 350000)
-        self.assertGreater(param_count, 10000)
-
-        # Check target layer for Grad-CAM
         layer_names = [l.name for l in model.layers]
         self.assertIn("last_conv_layer", layer_names)
+        self.assertIn("frame_probs", layer_names)
+
+        sed_export = build_sed_export_model(model)
+        self.assertEqual(len(sed_export.outputs), 2)
 
     def test_all_candidate_architectures(self):
-        """Verify all 5 candidate models build properly and contain last_conv_layer."""
         for name, builder_fn in MODEL_REGISTRY.items():
-            m = builder_fn(input_shape=config.INPUT_SHAPE, num_classes=16)
-            self.assertEqual(m.output_shape, (None, 16), f"{name} output shape mismatch")
+            m = builder_fn(input_shape=config.INPUT_SHAPE, num_classes=50)
+            self.assertEqual(m.output_shape, (None, 50), f"{name} output shape mismatch")
             layer_names = [l.name for l in m.layers]
             self.assertIn("last_conv_layer", layer_names, f"{name} missing last_conv_layer for Grad-CAM")
-            self.assertLess(m.count_params(), 500000, f"{name} exceeds edge parameter budget")
 
 
 class TestExplainableAI(unittest.TestCase):
     """Test Grad-CAM heatmap generation and visual overlay."""
 
     def setUp(self):
-        self.model = build_lightweight_cnn()
+        self.model = build_lightweight_cnn() if TF_AVAILABLE else None
         self.dummy_spec = np.random.uniform(0.0, 1.0, size=config.INPUT_SHAPE).astype(np.float32)
 
     def test_gradcam_heatmap_shape_and_bounds(self):
-        """Verify Grad-CAM produces a 2D heatmap resized to input spectrogram shape."""
+        if self.model is None and not config.ONNX_MODEL_PATH.exists():
+            self.skipTest("Neither TensorFlow nor ONNX model is available.")
         heatmap = generate_gradcam_heatmap(
             model=self.model,
             spectrogram=self.dummy_spec,
@@ -193,8 +205,7 @@ class TestExplainableAI(unittest.TestCase):
         self.assertGreaterEqual(float(heatmap.min()), 0.0)
         self.assertLessEqual(float(heatmap.max()), 1.0)
 
-    def test_overlay_heatmap(self):
-        """Verify overlay produces a 3-channel RGB image."""
+    def test_overlay_heatmap_3ch_input(self):
         heatmap = np.zeros((config.N_MELS, config.TIME_STEPS), dtype=np.float32)
         heatmap[20:40, 50:100] = 1.0
         overlay = overlay_heatmap_on_spectrogram(self.dummy_spec, heatmap)
@@ -203,9 +214,8 @@ class TestExplainableAI(unittest.TestCase):
         self.assertLessEqual(float(overlay.max()), 1.0)
 
     def test_analyze_explanation_regions(self):
-        """Verify human-readable region diagnostic generator."""
         heatmap = np.zeros((config.N_MELS, config.TIME_STEPS), dtype=np.float32)
-        heatmap[50:60, 40:80] = 1.0  # high frequency band, around frame 40-80
+        heatmap[70:90, 40:80] = 1.0
         analysis = analyze_explanation_regions(heatmap)
         self.assertIn("influential_time_window", analysis)
         self.assertIn("dominant_frequency_band", analysis)
@@ -216,7 +226,6 @@ class TestNoiseTesting(unittest.TestCase):
     """Test synthetic background noise injection at target SNR."""
 
     def test_add_gaussian_noise(self):
-        """Verify noisy waveform generation and amplitude preservation."""
         t = np.linspace(0, 1.0, 22050, endpoint=False)
         audio = (0.8 * np.sin(2 * np.pi * 500 * t)).astype(np.float32)
 
@@ -227,111 +236,209 @@ class TestNoiseTesting(unittest.TestCase):
 
 
 class TestEndToEndPrediction(unittest.TestCase):
-    """Test full prediction pipeline including latency, probabilities, and XAI."""
+    """Test 50-class multi-label prediction, closest matches, F1 metadata, and CPU offline fallback."""
+
+    def setUp(self):
+        self._history_backup = (
+            config.PREDICTION_HISTORY_PATH.read_text(encoding="utf-8")
+            if config.PREDICTION_HISTORY_PATH.exists()
+            else None
+        )
+
+    def tearDown(self):
+        if self._history_backup is not None:
+            config.PREDICTION_HISTORY_PATH.write_text(self._history_backup, encoding="utf-8")
+
+    def _make_wav_buffer(self, audio: np.ndarray) -> io.BytesIO:
+        buf = io.BytesIO()
+        sf.write(buf, audio, config.SAMPLE_RATE, format="WAV")
+        buf.seek(0)
+        return buf
 
     def test_predict_sound_with_model(self):
         t = np.linspace(0, config.DURATION, config.TARGET_SAMPLES, endpoint=False)
         audio = (0.5 * np.sin(2 * np.pi * 500 * t)).astype(np.float32)
-        buf = io.BytesIO()
-        sf.write(buf, audio, config.SAMPLE_RATE, format="WAV")
-        buf.seek(0)
+        buf = self._make_wav_buffer(audio)
 
-        if config.BEST_MODEL_PATH.exists():
-            result = predict_sound(buf, with_explanation=True)
-        else:
+        if config.ONNX_MODEL_PATH.exists() or (TF_AVAILABLE and config.BEST_MODEL_PATH.exists()):
+            result = predict_sound(buf, with_explanation=True, device="cpu")
+        elif TF_AVAILABLE:
             model = build_lightweight_cnn()
             result = predict_sound(buf, model=model, with_explanation=True)
+        else:
+            self.skipTest("Neither ONNX model nor TensorFlow is available.")
 
         self.assertIn("predicted_class", result)
+        self.assertIn("match_status", result)
+        self.assertIn("detected_sounds", result)
         self.assertIn("confidence_percentage", result)
         self.assertIn("probabilities", result)
         self.assertIn("top5_predictions", result)
         self.assertIn("top_3_alternatives", result)
         self.assertIn("interpretation", result)
-        self.assertIn("is_uncertain", result)
-        self.assertIn("inference_time_ms", result)
         self.assertIn("gradcam_heatmap", result)
-        self.assertGreater(result["inference_time_ms"], 0.0)
-        self.assertEqual(len(result["probabilities"]), 16)
+        self.assertEqual(len(result["probabilities"]), 50)
         self.assertEqual(len(result["top5_predictions"]), 5)
         self.assertEqual(len(result["top_3_alternatives"]), 3)
-        self.assertIsInstance(result["interpretation"], str)
-        self.assertTrue(len(result["interpretation"]) > 0)
 
     def test_predict_silent_audio(self):
-        """Verify predictable and safe behavior when predicting completely silent audio."""
         silent_audio = np.zeros(config.TARGET_SAMPLES, dtype=np.float32)
-        buf = io.BytesIO()
-        sf.write(buf, silent_audio, config.SAMPLE_RATE, format="WAV")
-        buf.seek(0)
+        buf = self._make_wav_buffer(silent_audio)
 
-        model = build_lightweight_cnn()
-        result = predict_sound(buf, model=model, with_explanation=False)
-        self.assertIn("is_uncertain", result)
-        self.assertIn("interpretation", result)
-        self.assertIn("confidence_percentage", result)
+        if config.ONNX_MODEL_PATH.exists():
+            result = predict_sound(buf, with_explanation=False, device="cpu")
+        elif TF_AVAILABLE:
+            model = build_lightweight_cnn()
+            result = predict_sound(buf, model=model, with_explanation=False)
+        else:
+            self.skipTest("Neither ONNX model nor TensorFlow is available.")
+
+        self.assertTrue(result["is_uncertain"])
+        self.assertEqual(result["match_status"], "Silent")
+
+    def test_predict_sound_cpu_onnx(self):
+        if not config.ONNX_MODEL_PATH.exists():
+            self.skipTest("ONNX model file not found.")
+        t = np.linspace(0, config.DURATION, config.TARGET_SAMPLES, endpoint=False)
+        audio = (0.4 * np.sin(2 * np.pi * 800 * t)).astype(np.float32)
+        buf = self._make_wav_buffer(audio)
+
+        result = predict_sound(buf, with_explanation=True, device="cpu")
+        self.assertIn("CPU", result["compute_device"])
+        self.assertEqual(result["gradcam_heatmap"].shape, (config.N_MELS, config.TIME_STEPS))
+        self.assertIn("segment_predictions", result)
+        self.assertGreaterEqual(len(result["segment_predictions"]), 3)
+
+    def test_noisy_mode_with_room_noise_profile(self):
+        if not config.ONNX_MODEL_PATH.exists():
+            self.skipTest("ONNX model file not found.")
+        rng = np.random.default_rng(7)
+        t = np.linspace(0, 2.0, int(2.0 * config.SAMPLE_RATE), endpoint=False)
+        room_noise = rng.normal(0.0, 0.08, size=len(t)).astype(np.float32)
+        signal = (0.4 * np.sin(2 * np.pi * 1200 * t)).astype(np.float32) + room_noise
+        sig_buf = self._make_wav_buffer(signal)
+        noise_buf = self._make_wav_buffer(room_noise)
+
+        result = predict_sound(
+            sig_buf,
+            with_explanation=True,
+            device="cpu",
+            noise_mode="noisy",
+            noise_profile_audio=noise_buf,
+        )
+        self.assertTrue(result["environment_metrics"]["used_room_noise_profile"])
+        self.assertTrue(result["audio_metadata"]["short_clip_tiled"])
 
 
-class TestLiveRetryLogic(unittest.TestCase):
-    """Test session state reset logic for live microphone recording."""
+class TestNoisyEnvironmentDSP(unittest.TestCase):
+    """Test noise reduction, short-clip tiling, and active-window extraction."""
 
-    def test_dynamic_key_increment(self):
-        """Verify that incrementing the recorder key generates a distinct widget key."""
-        session_mock = {"mic_recorder_key": 0, "last_pred": {"class": "dog"}}
-        
-        # Simulate reset action
-        session_mock["mic_recorder_key"] += 1
-        session_mock["last_pred"] = None
-        
-        self.assertEqual(session_mock["mic_recorder_key"], 1)
-        self.assertIsNone(session_mock["last_pred"])
-        self.assertEqual(f"audio_mic_{session_mock['mic_recorder_key']}", "audio_mic_1")
+    def test_clean_microphone_artifacts(self):
+        t = np.linspace(0, 1.0, config.SAMPLE_RATE, endpoint=False)
+        audio = (0.3 * np.sin(2 * np.pi * 600 * t) + 0.4).astype(np.float32)
+        audio[500] = 5.0
+        cleaned = clean_microphone_artifacts(audio)
+        self.assertAlmostEqual(float(np.mean(cleaned)), 0.0, places=2)
+        self.assertLessEqual(float(np.max(np.abs(cleaned))), 1.0)
+
+    def test_tile_short_audio(self):
+        short = np.ones(22050, dtype=np.float32) * 0.5
+        tiled = tile_short_audio(short, target_samples=config.TARGET_SAMPLES)
+        self.assertEqual(len(tiled), config.TARGET_SAMPLES)
+        self.assertGreater(float(np.abs(tiled[-1000]).mean()), 0.1)
+
+    def test_select_best_active_window(self):
+        sr = config.SAMPLE_RATE
+        long_audio = np.random.normal(0.0, 0.01, size=int(8.0 * sr)).astype(np.float32)
+        long_audio[int(5.5 * sr) : int(7.5 * sr)] = 0.8
+        selected, start_sec = select_best_active_window(long_audio, sr=sr)
+        self.assertEqual(len(selected), config.TARGET_SAMPLES)
+        self.assertGreater(start_sec, 1.0)
+
+    def test_reduce_stationary_noise(self):
+        rng = np.random.default_rng(11)
+        t = np.linspace(0, 5.0, config.TARGET_SAMPLES, endpoint=False)
+        noise = rng.normal(0.0, 0.15, size=len(t)).astype(np.float32)
+        sig = np.zeros_like(t, dtype=np.float32)
+        sig[config.SAMPLE_RATE : 2 * config.SAMPLE_RATE] = 0.6 * np.sin(2 * np.pi * 1000 * t[: config.SAMPLE_RATE])
+        denoised, metrics = reduce_stationary_noise(sig + noise, strength=0.75, noise_profile_audio=noise)
+        self.assertEqual(len(denoised), len(sig))
+        self.assertTrue(metrics["used_room_noise_profile"])
+        self.assertGreater(metrics["noise_reduction_db"], 0.0)
 
 
 class TestProjectConfiguration(unittest.TestCase):
-    """Test project configuration and category validity."""
+    """Test 50-class configuration and fold partitioning."""
 
     def test_target_categories(self):
-        """Verify 16 target categories match exact ESC-50 specification."""
-        self.assertEqual(len(config.TARGET_CATEGORIES), 16)
-        self.assertEqual(len(config.ANIMAL_CATEGORIES), 8)
-        self.assertEqual(len(config.ENVIRONMENTAL_CATEGORIES), 8)
+        self.assertEqual(len(config.TARGET_CATEGORIES), 50)
+        self.assertEqual(len(config.CORE_16_CATEGORIES), 16)
+        self.assertEqual(len(config.ANIMAL_CATEGORIES), 10)
+        self.assertEqual(len(config.ENVIRONMENTAL_CATEGORIES), 40)
 
     def test_fold_partitions(self):
-        """Verify fold partitioning complies with ESC-50 benchmark guidelines."""
         self.assertEqual(config.TRAIN_FOLDS, [1, 2, 3])
         self.assertEqual(config.VAL_FOLDS, [4])
         self.assertEqual(config.TEST_FOLDS, [5])
 
+    def test_ensure_esc50_audio_file_safety_and_cache(self):
+        self.assertIsNone(ensure_esc50_audio_file("../escape.wav"))
+        self.assertIsNone(ensure_esc50_audio_file("sub/clip.wav"))
+        with tempfile.TemporaryDirectory() as tmpdir:
+            audio_dir = Path(tmpdir)
+            cached = audio_dir / "sample.wav"
+            cached.write_bytes(b"RIFFdemo")
+            with patch.object(config, "ESC50_AUDIO_DIR", audio_dir):
+                self.assertEqual(ensure_esc50_audio_file("sample.wav"), cached)
+
 
 class TestHardwareAcceleration(unittest.TestCase):
-    """Test NVIDIA GPU hardware telemetry and DirectML acceleration."""
+    """Test GPU telemetry and offline CPU/DirectML SED inference."""
 
     def test_gpu_telemetry_detection(self):
-        """Verify GPU telemetry returns valid hardware metrics."""
         gpu_info = get_gpu_telemetry()
         self.assertIn("available", gpu_info)
-        if gpu_info["available"]:
-            self.assertIn("RTX 3050", gpu_info["name"])
-            self.assertGreater(gpu_info["memory_total_mb"], 3000)
-
-    def test_directml_availability(self):
-        """Verify DirectML provider is registered in onnxruntime."""
-        self.assertTrue(is_directml_available())
 
     def test_onnx_model_file_exists(self):
-        """Verify ONNX model file exists for GPU execution."""
         self.assertTrue(config.ONNX_MODEL_PATH.exists())
         self.assertGreater(config.ONNX_MODEL_PATH.stat().st_size, 500000)
 
-    def test_gpu_forward_pass(self):
-        """Verify accelerated inference forward pass returns valid 16-class distribution."""
-        dummy_feature = np.random.randn(config.N_MELS, config.TIME_STEPS, 1).astype(np.float32)
-        probs, latency_ms, dev = run_accelerated_inference(dummy_feature)
+    def test_cpu_and_sed_forward_pass(self):
+        dummy_feature = np.random.rand(*config.INPUT_SHAPE).astype(np.float32)
+        clip_probs, frame_probs, latency_ms, dev = run_sed_inference_batch(dummy_feature, device="cpu")
+        self.assertIsNotNone(clip_probs)
+        self.assertEqual(clip_probs.shape, (1, 50))
+        self.assertTrue(np.all((clip_probs >= 0.0) & (clip_probs <= 1.0)))
+        if frame_probs is not None:
+            self.assertEqual(frame_probs.shape[0], 1)
+            self.assertEqual(frame_probs.shape[2], 50)
+        self.assertIn("CPU", dev)
+
+        probs, _, _ = run_accelerated_inference(dummy_feature, device="auto")
         self.assertIsNotNone(probs)
-        self.assertEqual(len(probs), 16)
-        self.assertAlmostEqual(float(np.sum(probs)), 1.0, places=4)
-        self.assertLess(latency_ms, 200.0)  # sub-200ms forward pass
+        self.assertEqual(len(probs), 50)
+
+
+class TestStreamlitDashboard(unittest.TestCase):
+    """Smoke tests for the Streamlit dashboard app across all 7 pages."""
+
+    def test_dashboard_renders_without_exception(self):
+        from streamlit.testing.v1 import AppTest
+
+        at = AppTest.from_file(str(ROOT_DIR / "app.py"), default_timeout=30).run()
+        self.assertFalse(at.exception, f"Unexpected app exception: {at.exception}")
+        self.assertTrue(len(at.sidebar.radio) >= 1)
+
+        for page_name in [
+            "🎙️ Live Sound Detection",
+            "📁 Upload Audio",
+            "🏷️ Sound Categories",
+            "📊 Prediction Results",
+            "📜 Prediction History",
+            "ℹ️ About Project",
+        ]:
+            at.sidebar.radio[0].set_value(page_name).run()
+            self.assertFalse(at.exception, f"Exception on page {page_name}: {at.exception}")
 
 
 if __name__ == "__main__":

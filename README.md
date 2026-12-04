@@ -194,28 +194,46 @@ d:\Projects\Sound Classification\
 
 ---
 
-## 8. Quickstart Guide
+## 8. Quickstart & Running from GitHub
 
-### Step 1: Open Terminal in Project Directory
-```powershell
-cd "d:\Projects\Sound Classification"
+### Option A: Deploy Live on Streamlit Community Cloud (from GitHub)
+1. Sign in at [share.streamlit.io](https://share.streamlit.io) with your GitHub account (`Tejas7575`).
+2. Click **Create app** → **Deploy a public app from GitHub** (or choose your repository if authorized for private repos).
+3. Set:
+   - **Repository:** `Tejas7575/Sound-Classification`
+   - **Branch:** `main`
+   - **Main file path:** `app.py`
+4. Click **Deploy** — Streamlit Cloud automatically installs system audio libraries from `packages.txt` and cross-platform runtime dependencies from `requirements.txt` (running ONNX Runtime CPU inference with `models/model.onnx`). Fold 5 benchmark audio clips in the simulator are fetched on-demand from ESC-50 when selected.
+
+### Option B: Clone & Run Locally
+```bash
+git clone https://github.com/Tejas7575/Sound-Classification.git
+cd Sound-Classification
+python -m venv .venv
 ```
-*(Or via junction: `cd "D:\EnvironmentalSoundAI"`)*
+Install inference dependencies (or `requirements-train.txt` if you also want TensorFlow/Keras training & TFLite tools):
+```powershell
+.\.venv\Scripts\pip install -r requirements.txt
+```
+*(Optional)* Download the full ESC-50 dataset locally for offline training or bulk evaluation:
+```powershell
+.\.venv\Scripts\python.exe src/download_data.py
+```
 
-### Step 2: Run Automated Test Suite
-Verify that all 24 automated tests pass:
+### Run Automated Test Suite
+Verify that automated tests pass:
 ```powershell
 .\.venv\Scripts\python.exe -m unittest tests/test_project.py
 ```
 
-### Step 3: Launch the Streamlit Dashboard
-Launch using the 1-click batch launcher:
+### Launch the Streamlit Dashboard Locally
+Launch using the 1-click batch launcher (Windows):
 ```cmd
 .\run_dashboard.bat
 ```
 Or directly via Streamlit:
 ```powershell
-.\.venv\Scripts\streamlit.exe run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 The application will launch and open automatically in your browser at `http://localhost:8501`.
 

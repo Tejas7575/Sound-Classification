@@ -1,37 +1,117 @@
 {
-    "description": "Controlled synthetic Gaussian noise injection across 16 classes (Test Fold 5, 128 samples)",
+    "description": "50-class and Core-16 robustness under white noise and sound-in-the-middle-of-noise (Fold 5, 400 samples)",
     "results": [
         {
             "snr_db": "Clean",
             "label": "Clean (No Noise)",
-            "accuracy": 0.7969,
-            "accuracy_percentage": 79.69,
-            "macro_f1": 0.7803,
-            "macro_f1_percentage": 78.03
+            "accuracy": 0.7575,
+            "accuracy_percentage": 75.75,
+            "top3_percentage": 89.75,
+            "macro_f1": 0.7458,
+            "macro_f1_percentage": 74.58,
+            "core_16_accuracy_percentage": 90.62
         },
         {
             "snr_db": 20.0,
             "label": "20 dB SNR",
-            "accuracy": 0.6328,
-            "accuracy_percentage": 63.28,
-            "macro_f1": 0.5907,
-            "macro_f1_percentage": 59.07
+            "accuracy": 0.695,
+            "accuracy_percentage": 69.5,
+            "top3_percentage": 86.5,
+            "macro_f1": 0.6794,
+            "macro_f1_percentage": 67.94,
+            "core_16_accuracy_percentage": 85.94
         },
         {
             "snr_db": 10.0,
             "label": "10 dB SNR",
-            "accuracy": 0.6328,
-            "accuracy_percentage": 63.28,
-            "macro_f1": 0.6156,
-            "macro_f1_percentage": 61.56
+            "accuracy": 0.63,
+            "accuracy_percentage": 63.0,
+            "top3_percentage": 78.0,
+            "macro_f1": 0.6049,
+            "macro_f1_percentage": 60.49,
+            "core_16_accuracy_percentage": 79.69
         },
         {
             "snr_db": 5.0,
             "label": "5 dB SNR",
-            "accuracy": 0.5234,
-            "accuracy_percentage": 52.34,
-            "macro_f1": 0.5225,
-            "macro_f1_percentage": 52.25
+            "accuracy": 0.565,
+            "accuracy_percentage": 56.5,
+            "top3_percentage": 73.75,
+            "macro_f1": 0.541,
+            "macro_f1_percentage": 54.1,
+            "core_16_accuracy_percentage": 75.78
+        },
+        {
+            "snr_db": 0.0,
+            "label": "0 dB SNR",
+            "accuracy": 0.465,
+            "accuracy_percentage": 46.5,
+            "top3_percentage": 67.25,
+            "macro_f1": 0.4424,
+            "macro_f1_percentage": 44.24,
+            "core_16_accuracy_percentage": 69.53
+        }
+    ],
+    "sound_in_middle_of_noise": [
+        {
+            "snr_db": 10.0,
+            "label": "Mid-Burst 10 dB Pink",
+            "raw_sed": {
+                "accuracy": 0.555,
+                "accuracy_percentage": 55.5,
+                "top3_percentage": 73.75,
+                "macro_f1": 0.5247,
+                "macro_f1_percentage": 52.47,
+                "core_16_accuracy_percentage": 75.0
+            },
+            "segment_fused": {
+                "accuracy": 0.5725,
+                "accuracy_percentage": 57.25,
+                "top3_percentage": 74.25,
+                "macro_f1": 0.5478,
+                "macro_f1_percentage": 54.78,
+                "core_16_accuracy_percentage": 74.22
+            }
+        },
+        {
+            "snr_db": 5.0,
+            "label": "Mid-Burst 5 dB Pink",
+            "raw_sed": {
+                "accuracy": 0.5025,
+                "accuracy_percentage": 50.25,
+                "top3_percentage": 71.25,
+                "macro_f1": 0.4855,
+                "macro_f1_percentage": 48.55,
+                "core_16_accuracy_percentage": 69.53
+            },
+            "segment_fused": {
+                "accuracy": 0.5,
+                "accuracy_percentage": 50.0,
+                "top3_percentage": 72.75,
+                "macro_f1": 0.4788,
+                "macro_f1_percentage": 47.88,
+                "core_16_accuracy_percentage": 71.88
+            }
+        },
+        {
+            "snr_db": 0.0,
+            "label": "Mid-Burst 0 dB Pink",
+            "raw_sed": {
+                "accuracy": 0.365,
+                "accuracy_percentage": 36.5,
+                "top3_percentage": 59.5,
+                "macro_f1": 0.3459,
+                "macro_f1_percentage": 34.59,
+                "core_16_accuracy_percentage": 64.06
+            },
+            "segment_fused": {
+                "accuracy": 0.3775,
+                "accuracy_percentage": 37.75,
+                "top3_percentage": 58.5,
+                "macro_f1": 0.3549,
+                "macro_f1_percentage": 35.49,
+                "core_16_accuracy_percentage": 60.94
+            }
         }
     ]
 }

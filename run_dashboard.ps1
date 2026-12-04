@@ -10,4 +10,4 @@ if ($existing) {
 }
 
 Start-Process "http://localhost:8501"
-& "$PSScriptRoot\.venv\Scripts\streamlit.exe" run "$PSScriptRoot\app.py"
+& "$PSScriptRoot\.venv\Scripts\python.exe" -m streamlit run "$PSScriptRoot\app.py"

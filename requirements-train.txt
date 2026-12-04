@@ -1,0 +1,4 @@
+-r requirements.txt
+tensorflow>=2.18.0
+keras>=3.0.0
+tf2onnx>=1.16.0

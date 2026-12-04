@@ -11,9 +11,11 @@ env/
 venv/
 ENV/
 
-# Data downloads (keep zip/temp, but gitignore large raw ESC-50 zips if needed)
+# Data downloads (keep metadata CSV/JSON, ignore bulky raw ESC-50 archive & WAVs)
+data/ESC-50/
 data/ESC-50-master.zip
 data/ESC-50-master/
+data/temp_extract/
 
 # Distribution / packaging
 build/
@@ -33,7 +35,7 @@ wheels/
 *.egg
 
 # Streamlit
-.streamlit/
+.streamlit/secrets.toml
 
 # Portable tools
 mingit/

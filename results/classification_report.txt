@@ -1,34 +1,73 @@
-ENVIRONMENTAL SOUND INTELLIGENCE - 16-CLASS TEST EVALUATION REPORT
-Evaluated on ESC-50 Test Split (Fold 5) - 128 samples
-======================================================================
+ENVIRONMENTAL SOUND INTELLIGENCE - 50-CLASS TEST EVALUATION REPORT
+Evaluated on ESC-50 Test Split (Fold 5) - 400 samples
+===========================================================================
 
-                  precision    recall  f1-score   support
+                     precision    recall  f1-score   support
 
-        Car Horn       0.46      0.75      0.57         8
-        Cat Meow       1.00      0.75      0.86         8
-         Cow Moo       0.57      1.00      0.73         8
-        Crow Caw       0.80      1.00      0.89         8
-        Dog Bark       0.83      0.62      0.71         8
-       Footsteps       1.00      0.75      0.86         8
-      Frog Croak       1.00      0.50      0.67         8
-  Glass Breaking       0.80      1.00      0.89         8
-      Helicopter       0.71      0.62      0.67         8
-Pig Oink / Grunt       1.00      0.38      0.55         8
-    Rain Falling       0.89      1.00      0.94         8
-    Rooster Crow       0.89      1.00      0.94         8
-       Sea Waves       1.00      0.75      0.86         8
-     Sheep Bleat       0.86      0.75      0.80         8
- Emergency Siren       0.89      1.00      0.94         8
-    Thunderstorm       0.78      0.88      0.82         8
+           Airplane       0.33      0.12      0.18         8
+          Breathing       1.00      0.25      0.40         8
+     Brushing Teeth       1.00      0.88      0.93         8
+        Can Opening       0.78      0.88      0.82         8
+           Car Horn       0.70      0.88      0.78         8
+           Cat Meow       0.78      0.88      0.82         8
+           Chainsaw       1.00      0.88      0.93         8
+     Chirping Birds       0.89      1.00      0.94         8
+       Church Bells       0.88      0.88      0.88         8
+           Clapping       0.33      0.12      0.18         8
+        Clock Alarm       0.88      0.88      0.88         8
+         Clock Tick       0.88      0.88      0.88         8
+           Coughing       0.73      1.00      0.84         8
+            Cow Moo       0.78      0.88      0.82         8
+     Crackling Fire       0.88      0.88      0.88         8
+     Crickets Chirp       0.70      0.88      0.78         8
+           Crow Caw       1.00      1.00      1.00         8
+        Crying Baby       0.78      0.88      0.82         8
+           Dog Bark       0.64      0.88      0.74         8
+         Door Creak       1.00      0.75      0.86         8
+         Door Knock       0.80      1.00      0.89         8
+ Drinking / Sipping       0.83      0.62      0.71         8
+     Vehicle Engine       0.56      0.62      0.59         8
+          Fireworks       0.83      0.62      0.71         8
+          Footsteps       0.71      0.62      0.67         8
+         Frog Croak       0.86      0.75      0.80         8
+     Glass Breaking       0.89      1.00      0.94         8
+           Hand Saw       0.50      1.00      0.67         8
+         Helicopter       0.17      0.12      0.14         8
+Chicken / Hen Cluck       1.00      0.62      0.77         8
+       Insects Buzz       0.86      0.75      0.80         8
+    Keyboard Typing       0.60      0.75      0.67         8
+           Laughing       0.57      0.50      0.53         8
+        Mouse Click       0.80      0.50      0.62         8
+   Pig Oink / Grunt       0.71      0.62      0.67         8
+      Pouring Water       1.00      1.00      1.00         8
+       Rain Falling       0.73      1.00      0.84         8
+       Rooster Crow       1.00      0.88      0.93         8
+          Sea Waves       0.70      0.88      0.78         8
+        Sheep Bleat       1.00      0.62      0.77         8
+    Emergency Siren       0.73      1.00      0.84         8
+           Sneezing       0.75      0.75      0.75         8
+            Snoring       0.75      0.75      0.75         8
+       Thunderstorm       0.80      1.00      0.89         8
+       Toilet Flush       0.89      1.00      0.94         8
+              Train       0.71      0.62      0.67         8
+     Vacuum Cleaner       0.86      0.75      0.80         8
+    Washing Machine       0.75      0.75      0.75         8
+        Water Drops       0.62      0.62      0.62         8
+       Wind Blowing       0.36      0.50      0.42         8
 
-        accuracy                           0.80       128
-       macro avg       0.84      0.80      0.79       128
-    weighted avg       0.84      0.80      0.79       128
+           accuracy                           0.76       400
+          macro avg       0.77      0.76      0.75       400
+       weighted avg       0.77      0.76      0.75       400
 
-======================================================================
-Overall Accuracy:       79.69%
-Macro Precision:        84.26%
-Macro Recall:           79.69%
-Macro F1-Score:         79.30%
-Average Inference Time: 62.89 ms (+/- 20.24 ms)
-Model File Size:        2.52 MB (2582.7 KB)
+===========================================================================
+50-Class Top-1 Accuracy:    75.75%
+50-Class Top-3 Accuracy:    89.75%
+50-Class Top-5 Accuracy:    93.50%
+50-Class Macro Precision:   76.55%
+50-Class Macro Recall:      75.75%
+50-Class Macro F1-Score:    74.58%
+Core 16-Class Acc (16-way): 90.62% (50-way: 81.25%)
+Core 16-Class Macro F1:     90.45%
+Multi-Label Overlap MicroF1:50.49% (Both-in-Top3: 35.50%)
+Pure Noise Rejection Rate:  100.00% (threshold=0.325)
+Average ONNX CPU Latency:   0.67 ms (+/- 0.09 ms)
