@@ -38,101 +38,494 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+THEME = {
+    "bg_base": "#09070B",
+    "bg_surface": "#110D16",
+    "bg_card": "#17121E",
+    "border": "#2A2233",
+    "primary": "#8B628A",
+    "accent": "#C9A7C7",
+    "accent_bright": "#DFC5DD",
+    "accent_muted": "#7D5D7E",
+    "text": "#F4F1F6",
+    "text_secondary": "#D7D0DC",
+    "muted": "#A8A0AE",
+    "success": "#52D18A",
+    "warning": "#EAB37E",
+    "error": "#F28B82",
+}
+
 CUSTOM_CSS = """
 <style>
-    .main {
-        background-color: #0b0f19;
-        color: #e2e8f0;
+    :root {
+        --esi-bg: #09070b;
+        --esi-glass: rgba(24, 19, 32, 0.62);
+        --esi-glass-strong: rgba(31, 24, 41, 0.76);
+        --esi-border: rgba(255, 255, 255, 0.09);
+        --esi-border-glow: rgba(201, 167, 199, 0.36);
+        --esi-accent: #c9a7c7;
+        --esi-accent-bright: #dfc5dd;
+        --esi-primary: #8b628a;
+        --esi-text: #f4f1f6;
+        --esi-muted: #a8a0ae;
+        --esi-success: #52d18a;
+        --esi-warning: #eab37e;
+        --esi-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes esiFadeSlide {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes esiAmbientFloat {
+        0%, 100% {
+            background-position: 0% 0%, 100% 100%, 50% 45%;
+        }
+        50% {
+            background-position: 4% 6%, 96% 94%, 48% 50%;
+        }
+    }
+
+    .stApp {
+        background-color: var(--esi-bg);
+        background-image:
+            radial-gradient(circle at 14% 16%, rgba(169, 131, 167, 0.16) 0%, transparent 42%),
+            radial-gradient(circle at 86% 82%, rgba(139, 98, 138, 0.18) 0%, transparent 46%),
+            radial-gradient(circle at 52% 42%, rgba(201, 167, 199, 0.06) 0%, transparent 56%);
+        background-size: 118% 118%;
+        background-attachment: fixed;
+        animation: esiAmbientFloat 22s ease-in-out infinite;
+        color: var(--esi-text);
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
+
+    .main {
+        background: transparent;
+        color: var(--esi-text);
+    }
+
+    [data-testid="stHeader"] {
+        background: rgba(9, 7, 11, 0.48) !important;
+        backdrop-filter: blur(16px) saturate(130%);
+        -webkit-backdrop-filter: blur(16px) saturate(130%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        transition: background 0.3s var(--esi-ease);
+    }
+
+    /* Smoked-glass sidebar */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, rgba(16, 12, 22, 0.86) 0%, rgba(10, 8, 14, 0.92) 100%) !important;
+        backdrop-filter: blur(24px) saturate(140%);
+        -webkit-backdrop-filter: blur(24px) saturate(140%);
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 8px 0 36px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-testid="stSidebar"] > div:first-child {
+        background: transparent !important;
+    }
+
+    /* Sidebar navigation & profile pills */
+    [data-testid="stSidebar"] div[role="radiogroup"] {
+        gap: 4px !important;
+    }
+
+    [data-testid="stSidebar"] div[role="radiogroup"] label {
+        border-radius: 12px !important;
+        padding: 8px 12px !important;
+        margin: 0 !important;
+        width: 100% !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        transition:
+            background 0.28s var(--esi-ease),
+            border-color 0.28s var(--esi-ease),
+            transform 0.26s var(--esi-ease),
+            box-shadow 0.28s var(--esi-ease) !important;
+    }
+
+    [data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+        background: rgba(201, 167, 199, 0.09) !important;
+        border-color: rgba(201, 167, 199, 0.22) !important;
+        transform: translateX(4px);
+    }
+
+    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked),
+    [data-testid="stSidebar"] div[role="radiogroup"] label:has([aria-checked="true"]) {
+        background: linear-gradient(
+            90deg,
+            rgba(201, 167, 199, 0.30) 0%,
+            rgba(139, 98, 138, 0.14) 64%,
+            rgba(201, 167, 199, 0.03) 100%
+        ) !important;
+        border-color: rgba(223, 197, 221, 0.30) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+    }
+
     h1, h2, h3, h4 {
-        color: #f8fafc !important;
+        color: var(--esi-text) !important;
         font-weight: 700;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.025em;
     }
+
+    /* Frosted glass panels */
+    .esi-hero {
+        animation: esiFadeSlide 0.42s var(--esi-ease) both;
+    }
+
     .esi-card {
-        background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+        position: relative;
+        background: linear-gradient(145deg, rgba(30, 23, 39, 0.64) 0%, rgba(15, 12, 20, 0.78) 100%);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        border: 1px solid var(--esi-border);
+        border-radius: 18px;
+        padding: 20px 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+        transition:
+            transform 0.32s var(--esi-ease),
+            border-color 0.28s ease,
+            box-shadow 0.32s var(--esi-ease),
+            background 0.28s ease;
+        animation: esiFadeSlide 0.44s var(--esi-ease) both;
     }
+
+    .esi-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--esi-border-glow);
+        box-shadow:
+            0 16px 40px rgba(0, 0, 0, 0.56),
+            0 0 28px rgba(201, 167, 199, 0.14),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .esi-card-glow {
+        background:
+            radial-gradient(circle at 50% 112%, rgba(201, 167, 199, 0.22) 0%, rgba(139, 98, 138, 0.08) 42%, transparent 72%),
+            linear-gradient(145deg, rgba(30, 23, 39, 0.68) 0%, rgba(15, 12, 20, 0.80) 100%);
+        border-color: rgba(201, 167, 199, 0.24);
+    }
+
+    .esi-card-emerald {
+        background:
+            radial-gradient(circle at 50% 112%, rgba(82, 209, 138, 0.16) 0%, rgba(82, 209, 138, 0.05) 42%, transparent 72%),
+            linear-gradient(145deg, rgba(24, 30, 32, 0.68) 0%, rgba(14, 15, 20, 0.80) 100%);
+        border-color: rgba(82, 209, 138, 0.24);
+    }
+
     .metric-box {
-        background: #131c2e;
-        border: 1px solid #1e293b;
-        border-radius: 10px;
-        padding: 16px 20px;
+        background:
+            radial-gradient(circle at 85% 15%, rgba(201, 167, 199, 0.10) 0%, transparent 55%),
+            linear-gradient(145deg, rgba(31, 24, 41, 0.68) 0%, rgba(16, 13, 22, 0.82) 100%);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        border: 1px solid var(--esi-border);
+        border-radius: 18px;
+        padding: 18px 14px;
+        min-height: 142px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
         text-align: center;
-        transition: transform 0.2s ease, border-color 0.2s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+        transition:
+            transform 0.32s var(--esi-ease),
+            border-color 0.28s ease,
+            box-shadow 0.32s var(--esi-ease);
+        animation: esiFadeSlide 0.40s var(--esi-ease) both;
     }
+
     .metric-box:hover {
-        transform: translateY(-2px);
-        border-color: #38bdf8;
+        transform: translateY(-3px);
+        border-color: var(--esi-border-glow);
+        box-shadow:
+            0 14px 36px rgba(0, 0, 0, 0.54),
+            0 0 24px rgba(201, 167, 199, 0.16),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
+
     .metric-value {
-        font-size: 1.75rem;
+        font-size: clamp(1.35rem, 2.2vw, 1.75rem);
         font-weight: 800;
-        color: #38bdf8;
+        color: var(--esi-accent-bright);
         line-height: 1.2;
+        text-shadow: 0 0 22px rgba(201, 167, 199, 0.22);
     }
+
     .metric-label {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #94a3b8;
-        margin-top: 4px;
+        color: var(--esi-muted);
+        margin-top: 6px;
     }
+
     .pred-badge {
         display: inline-flex;
         align-items: center;
         gap: 14px;
-        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-        color: white;
+        background:
+            radial-gradient(circle at 20% 100%, rgba(223, 197, 221, 0.24) 0%, transparent 60%),
+            linear-gradient(135deg, rgba(166, 128, 164, 0.38) 0%, rgba(102, 69, 102, 0.46) 100%);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        border: 1px solid rgba(223, 197, 221, 0.34);
+        color: #ffffff;
         padding: 14px 24px;
-        border-radius: 12px;
+        border-radius: 18px;
         font-size: 1.35rem;
         font-weight: 700;
         margin-bottom: 12px;
-        box-shadow: 0 0 25px rgba(2, 132, 199, 0.4);
+        box-shadow:
+            0 10px 30px rgba(139, 98, 138, 0.26),
+            inset 0 1px 0 rgba(255, 255, 255, 0.20);
+        transition: transform 0.3s var(--esi-ease), box-shadow 0.3s var(--esi-ease);
+        animation: esiFadeSlide 0.38s var(--esi-ease) both;
     }
+
+    .pred-badge:hover {
+        transform: translateY(-2px);
+        box-shadow:
+            0 14px 36px rgba(169, 131, 167, 0.34),
+            inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+
     .badge-sub {
-        background: #1e293b;
-        color: #38bdf8;
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 0.75rem;
+        background: rgba(255, 255, 255, 0.045);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(201, 167, 199, 0.22);
+        color: var(--esi-accent-bright);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.74rem;
         font-weight: 600;
+        letter-spacing: 0.02em;
         display: inline-block;
         margin-right: 6px;
         margin-bottom: 6px;
+        transition:
+            transform 0.24s var(--esi-ease),
+            background 0.24s ease,
+            border-color 0.24s ease,
+            box-shadow 0.24s ease;
     }
+
+    .badge-sub:hover {
+        transform: translateY(-1px);
+        background: rgba(201, 167, 199, 0.14);
+        border-color: rgba(223, 197, 221, 0.42);
+        box-shadow: 0 4px 14px rgba(139, 98, 138, 0.20);
+    }
+
     .callout-info {
-        background: rgba(14, 165, 233, 0.1);
-        border-left: 4px solid #0ea5e9;
+        background: rgba(201, 167, 199, 0.10);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(201, 167, 199, 0.22);
+        border-left: 4px solid var(--esi-accent);
         padding: 14px 18px;
-        border-radius: 0 8px 8px 0;
+        border-radius: 14px;
         margin: 12px 0;
         font-size: 0.94rem;
-        color: #e2e8f0;
+        color: var(--esi-text);
+        animation: esiFadeSlide 0.36s var(--esi-ease) both;
     }
+
     .callout-warning {
-        background: rgba(234, 179, 8, 0.12);
-        border-left: 4px solid #eab308;
+        background: rgba(234, 179, 126, 0.11);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(234, 179, 126, 0.24);
+        border-left: 4px solid var(--esi-warning);
         padding: 14px 18px;
-        border-radius: 0 8px 8px 0;
+        border-radius: 14px;
         margin: 12px 0;
         font-size: 0.94rem;
-        color: #fef08a;
+        color: #fde6c4;
+        animation: esiFadeSlide 0.36s var(--esi-ease) both;
     }
+
     .callout-success {
-        background: rgba(34, 197, 94, 0.1);
-        border-left: 4px solid #22c55e;
+        background: rgba(82, 209, 138, 0.10);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(82, 209, 138, 0.24);
+        border-left: 4px solid var(--esi-success);
         padding: 14px 18px;
-        border-radius: 0 8px 8px 0;
+        border-radius: 14px;
         margin: 12px 0;
         font-size: 0.94rem;
-        color: #86efac;
+        color: #bbf7d0;
+        animation: esiFadeSlide 0.36s var(--esi-ease) both;
+    }
+
+    /* Pill buttons & frosted native controls */
+    [data-testid="stBaseButton-primary"] {
+        background: linear-gradient(135deg, #b48bb3 0%, #835982 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        border-radius: 999px !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 22px rgba(166, 128, 164, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        transition:
+            transform 0.26s var(--esi-ease),
+            box-shadow 0.26s var(--esi-ease),
+            filter 0.26s ease !important;
+    }
+
+    [data-testid="stBaseButton-primary"]:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.07);
+        box-shadow: 0 10px 28px rgba(182, 143, 180, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    }
+
+    [data-testid="stBaseButton-secondary"] {
+        background: rgba(255, 255, 255, 0.045) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 999px !important;
+        color: var(--esi-text) !important;
+        transition:
+            transform 0.26s var(--esi-ease),
+            background 0.26s ease,
+            border-color 0.26s ease !important;
+    }
+
+    [data-testid="stBaseButton-secondary"]:hover {
+        transform: translateY(-2px);
+        background: rgba(201, 167, 199, 0.14) !important;
+        border-color: rgba(223, 197, 221, 0.38) !important;
+    }
+
+    /* Pill tabs (Helios style) */
+    [data-testid="stTabs"] [role="tablist"],
+    div[data-baseweb="tab-list"] {
+        gap: 6px !important;
+        flex-wrap: wrap !important;
+        overflow: visible !important;
+        background: rgba(255, 255, 255, 0.035) !important;
+        border: 1px solid rgba(255, 255, 255, 0.09) !important;
+        border-radius: 18px !important;
+        padding: 5px !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        width: fit-content !important;
+        max-width: 100% !important;
+    }
+
+    [data-testid="stTabs"] button[role="tab"],
+    button[data-baseweb="tab"] {
+        border-radius: 999px !important;
+        padding: 6px 14px !important;
+        height: auto !important;
+        min-height: 32px !important;
+        color: var(--esi-muted) !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        transition:
+            background 0.26s var(--esi-ease),
+            color 0.24s ease,
+            border-color 0.26s ease !important;
+    }
+
+    [data-testid="stTabs"] button[role="tab"]:hover,
+    button[data-baseweb="tab"]:hover {
+        color: var(--esi-text) !important;
+        background: rgba(201, 167, 199, 0.09) !important;
+    }
+
+    [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, rgba(182, 143, 180, 0.38) 0%, rgba(139, 98, 138, 0.24) 100%) !important;
+        border-color: rgba(223, 197, 221, 0.32) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"],
+    [data-testid="stTabs"] [data-baseweb="tab-border"],
+    [data-baseweb="tab-highlight"],
+    [data-baseweb="tab-border"] {
+        display: none !important;
+        height: 0 !important;
+        opacity: 0 !important;
+    }
+
+    /* Frosted glass widgets: expanders, selects, file dropzone, alerts, plots */
+    [data-testid="stExpander"],
+    [data-testid="stFileUploaderDropzone"],
+    [data-testid="stAlert"] {
+        background: var(--esi-glass) !important;
+        backdrop-filter: blur(18px) saturate(135%);
+        -webkit-backdrop-filter: blur(18px) saturate(135%);
+        border: 1px solid var(--esi-border) !important;
+        border-radius: 16px !important;
+        transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    [data-testid="stExpander"]:hover,
+    [data-testid="stFileUploaderDropzone"]:hover {
+        border-color: var(--esi-border-glow) !important;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+    }
+
+    [data-baseweb="select"] > div {
+        background: rgba(24, 19, 32, 0.72) !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-color: var(--esi-border) !important;
+        border-radius: 12px !important;
+        transition: border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    [data-baseweb="select"] > div:hover {
+        border-color: var(--esi-border-glow) !important;
+    }
+
+    [data-testid="stPyplot"] {
+        background: rgba(17, 13, 22, 0.78);
+        border: 1px solid var(--esi-border);
+        border-radius: 16px;
+        padding: 8px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        animation: esiFadeSlide 0.42s var(--esi-ease) both;
+    }
+
+    .esi-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--esi-border);
+        border-radius: 16px;
+        background: rgba(18, 14, 24, 0.72);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        animation: esiFadeSlide 0.40s var(--esi-ease) both;
+    }
+
+    .esi-table-wrap tbody tr {
+        transition: background 0.22s ease;
+    }
+
+    .esi-table-wrap tbody tr:hover {
+        background: rgba(201, 167, 199, 0.10) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
     }
 </style>
 """
@@ -174,17 +567,22 @@ def audio_to_wav_bytes(audio: np.ndarray, sr: int = config.SAMPLE_RATE) -> bytes
 def plot_waveform_figure(audio: np.ndarray, sr: int = config.SAMPLE_RATE):
     """Generate Matplotlib waveform figure."""
     fig, ax = plt.subplots(figsize=(7, 2))
-    fig.patch.set_facecolor("#0b0f19")
-    ax.set_facecolor("#0b0f19")
+    fig.patch.set_facecolor(THEME["bg_surface"])
+    ax.set_facecolor(THEME["bg_surface"])
 
     time_axis = np.linspace(0, len(audio) / sr, len(audio))
-    ax.plot(time_axis, audio, color="#38bdf8", lw=0.8, alpha=0.9)
-    ax.set_title("Audio Amplitude Waveform", color="#f8fafc", fontsize=10, fontweight="bold")
-    ax.set_xlabel("Time (seconds)", color="#94a3b8", fontsize=8)
-    ax.set_ylabel("Amplitude", color="#94a3b8", fontsize=8)
-    ax.tick_params(colors="#94a3b8", labelsize=8)
+    ax.fill_between(time_axis, audio, 0, color=THEME["accent"], alpha=0.14)
+    ax.plot(time_axis, audio, color=THEME["accent"], lw=0.9, alpha=0.95)
+    ax.set_title("Audio Amplitude Waveform", color=THEME["text"], fontsize=10, fontweight="bold")
+    ax.set_xlabel("Time (seconds)", color=THEME["muted"], fontsize=8)
+    ax.set_ylabel("Amplitude", color=THEME["muted"], fontsize=8)
+    ax.tick_params(colors=THEME["muted"], labelsize=8)
     ax.set_ylim([-1.05, 1.05])
-    ax.grid(True, color="#1e293b", linestyle="--", alpha=0.6)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color(THEME["border"])
+    ax.spines["bottom"].set_color(THEME["border"])
+    ax.grid(True, color=THEME["border"], linestyle="--", alpha=0.55)
     plt.tight_layout()
     return fig
 
@@ -192,8 +590,8 @@ def plot_waveform_figure(audio: np.ndarray, sr: int = config.SAMPLE_RATE):
 def plot_top_predictions_figure(top_5: List[Dict], figsize: Tuple[float, float] = (6, 2.8)):
     """Generate horizontal bar chart figure for top candidate matches."""
     fig, ax = plt.subplots(figsize=figsize)
-    fig.patch.set_facecolor("#0b0f19")
-    ax.set_facecolor("#0b0f19")
+    fig.patch.set_facecolor(THEME["bg_surface"])
+    ax.set_facecolor(THEME["bg_surface"])
 
     reversed_items = list(reversed(top_5))
     labels = [
@@ -203,18 +601,18 @@ def plot_top_predictions_figure(top_5: List[Dict], figsize: Tuple[float, float] 
     ]
     scores = [r["percentage"] for r in reversed_items]
 
-    bars = ax.barh(labels, scores, color="#38bdf8", height=0.55)
+    bars = ax.barh(labels, scores, color=THEME["accent_muted"], height=0.55)
     if len(bars) > 0:
-        bars[-1].set_color("#0284c7")
+        bars[-1].set_color(THEME["accent"])
 
     ax.set_xlim([0, 108])
-    ax.set_xlabel("Match Score (%)", color="#94a3b8", fontsize=9)
-    ax.tick_params(colors="#cbd5e1", labelsize=8.5)
+    ax.set_xlabel("Match Score (%)", color=THEME["muted"], fontsize=9)
+    ax.tick_params(colors=THEME["text_secondary"], labelsize=8.5)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color("#1e293b")
-    ax.spines["bottom"].set_color("#1e293b")
-    ax.grid(axis="x", color="#1e293b", linestyle="--", alpha=0.7)
+    ax.spines["left"].set_color(THEME["border"])
+    ax.spines["bottom"].set_color(THEME["border"])
+    ax.grid(axis="x", color=THEME["border"], linestyle="--", alpha=0.65)
 
     for bar in bars:
         w = bar.get_width()
@@ -225,7 +623,7 @@ def plot_top_predictions_figure(top_5: List[Dict], figsize: Tuple[float, float] 
             textcoords="offset points",
             ha="left",
             va="center",
-            color="#f8fafc",
+            color=THEME["text"],
             fontsize=8,
             fontweight="bold",
         )
@@ -316,8 +714,8 @@ def render_detected_sounds_chips(res: Dict) -> None:
             f1_txt = f" • F1 {d['class_f1_pct']}%" if d.get("class_f1_pct") is not None else ""
             win_txt = f" • ⏱️ {d['active_time_window']}" if d.get("active_time_window") else ""
             chips.append(
-                f"<span style='background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); "
-                f"padding: 5px 10px; border-radius: 8px; color: #86efac; font-size: 0.82rem; font-weight: 600;'>"
+                f"<span style='background: rgba(82, 209, 138, 0.14); border: 1px solid rgba(82, 209, 138, 0.36); "
+                f"backdrop-filter: blur(10px); padding: 5px 12px; border-radius: 999px; color: #bbf7d0; font-size: 0.82rem; font-weight: 600;'>"
                 f"{d['icon']} {html.escape(d['label'])}: <strong>{d['percentage']}%</strong>{f1_txt}{win_txt}</span>"
             )
         st.markdown(
@@ -330,8 +728,8 @@ def render_detected_sounds_chips(res: Dict) -> None:
         closest_lbl = f"{top1['icon']} {top1['label']} ({top1['percentage']}%{f1_txt})" if top1 else "None"
         st.markdown(
             f"<div style='margin: 6px 0 12px 0;'>"
-            f"<span style='background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.4); "
-            f"padding: 5px 10px; border-radius: 8px; color: #fef08a; font-size: 0.82rem;'>"
+            f"<span style='background: rgba(234, 179, 126, 0.14); border: 1px solid rgba(234, 179, 126, 0.36); "
+            f"backdrop-filter: blur(10px); padding: 5px 12px; border-radius: 999px; color: #fde6c4; font-size: 0.82rem;'>"
             f"🏷️ Status: <strong>{html.escape(status)}</strong> • Closest Match: <strong>{html.escape(closest_lbl)}</strong>"
             f"</span></div>",
             unsafe_allow_html=True,
@@ -349,29 +747,29 @@ def render_environment_and_timeline(res: Dict, show_audio_compare: bool = True) 
         mode_lbl = {"auto": "Auto Adaptive", "noisy": "Noisy Place", "clean": "Studio Raw"}.get(
             res.get("noise_mode", "auto"), "Auto"
         )
-        q_color = "#34d399" if quality == "Clean" else ("#facc15" if quality == "Moderate Noise" else "#f87171")
+        q_color = THEME["success"] if quality == "Clean" else (THEME["warning"] if quality == "Moderate Noise" else THEME["error"])
         room_badge = (
-            "<span style='background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); "
-            "padding: 3px 8px; border-radius: 6px; color: #34d399;'>🎧 Room Profile Active</span>"
+            "<span style='background: rgba(82, 209, 138, 0.14); border: 1px solid rgba(82, 209, 138, 0.34); "
+            "padding: 4px 10px; border-radius: 999px; color: #52d18a;'>🎧 Room Profile Active</span>"
             if env.get("used_room_noise_profile")
             else ""
         )
         tiled_badge = (
-            "<span style='background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); "
-            "padding: 3px 8px; border-radius: 6px; color: #38bdf8;'>🔁 Short Clip Looped</span>"
+            "<span style='background: rgba(201, 167, 199, 0.14); border: 1px solid rgba(201, 167, 199, 0.34); "
+            "padding: 4px 10px; border-radius: 999px; color: #dfc5dd;'>🔁 Short Clip Looped</span>"
             if env.get("short_clip_tiled")
             else ""
         )
         st.markdown(
             f"""
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 10px 0; font-size: 0.8rem;">
-                <span style="background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; padding: 3px 8px; border-radius: 6px; color: {q_color};">
+                <span style="background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.10); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 999px; color: {q_color};">
                     📶 Est. SNR: <strong>{snr_db} dB</strong> ({html.escape(str(quality))})
                 </span>
-                <span style="background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; padding: 3px 8px; border-radius: 6px; color: #cbd5e1;">
+                <span style="background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.10); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 999px; color: #d7d0dc;">
                     🎚️ Mode: <strong>{mode_lbl}</strong>
                 </span>
-                <span style="background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; padding: 3px 8px; border-radius: 6px; color: #cbd5e1;">
+                <span style="background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.10); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 999px; color: #d7d0dc;">
                     🔇 Denoise: <strong>-{reduction_db} dB</strong> • Active: <strong>{active_pct}%</strong>
                 </span>
                 {room_badge}
@@ -396,16 +794,22 @@ def render_environment_and_timeline(res: Dict, show_audio_compare: bool = True) 
         cols = st.columns(len(timeline))
         for col, seg in zip(cols, timeline):
             with col:
-                border = "#38bdf8" if seg["category"] == res.get("predicted_class") else "#334155"
+                is_match = seg["category"] == res.get("predicted_class")
+                border = "rgba(201, 167, 199, 0.55)" if is_match else "rgba(255, 255, 255, 0.09)"
+                bg_seg = (
+                    "linear-gradient(145deg, rgba(169, 131, 167, 0.22) 0%, rgba(20, 16, 28, 0.82) 100%)"
+                    if is_match
+                    else "rgba(24, 19, 32, 0.60)"
+                )
                 st.markdown(
                     f"""
-                    <div style="background: #131c2e; border: 1px solid {border}; border-radius: 8px; padding: 8px; text-align: center;">
-                        <div style="font-size: 0.72rem; color: #94a3b8;">{html.escape(seg['time_range'])}</div>
+                    <div style="background: {bg_seg}; backdrop-filter: blur(14px); border: 1px solid {border}; border-radius: 14px; padding: 10px 8px; text-align: center; transition: transform 0.26s ease, border-color 0.26s ease;">
+                        <div style="font-size: 0.72rem; color: #a8a0ae;">{html.escape(seg['time_range'])}</div>
                         <div style="font-size: 1.35rem; margin: 2px 0;">{seg['icon']}</div>
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        <div style="font-size: 0.78rem; font-weight: 700; color: #f4f1f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             {html.escape(seg['label'])}
                         </div>
-                        <div style="font-size: 0.72rem; color: #38bdf8;">{seg['confidence_percentage']}%</div>
+                        <div style="font-size: 0.72rem; color: #dfc5dd;">{seg['confidence_percentage']}%</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -435,22 +839,22 @@ def render_prediction_summary_card(res: Dict) -> None:
     dev_badge = f"🎮 {html.escape(dev_label)}" if is_gpu else f"⚡ {html.escape(dev_label)}"
     f1_val = res.get("predicted_class_f1_pct")
     f1_pill = (
-        f"<span style='background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); "
-        f"padding: 4px 8px; border-radius: 6px; color: #fbbf24;'>Class F1: <strong>{f1_val}%</strong></span>"
+        f"<span style='background: rgba(234, 179, 126, 0.14); border: 1px solid rgba(234, 179, 126, 0.34); "
+        f"backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 999px; color: #fde6c4;'>Class F1: <strong>{f1_val}%</strong></span>"
         if f1_val is not None
         else ""
     )
     st.markdown(
         f"""
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; margin-bottom: 8px; font-size: 0.82rem;">
-            <span style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 8px; border-radius: 6px; color: #38bdf8;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; margin-bottom: 10px; font-size: 0.82rem;">
+            <span style="background: rgba(201, 167, 199, 0.15); border: 1px solid rgba(201, 167, 199, 0.36); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 999px; color: #dfc5dd;">
                 Match Score: <strong>{res['confidence_percentage']}%</strong>
             </span>
             {f1_pill}
-            <span style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 8px; border-radius: 6px; color: #34d399;">
+            <span style="background: rgba(82, 209, 138, 0.14); border: 1px solid rgba(82, 209, 138, 0.34); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 999px; color: #52d18a;">
                 ⚡ Latency: <strong>{res['inference_time_ms']} ms</strong>
             </span>
-            <span style="background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.35); padding: 4px 8px; border-radius: 6px; color: #c084fc;">
+            <span style="background: rgba(216, 180, 254, 0.14); border: 1px solid rgba(216, 180, 254, 0.34); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 999px; color: #e9d5ff;">
                 {dev_badge}
             </span>
         </div>
@@ -503,29 +907,35 @@ def render_inline_result_section(res: Dict) -> None:
 
 
 def render_history_table(rows: List[Dict[str, str]]) -> str:
-    """Render prediction history rows as a styled dark-theme HTML table."""
+    """Render prediction history rows as a styled glassy dark-theme HTML table."""
     if not rows:
         return ""
     headers = list(rows[0].keys())
     header_html = "".join(
-        f"<th style='padding: 10px 12px; text-align: left; border-bottom: 1px solid #334155; "
-        f"color: #94a3b8; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em;'>"
+        f"<th style='padding: 9px 7px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); "
+        f"color: #dfc5dd; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; white-space: normal;'>"
         f"{html.escape(str(h))}</th>"
         for h in headers
     )
     body_rows = []
     for idx, row in enumerate(rows):
-        bg = "#0f172a" if idx % 2 == 0 else "#131c2e"
-        cells = "".join(
-            f"<td style='padding: 9px 12px; border-bottom: 1px solid #1e293b; color: #e2e8f0; "
-            f"font-size: 0.86rem; white-space: nowrap;'>{html.escape(str(row.get(h, '')))}</td>"
-            for h in headers
-        )
-        body_rows.append(f"<tr style='background: {bg};'>{cells}</tr>")
+        bg = "rgba(18, 14, 24, 0.45)" if idx % 2 == 0 else "rgba(255, 255, 255, 0.025)"
+        cells = []
+        for h in headers:
+            wrap_style = (
+                "white-space: normal; word-break: normal; min-width: 96px; max-width: 140px;"
+                if h in {"Timestamp", "Source", "Top Match", "Engine", "Status"}
+                else "white-space: nowrap;"
+            )
+            cells.append(
+                f"<td style='padding: 8px 7px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #f4f1f6; "
+                f"font-size: 0.77rem; line-height: 1.35; {wrap_style}'>{html.escape(str(row.get(h, '')))}</td>"
+            )
+        body_rows.append(f"<tr style='background: {bg};'>{''.join(cells)}</tr>")
     return (
-        "<div style='overflow-x: auto; border: 1px solid #1e293b; border-radius: 10px; background: #0f172a;'>"
+        "<div class='esi-table-wrap'>"
         "<table style='width: 100%; border-collapse: collapse;'>"
-        f"<thead style='background: #131c2e;'><tr>{header_html}</tr></thead>"
+        f"<thead style='background: rgba(201, 167, 199, 0.08);'><tr>{header_html}</tr></thead>"
         f"<tbody>{''.join(body_rows)}</tbody>"
         "</table></div>"
     )
@@ -565,10 +975,10 @@ with st.sidebar:
         """
         <div style="text-align: center; padding: 10px 0 16px 0;">
             <div style="font-size: 2.5rem; line-height: 1;">🎧</div>
-            <h2 style="margin: 8px 0 0 0; font-size: 1.25rem; font-weight: 800; color: #f8fafc;">
-                Environmental Sound<br><span style="color: #38bdf8;">Intelligence</span>
+            <h2 style="margin: 8px 0 0 0; font-size: 1.25rem; font-weight: 800; color: #f4f1f6;">
+                Environmental Sound<br><span style="color: #c9a7c7;">Intelligence</span>
             </h2>
-            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">
+            <div style="font-size: 0.72rem; color: #a8a0ae; margin-top: 4px;">
                 50-Class Noise-Robust Multi-Label SED
             </div>
         </div>
@@ -609,10 +1019,10 @@ with st.sidebar:
 
         st.markdown(
             f"""
-            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
-                <div style="color: #34d399; font-weight: 700; font-size: 0.88rem;">🎮 GPU Accelerated (DirectML)</div>
-                <div style="font-size: 0.84rem; color: #f1f5f9; margin-top: 5px; font-weight: 600;">{html.escape(gpu_name)}</div>
-                <div style="font-size: 0.77rem; color: #94a3b8; margin-top: 3px;">{gpu_details}</div>
+            <div style="background: linear-gradient(145deg, rgba(82, 209, 138, 0.10) 0%, rgba(20, 16, 28, 0.72) 100%); backdrop-filter: blur(16px); border: 1px solid rgba(82, 209, 138, 0.28); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);">
+                <div style="color: #52d18a; font-weight: 700; font-size: 0.88rem;">🎮 GPU Accelerated (DirectML)</div>
+                <div style="font-size: 0.84rem; color: #f4f1f6; margin-top: 5px; font-weight: 600;">{html.escape(gpu_name)}</div>
+                <div style="font-size: 0.77rem; color: #a8a0ae; margin-top: 3px;">{gpu_details}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -682,13 +1092,15 @@ if page == "🏠 Home Dashboard":
 
     st.markdown(
         f"""
-        <div style="margin-bottom: 20px;">
+        <div class="esi-hero" style="margin-bottom: 22px;">
             <span class="badge-sub">50-CLASS SYSTEM</span>
             <span class="badge-sub">MULTI-LABEL SED</span>
             <span class="badge-sub">SOUND-IN-NOISE LOCALIZATION</span>
             <span class="badge-sub">{hw_badge}</span>
-            <h1 style="margin: 8px 0 4px 0; font-size: 2.25rem;">Environmental Sound Intelligence</h1>
-            <p style="color: #94a3b8; font-size: 1.02rem; margin: 0;">
+            <h1 style="margin: 10px 0 6px 0; font-size: 2.28rem;">
+                Environmental Sound <span style="color: #c9a7c7;">Intelligence</span>
+            </h1>
+            <p style="color: #a8a0ae; font-size: 1.0rem; margin: 0;">
                 Noise-Robust Multi-Label Sound Event Detection with PCEN Acoustic Features, Temporal Attention, F1-Calibrated Closest Matching, and Offline CPU/GPU Execution
             </p>
         </div>
@@ -739,9 +1151,9 @@ if page == "🏠 Home Dashboard":
             rej = metrics.get("pure_noise_rejection_pct", "N/A") if metrics else "N/A"
             st.markdown(
                 f"""
-                <div class="esi-card" style="border-left: 4px solid #38bdf8;">
-                    <h3 style="margin-top: 0; color: #38bdf8;">🎯 Multi-Label & Noise Rejection</h3>
-                    <p style="color: #cbd5e1; font-size: 0.92rem; margin: 0;">
+                <div class="esi-card esi-card-glow" style="min-height: 205px; display: flex; flex-direction: column; justify-content: center;">
+                    <h3 style="margin-top: 0; color: #dfc5dd;">🎯 Multi-Label & Noise Rejection</h3>
+                    <p style="color: #d7d0dc; font-size: 0.92rem; margin: 0;">
                         • <strong>Simultaneous 2-Sound Overlap Micro-F1:</strong> {ov_f1}% (Both in Top-3: {ov_top3}%)<br>
                         • <strong>Pure Noise / Unmatched Rejection Rate:</strong> {rej}%<br>
                         • <strong>50-Class Top-3 Recall:</strong> {metrics.get('top3_accuracy_percentage', 'N/A') if metrics else 'N/A'}%
@@ -764,9 +1176,9 @@ if page == "🏠 Home Dashboard":
                 mid_txt = "Run noise_testing.py to inspect mid-noise burst benchmarks."
             st.markdown(
                 f"""
-                <div class="esi-card" style="border-left: 4px solid #22c55e;">
-                    <h3 style="margin-top: 0; color: #22c55e;">🔊 Sound-in-the-Middle-of-Noise</h3>
-                    <p style="color: #cbd5e1; font-size: 0.92rem; margin: 0;">
+                <div class="esi-card esi-card-emerald" style="min-height: 205px; display: flex; flex-direction: column; justify-content: center;">
+                    <h3 style="margin-top: 0; color: #52d18a;">🔊 Sound-in-the-Middle-of-Noise</h3>
+                    <p style="color: #d7d0dc; font-size: 0.92rem; margin: 0;">
                         {mid_txt}<br>
                         • <strong>Pipeline:</strong> 3-Ch (Log-Mel + PCEN + Delta) + Attention SED + 2s Sliding Fusion
                     </p>
@@ -791,9 +1203,9 @@ if page == "🏠 Home Dashboard":
 elif page == "🎙️ Live Sound Detection":
     st.markdown(
         """
-        <div>
-            <h1>🎙️ Live Sound Detection</h1>
-            <p style="color: #94a3b8; font-size: 1.02rem;">
+        <div class="esi-hero">
+            <h1>🎙️ Live Sound <span style="color: #c9a7c7;">Detection</span></h1>
+            <p style="color: #a8a0ae; font-size: 1.02rem;">
                 Real-time laptop microphone classification supporting background noise, simultaneous sounds, closest acoustic matching, and instant 🔄 retry.
             </p>
         </div>
@@ -869,9 +1281,9 @@ elif page == "🎙️ Live Sound Detection":
 elif page == "📁 Upload Audio":
     st.markdown(
         """
-        <div>
-            <h1>📁 Audio File & Sound-in-Noise Testing</h1>
-            <p style="color: #94a3b8; font-size: 1.02rem;">
+        <div class="esi-hero">
+            <h1>📁 Audio File & <span style="color: #c9a7c7;">Sound-in-Noise</span> Testing</h1>
+            <p style="color: #a8a0ae; font-size: 1.02rem;">
                 Upload any WAV/MP3/OGG/FLAC recording or simulate sounds buried inside noise & overlapping multi-label mixtures on Fold 5.
             </p>
         </div>
@@ -1035,9 +1447,9 @@ elif page == "📁 Upload Audio":
 elif page == "🏷️ Sound Categories":
     st.markdown(
         """
-        <div>
-            <h1>🏷️ 50 Supported Sound Categories</h1>
-            <p style="color: #94a3b8; font-size: 1.02rem;">
+        <div class="esi-hero">
+            <h1>🏷️ 50 Supported <span style="color: #c9a7c7;">Sound Categories</span></h1>
+            <p style="color: #a8a0ae; font-size: 1.02rem;">
                 Complete ESC-50 acoustic taxonomy across 5 domains with per-category Fold 5 F1-scores.
             </p>
         </div>
@@ -1051,16 +1463,16 @@ elif page == "🏷️ Sound Categories":
             for cat_name in cats:
                 m = config.CATEGORY_METADATA.get(cat_name, {})
                 f1_val = f1_map.get(cat_name)
-                f1_badge = f"<span class='badge-sub' style='color:#34d399;'>Test F1: {f1_val}%</span>" if f1_val is not None else ""
+                f1_badge = f"<span class='badge-sub' style='color:#52d18a; border-color: rgba(82, 209, 138, 0.34);'>Test F1: {f1_val}%</span>" if f1_val is not None else ""
                 st.markdown(
                     f"""
-                    <div class="esi-card" style="border-left: 4px solid {m.get('color', '#38bdf8')}; padding: 14px 18px; margin-bottom: 12px;">
+                    <div class="esi-card" style="border-left: 3px solid {m.get('color', THEME['accent'])}; padding: 15px 18px; margin-bottom: 12px;">
                         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
-                            <h3 style="margin: 0; color: #f8fafc; font-size: 1.15rem;">{m.get('icon', '🔊')} {m.get('label', cat_name)}</h3>
+                            <h3 style="margin: 0; color: #f4f1f6; font-size: 1.12rem;">{m.get('icon', '🔊')} {m.get('label', cat_name)}</h3>
                             <div>{f1_badge}<span class="badge-sub">Code: {cat_name}</span></div>
                         </div>
-                        <p style="color: #cbd5e1; margin: 8px 0 4px 0; font-size: 0.9rem;">{m.get('desc', '')}</p>
-                        <div style="font-size: 0.8rem; color: #94a3b8;">
+                        <p style="color: #d7d0dc; margin: 8px 0 4px 0; font-size: 0.9rem;">{m.get('desc', '')}</p>
+                        <div style="font-size: 0.8rem; color: #a8a0ae;">
                             📡 <strong>Acoustic Profile:</strong> {m.get('acoustic_profile', 'N/A')}
                         </div>
                     </div>
@@ -1075,9 +1487,9 @@ elif page == "🏷️ Sound Categories":
 elif page == "📊 Prediction Results":
     st.markdown(
         """
-        <div>
-            <h1>📊 Prediction & Explainable AI (XAI)</h1>
-            <p style="color: #94a3b8; font-size: 1.02rem;">
+        <div class="esi-hero">
+            <h1>📊 Prediction & <span style="color: #c9a7c7;">Explainable AI</span> (XAI)</h1>
+            <p style="color: #a8a0ae; font-size: 1.02rem;">
                 Detailed multi-label probabilities, per-class F1 scores, 3-channel Log-Mel/PCEN spectrograms, and Grad-CAM heatmaps.
             </p>
         </div>
@@ -1088,10 +1500,10 @@ elif page == "📊 Prediction Results":
     if result is None:
         st.markdown(
             """
-            <div class="esi-card" style="text-align: center; padding: 40px 20px;">
+            <div class="esi-card esi-card-glow" style="text-align: center; padding: 44px 20px;">
                 <div style="font-size: 3rem; margin-bottom: 12px;">🎙️</div>
-                <h3 style="color: #cbd5e1;">No Audio Analyzed Yet</h3>
-                <p style="color: #94a3b8; max-width: 500px; margin: 0 auto 20px auto;">
+                <h3 style="color: #dfc5dd;">No Audio Analyzed Yet</h3>
+                <p style="color: #a8a0ae; max-width: 500px; margin: 0 auto 20px auto;">
                     Use <strong>🎙️ Live Sound Detection</strong> or <strong>📁 Upload Audio</strong> to analyze a sound.
                 </p>
             </div>
@@ -1109,20 +1521,20 @@ elif page == "📊 Prediction Results":
 
         rows_n = 3 if pcen_mel is not None else 2
         fig_spec, axes = plt.subplots(rows_n, 1, figsize=(9, 2.7 * rows_n), sharex=True)
-        fig_spec.patch.set_facecolor("#0b0f19")
+        fig_spec.patch.set_facecolor(THEME["bg_surface"])
         for ax in axes:
-            ax.set_facecolor("#0b0f19")
-            ax.set_ylabel("Mel Bins", color="#94a3b8", fontsize=8)
-            ax.tick_params(colors="#94a3b8", labelsize=8)
+            ax.set_facecolor(THEME["bg_surface"])
+            ax.set_ylabel("Mel Bins", color=THEME["muted"], fontsize=8)
+            ax.tick_params(colors=THEME["muted"], labelsize=8)
 
         im0 = axes[0].imshow(raw_mel, aspect="auto", origin="lower", cmap="magma")
-        axes[0].set_title(f"1. Log-Mel Spectrogram ({config.N_MELS} Mel Bins x {config.TIME_STEPS} Frames)", color="#f8fafc", fontsize=10, fontweight="bold")
+        axes[0].set_title(f"1. Log-Mel Spectrogram ({config.N_MELS} Mel Bins x {config.TIME_STEPS} Frames)", color=THEME["text"], fontsize=10, fontweight="bold")
         plt.colorbar(im0, ax=axes[0], format="%+2.0f dB", pad=0.02)
 
         idx_next = 1
         if pcen_mel is not None:
             im1 = axes[1].imshow(pcen_mel, aspect="auto", origin="lower", cmap="viridis")
-            axes[1].set_title("2. PCEN Foreground-in-Noise Channel (Background Noise Suppressed)", color="#f8fafc", fontsize=10, fontweight="bold")
+            axes[1].set_title("2. PCEN Foreground-in-Noise Channel (Background Noise Suppressed)", color=THEME["text"], fontsize=10, fontweight="bold")
             plt.colorbar(im1, ax=axes[1], pad=0.02)
             idx_next = 2
 
@@ -1131,8 +1543,8 @@ elif page == "📊 Prediction Results":
             axes[idx_next].imshow(overlay, aspect="auto", origin="lower")
         else:
             axes[idx_next].imshow(raw_mel, aspect="auto", origin="lower", cmap="viridis")
-        axes[idx_next].set_title(f"{idx_next + 1}. Grad-CAM Attribution Overlay (Time-Frequency Saliency)", color="#f8fafc", fontsize=10, fontweight="bold")
-        axes[idx_next].set_xlabel("Time Frames (5.0s Duration)", color="#94a3b8", fontsize=8)
+        axes[idx_next].set_title(f"{idx_next + 1}. Grad-CAM Attribution Overlay (Time-Frequency Saliency)", color=THEME["text"], fontsize=10, fontweight="bold")
+        axes[idx_next].set_xlabel("Time Frames (5.0s Duration)", color=THEME["muted"], fontsize=8)
 
         plt.tight_layout()
         st.pyplot(fig_spec)
@@ -1141,12 +1553,12 @@ elif page == "📊 Prediction Results":
         expl = result.get("explanation", {})
         st.markdown(
             f"""
-            <div class="esi-card" style="margin-top: 10px; padding: 14px 18px;">
-                <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 0.95rem;">🎯 Acoustic Attribution Diagnosis:</h4>
-                <p style="color: #cbd5e1; font-size: 0.88rem; margin: 0 0 4px 0;">
+            <div class="esi-card esi-card-glow" style="margin-top: 10px; padding: 16px 20px;">
+                <h4 style="color: #dfc5dd; margin: 0 0 6px 0; font-size: 0.95rem;">🎯 Acoustic Attribution Diagnosis:</h4>
+                <p style="color: #d7d0dc; font-size: 0.88rem; margin: 0 0 4px 0;">
                     {html.escape(str(expl.get('explanation_summary', '')))}
                 </p>
-                <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 6px;">
+                <div style="font-size: 0.8rem; color: #a8a0ae; margin-top: 6px;">
                     ⏱️ <strong>Influential Time:</strong> {html.escape(str(expl.get('influential_time_window', 'N/A')))} &nbsp;|&nbsp;
                     📡 <strong>Dominant Band:</strong> {html.escape(str(expl.get('dominant_frequency_band', 'N/A')))}
                 </div>
@@ -1162,9 +1574,9 @@ elif page == "📊 Prediction Results":
 elif page == "📜 Prediction History":
     st.markdown(
         """
-        <div>
-            <h1>📜 Prediction History</h1>
-            <p style="color: #94a3b8; font-size: 1.02rem;">
+        <div class="esi-hero">
+            <h1>📜 Prediction <span style="color: #c9a7c7;">History</span></h1>
+            <p style="color: #a8a0ae; font-size: 1.02rem;">
                 Session audit log with confidence, class F1 scores, match status, SNR diagnostics, and hardware engine.
             </p>
         </div>
@@ -1204,11 +1616,11 @@ elif page == "📜 Prediction History":
 elif page == "ℹ️ About Project":
     st.markdown(
         """
-        <div>
+        <div class="esi-hero">
             <span class="badge-sub">50-CLASS NOISE-ROBUST SED</span>
             <span class="badge-sub">100% OFFLINE CPU & GPU</span>
-            <h1>About Environmental Sound Intelligence</h1>
-            <p style="color: #94a3b8; font-size: 1.02rem;">
+            <h1>About Environmental Sound <span style="color: #c9a7c7;">Intelligence</span></h1>
+            <p style="color: #a8a0ae; font-size: 1.02rem;">
                 Architecture upgrades for high accuracy, multi-label recognition, sound-in-noise localization, and offline execution.
             </p>
         </div>
@@ -1217,9 +1629,9 @@ elif page == "ℹ️ About Project":
     )
     st.markdown(
         """
-        <div class="esi-card">
-            <h3 style="color: #38bdf8; margin-top: 0;">🚀 Key Engineering Upgrades</h3>
-            <p style="color: #cbd5e1; line-height: 1.65;">
+        <div class="esi-card esi-card-glow">
+            <h3 style="color: #dfc5dd; margin-top: 0;">🚀 Key Engineering Upgrades</h3>
+            <p style="color: #d7d0dc; line-height: 1.68;">
                 1. <strong>3-Channel Noise-Invariant Features (96×216×3):</strong> Combines fixed-range Log-Mel, PCEN (adaptive foreground-vs-noise gain control), and Temporal Delta onset edges.<br>
                 2. <strong>Transfer Learning + Temporal Attention SED Head:</strong> Offline MobileNetV2 backbone with frame-level sigmoid predictions + Attention/Max temporal pooling so short target bursts inside heavy background noise are never diluted.<br>
                 3. <strong>Multi-Scenario Training (Folds 1–3 only):</strong> Trained on clean clips, 2-sound simultaneous overlaps, short bursts embedded inside real & synthetic noise, SpecAugment, Mixup, and pure noise negatives.<br>
