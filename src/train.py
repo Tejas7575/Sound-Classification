@@ -1,10 +1,10 @@
-"""Noise-robust multi-label training pipeline for 50-class Environmental Sound Intelligence.
+"""Noise-robust multi-label training pipeline for 51-class Environmental Sound Intelligence.
 
-Trains and benchmarks candidate architectures using strict ESC-50 fold isolation:
-  - Folds 1, 2, 3: Training (multi-scenario augmentation: clean jitter, 2-sound multi-label
-    mixtures, target bursts embedded inside real & synthetic noise, SpecAugment, pure noise negatives)
+Trains and benchmarks candidate architectures using strict fold isolation (50 ESC-50 classes + Human Talking):
+  - Folds 1, 2, 3: Training (multi-scenario augmentation: clean jitter, mic/pitch variation,
+    2-sound multi-label mixtures, target bursts embedded inside real & synthetic noise, SpecAugment, pure noise negatives)
   - Fold 4: Validation & calibrated F1 threshold tuning
-  - Fold 5: Strictly withheld for final evaluation and noise robustness testing
+  - Fold 5: Strictly withheld for final evaluation and noise robustness testing (including unseen speakers)
 
 Saves offline-ready artifacts:
   - models/best_model.keras (Keras training/inference model)
@@ -26,16 +26,24 @@ from typing import Any, Dict, List, Tuple
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.signal import butter, sosfilt
+import soxr
 from sklearn.metrics import accuracy_score, f1_score, precision_recall_fscore_support
 import tensorflow as tf
 from tensorflow import keras
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import config
-from src.download_data import download_and_extract_esc50, validate_and_filter_dataset
+from src.audio_enhancement import tile_short_audio
+from src.download_data import (
+    download_and_extract_esc50,
+    download_and_prepare_human_talking,
+    resolve_audio_path,
+    validate_and_filter_dataset,
+)
 from src.feature_extraction import extract_features
 from src.model import MODEL_REGISTRY, WeightedMultilabelBCE, build_sed_export_model
-from src.preprocessing import normalize_audio, preprocess_audio
+from src.preprocessing import normalize_audio, preprocess_audio, standardize_duration
 from src.tflite_utils import convert_model_to_tflite
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -135,13 +143,39 @@ def augment_spectrogram(spec: np.ndarray) -> np.ndarray:
     return aug
 
 
+def _apply_mic_eq_jitter(y: np.ndarray, sr: int = config.SAMPLE_RATE) -> np.ndarray:
+    """Apply subtle laptop-microphone frequency shaping (high-pass / low-pass) to prevent sample-rate shortcuts."""
+    out = np.asarray(y, dtype=np.float32)
+    nyq = 0.5 * sr
+    if np.random.rand() < 0.6:
+        hp_hz = float(np.random.uniform(90.0, 220.0))
+        sos_hp = butter(2, min(max(hp_hz / nyq, 1e-3), 0.95), btype="highpass", output="sos")
+        out = sosfilt(sos_hp, out).astype(np.float32)
+    if np.random.rand() < 0.6:
+        lp_hz = float(np.random.uniform(6500.0, 8200.0))
+        sos_lp = butter(3, min(max(lp_hz / nyq, 1e-3), 0.95), btype="lowpass", output="sos")
+        out = sosfilt(sos_lp, out).astype(np.float32)
+    return normalize_audio(out)
+
+
+def _apply_speed_pitch_jitter(y: np.ndarray, sr: int = config.SAMPLE_RATE) -> np.ndarray:
+    """Resample slightly to simulate natural vocal pitch and speaking-rate diversity."""
+    factor = float(np.random.uniform(0.89, 1.12))
+    if abs(factor - 1.0) < 0.02:
+        return y
+    stretched = soxr.resample(y, int(round(sr * factor)), sr).astype(np.float32)
+    return standardize_duration(normalize_audio(stretched), config.TARGET_SAMPLES)
+
+
 def _load_clean_waveforms(df: pd.DataFrame, folds: List[int]) -> Tuple[List[np.ndarray], np.ndarray]:
     """Load preprocessed waveforms and class indices for a given fold split."""
     split_df = df[df["fold"].isin(folds)].reset_index(drop=True)
     waves: List[np.ndarray] = []
     labels: List[int] = []
     for _, row in split_df.iterrows():
-        audio_file = config.ESC50_AUDIO_DIR / row["filename"]
+        audio_file = resolve_audio_path(row["filename"])
+        if audio_file is None:
+            raise FileNotFoundError(f"Audio file not found for training/validation: {row['filename']}")
         w, _ = preprocess_audio(audio_file)
         waves.append(w)
         labels.append(int(row["class_idx"]))
@@ -158,6 +192,16 @@ def build_multilabel_training_set(
     n_negatives = 180
     total_samples = n_base * 4 + n_negatives
 
+    class_to_idx = (
+        df[["category", "class_idx"]].drop_duplicates().set_index("category")["class_idx"].to_dict()
+    )
+    speech_idx = int(class_to_idx.get("human_talking", -1))
+    vocal_indices = {
+        int(class_to_idx[c])
+        for c in ("human_talking", "laughing", "coughing", "crying_baby")
+        if c in class_to_idx
+    }
+
     X = np.empty((total_samples, *config.INPUT_SHAPE), dtype=np.float16)
     y = np.zeros((total_samples, num_classes), dtype=np.float32)
 
@@ -171,14 +215,24 @@ def build_multilabel_training_set(
         w_i = waves[i]
         c_i = int(labels[i])
 
-        # Scenario 0: Clean + waveform shift/gain/polarity + mild mic jitter
-        w0 = _random_time_shift(w_i, max_frac=0.25) * float(np.random.uniform(0.75, 1.25))
+        # Scenario 0: Clean + waveform shift/gain/polarity + speech/mic diversity + mild room floor
+        w0_src = w_i
+        if c_i == speech_idx:
+            if np.random.rand() < 0.45:
+                w0_src = _apply_speed_pitch_jitter(w0_src, sr=config.SAMPLE_RATE)
+            if np.random.rand() < 0.25:
+                # Match short-clip tiling performed at inference time for <3.5s mic utterances
+                short_speech = _extract_active_burst(w0_src, config.SAMPLE_RATE, min_sec=1.4, max_sec=2.6)
+                w0_src = tile_short_audio(short_speech, config.TARGET_SAMPLES)
+        w0 = _random_time_shift(w0_src, max_frac=0.25) * float(np.random.uniform(0.75, 1.25))
         if np.random.rand() < 0.5:
             w0 = -w0
-        if np.random.rand() < 0.4:
-            # Subtle background room floor (22-32 dB SNR)
+        if np.random.rand() < 0.18:
+            w0 = _apply_mic_eq_jitter(w0, sr=config.SAMPLE_RATE)
+        if np.random.rand() < 0.45:
+            # Subtle background room floor (20-32 dB SNR)
             bg0 = _generate_colored_noise(len(w0), kind=np.random.choice(["pink", "brown"]))
-            w0 = _mix_at_snr(w0, bg0, snr_db=float(np.random.uniform(22.0, 32.0)))
+            w0 = _mix_at_snr(w0, bg0, snr_db=float(np.random.uniform(20.0, 32.0)))
         else:
             w0 = normalize_audio(w0)
         X[write_idx] = extract_features(w0, add_channel_dim=True).astype(np.float16)
@@ -210,7 +264,7 @@ def build_multilabel_training_set(
         use_real_bg = np.random.rand() < 0.5
         if use_real_bg:
             k = np.random.randint(0, n_base)
-            while labels[k] == c_i:
+            while labels[k] == c_i or (burst_snr > 5.5 and c_i in vocal_indices and int(labels[k]) in vocal_indices):
                 k = np.random.randint(0, n_base)
             bg_wave = _random_time_shift(waves[k], max_frac=0.4)
             c_k = int(labels[k])
@@ -230,16 +284,19 @@ def build_multilabel_training_set(
         X[write_idx] = extract_features(composite, add_channel_dim=True).astype(np.float16)
         y[write_idx, c_i] = 1.0
         # If real background clip is clearly audible alongside the burst, tag it multi-label too
-        if use_real_bg and burst_snr <= 5.5:
+        if use_real_bg and burst_snr <= 6.0:
             y[write_idx, c_k] = 1.0
         write_idx += 1
 
-        # Scenario 3: Full-Clip Colored Noise + SpecAugment
+        # Scenario 3: Full-Clip Colored Noise + SpecAugment (+ pitch/mic diversity for speech)
+        w3_src = _apply_speed_pitch_jitter(w_i, sr=config.SAMPLE_RATE) if (c_i == speech_idx and np.random.rand() < 0.4) else w_i
+        if np.random.rand() < 0.18:
+            w3_src = _apply_mic_eq_jitter(w3_src, sr=config.SAMPLE_RATE)
         bg3 = _generate_colored_noise(
             config.TARGET_SAMPLES,
             kind=np.random.choice(["pink", "white", "brown", "hum", "traffic"]),
         )
-        w3 = _mix_at_snr(_random_time_shift(w_i, 0.25), bg3, snr_db=float(np.random.uniform(0.0, 14.0)))
+        w3 = _mix_at_snr(_random_time_shift(w3_src, 0.25), bg3, snr_db=float(np.random.uniform(0.0, 14.0)))
         feat3 = extract_features(w3, add_channel_dim=True)
         feat3 = augment_spectrogram(feat3)
         X[write_idx] = feat3.astype(np.float16)
@@ -673,6 +730,7 @@ def train_and_compare_models(
     """Execute complete noise-robust multi-label training, comparison, threshold calibration, and export."""
     set_seed(config.RANDOM_SEED)
     download_and_extract_esc50()
+    download_and_prepare_human_talking()
     df = validate_and_filter_dataset()
     classes = sorted(config.TARGET_CATEGORIES)
     num_classes = len(classes)
@@ -712,7 +770,7 @@ def train_and_compare_models(
     best_model = models_dict[best_candidate_name]
 
     logger.info("\n" + "=" * 95)
-    logger.info("CANDIDATE MODEL COMPARISON SUMMARY (50-Class Fold 4 Validation):")
+    logger.info(f"CANDIDATE MODEL COMPARISON SUMMARY ({num_classes}-Class Fold 4 Validation):")
     logger.info("=" * 95)
     for r in all_results:
         star = " ★ [BEST SELECTED]" if r["model_name"] == best_candidate_name else ""
@@ -813,7 +871,7 @@ def train_model() -> keras.Model:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Train noise-robust 50-class ESC-50 SED models.")
+    parser = argparse.ArgumentParser(description="Train noise-robust 51-class ESC-50 + Human Talking SED models.")
     parser.add_argument(
         "--models",
         nargs="+",

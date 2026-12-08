@@ -1,4 +1,4 @@
-"""Comprehensive automated test suite for Environmental Sound Intelligence (50-Class Noise-Robust SED).
+"""Comprehensive automated test suite for Environmental Sound Intelligence (51-Class Noise-Robust SED).
 
 Tests cover:
 1. Audio Preprocessing (mono conversion, soxr resampling, padding, truncation, silence handling)
@@ -47,7 +47,7 @@ from src.audio_enhancement import (
     select_best_active_window,
     tile_short_audio,
 )
-from src.download_data import ensure_esc50_audio_file
+from src.download_data import ensure_esc50_audio_file, resolve_audio_path
 from src.explainability import (
     analyze_explanation_regions,
     generate_gradcam_heatmap,
@@ -159,7 +159,7 @@ class TestFeatureExtraction(unittest.TestCase):
 
 @unittest.skipUnless(TF_AVAILABLE, "TensorFlow unavailable in host environment")
 class TestModelArchitecture(unittest.TestCase):
-    """Test 50-class multi-label SED architectures and export graphs."""
+    """Test 51-class multi-label SED architectures and export graphs."""
 
     def test_model_build_and_sed_export(self):
         model = build_lightweight_cnn(
@@ -178,9 +178,10 @@ class TestModelArchitecture(unittest.TestCase):
         self.assertEqual(len(sed_export.outputs), 2)
 
     def test_all_candidate_architectures(self):
+        expected_n = len(config.TARGET_CATEGORIES)
         for name, builder_fn in MODEL_REGISTRY.items():
-            m = builder_fn(input_shape=config.INPUT_SHAPE, num_classes=50)
-            self.assertEqual(m.output_shape, (None, 50), f"{name} output shape mismatch")
+            m = builder_fn(input_shape=config.INPUT_SHAPE, num_classes=expected_n)
+            self.assertEqual(m.output_shape, (None, expected_n), f"{name} output shape mismatch")
             layer_names = [l.name for l in m.layers]
             self.assertIn("last_conv_layer", layer_names, f"{name} missing last_conv_layer for Grad-CAM")
 
@@ -277,9 +278,22 @@ class TestEndToEndPrediction(unittest.TestCase):
         self.assertIn("top_3_alternatives", result)
         self.assertIn("interpretation", result)
         self.assertIn("gradcam_heatmap", result)
-        self.assertEqual(len(result["probabilities"]), 50)
+        self.assertEqual(len(result["probabilities"]), len(config.TARGET_CATEGORIES))
         self.assertEqual(len(result["top5_predictions"]), 5)
         self.assertEqual(len(result["top_3_alternatives"]), 3)
+
+    def test_predict_human_talking_fold5(self):
+        if not config.ONNX_MODEL_PATH.exists():
+            self.skipTest("ONNX model file not found.")
+        speech_sample = resolve_audio_path("5-speech-174-A-50.flac")
+        if speech_sample is None:
+            self.skipTest("Fold 5 Human Talking sample not found.")
+        result = predict_sound(speech_sample, with_explanation=False, device="cpu")
+        detected_cats = {d["category"] for d in result.get("detected_sounds", [])}
+        self.assertTrue(
+            result["predicted_class"] == "human_talking" or "human_talking" in detected_cats,
+            f"Expected human_talking, got {result['predicted_class']} ({result['top_5'][:3]})",
+        )
 
     def test_predict_silent_audio(self):
         silent_audio = np.zeros(config.TARGET_SAMPLES, dtype=np.float32)
@@ -368,13 +382,15 @@ class TestNoisyEnvironmentDSP(unittest.TestCase):
 
 
 class TestProjectConfiguration(unittest.TestCase):
-    """Test 50-class configuration and fold partitioning."""
+    """Test 51-class configuration and fold partitioning."""
 
     def test_target_categories(self):
-        self.assertEqual(len(config.TARGET_CATEGORIES), 50)
+        self.assertEqual(len(config.TARGET_CATEGORIES), 51)
         self.assertEqual(len(config.CORE_16_CATEGORIES), 16)
         self.assertEqual(len(config.ANIMAL_CATEGORIES), 10)
-        self.assertEqual(len(config.ENVIRONMENTAL_CATEGORIES), 40)
+        self.assertEqual(len(config.ENVIRONMENTAL_CATEGORIES), 41)
+        self.assertIn("human_talking", config.TARGET_CATEGORIES)
+        self.assertEqual(config.CATEGORY_METADATA["human_talking"]["label"], "Human Talking")
 
     def test_fold_partitions(self):
         self.assertEqual(config.TRAIN_FOLDS, [1, 2, 3])
@@ -384,12 +400,14 @@ class TestProjectConfiguration(unittest.TestCase):
     def test_ensure_esc50_audio_file_safety_and_cache(self):
         self.assertIsNone(ensure_esc50_audio_file("../escape.wav"))
         self.assertIsNone(ensure_esc50_audio_file("sub/clip.wav"))
+        self.assertIsNone(resolve_audio_path("../escape.wav"))
         with tempfile.TemporaryDirectory() as tmpdir:
             audio_dir = Path(tmpdir)
             cached = audio_dir / "sample.wav"
             cached.write_bytes(b"RIFFdemo")
             with patch.object(config, "ESC50_AUDIO_DIR", audio_dir):
                 self.assertEqual(ensure_esc50_audio_file("sample.wav"), cached)
+                self.assertEqual(resolve_audio_path("sample.wav"), cached)
 
 
 class TestHardwareAcceleration(unittest.TestCase):
@@ -404,19 +422,20 @@ class TestHardwareAcceleration(unittest.TestCase):
         self.assertGreater(config.ONNX_MODEL_PATH.stat().st_size, 500000)
 
     def test_cpu_and_sed_forward_pass(self):
+        expected_n = len(config.TARGET_CATEGORIES)
         dummy_feature = np.random.rand(*config.INPUT_SHAPE).astype(np.float32)
         clip_probs, frame_probs, latency_ms, dev = run_sed_inference_batch(dummy_feature, device="cpu")
         self.assertIsNotNone(clip_probs)
-        self.assertEqual(clip_probs.shape, (1, 50))
+        self.assertEqual(clip_probs.shape, (1, expected_n))
         self.assertTrue(np.all((clip_probs >= 0.0) & (clip_probs <= 1.0)))
         if frame_probs is not None:
             self.assertEqual(frame_probs.shape[0], 1)
-            self.assertEqual(frame_probs.shape[2], 50)
+            self.assertEqual(frame_probs.shape[2], expected_n)
         self.assertIn("CPU", dev)
 
         probs, _, _ = run_accelerated_inference(dummy_feature, device="auto")
         self.assertIsNotNone(probs)
-        self.assertEqual(len(probs), 50)
+        self.assertEqual(len(probs), expected_n)
 
 
 class TestStreamlitDashboard(unittest.TestCase):

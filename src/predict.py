@@ -1,4 +1,4 @@
-"""Prediction pipeline for 50-class Noise-Robust Multi-Label Sound Intelligence."""
+"""Prediction pipeline for 51-class Noise-Robust Multi-Label Sound Intelligence."""
 
 from datetime import datetime
 import io
@@ -232,7 +232,7 @@ def predict_sound(
     noise_mode: str = "auto",
     noise_profile_audio: Optional[Union[str, Path, bytes, io.BytesIO, np.ndarray]] = None,
 ) -> Dict[str, Any]:
-    """Perform end-to-end 50-class multi-label, noise-robust classification & localization."""
+    """Perform end-to-end 51-class multi-label, noise-robust classification & localization."""
     mapping_info = load_class_mapping()
     idx_to_class = {int(k): v for k, v in mapping_info["idx_to_class"].items()}
     global_thresh, per_class_thresh, f1_map, macro_f1_pct = load_thresholds_and_f1()
@@ -502,7 +502,7 @@ def predict_sound(
         )
 
     out_of_domain_notice = (
-        "Trained across all 50 ESC-50 environmental classes with multi-label noise mixing. "
+        f"Trained across {len(idx_to_class)} sound classes (50 ESC-50 environmental classes + Human Talking) with multi-label noise mixing. "
         "When an unfamiliar sound or pure background noise occurs, the system flags it and displays the closest acoustic matches with F1 scores."
     )
 

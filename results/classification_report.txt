@@ -1,73 +1,74 @@
-ENVIRONMENTAL SOUND INTELLIGENCE - 50-CLASS TEST EVALUATION REPORT
-Evaluated on ESC-50 Test Split (Fold 5) - 400 samples
+ENVIRONMENTAL SOUND INTELLIGENCE - 51-CLASS TEST EVALUATION REPORT
+Evaluated on ESC-50 + Human Talking Test Split (Fold 5) - 408 samples
 ===========================================================================
 
                      precision    recall  f1-score   support
 
-           Airplane       0.33      0.12      0.18         8
-          Breathing       1.00      0.25      0.40         8
-     Brushing Teeth       1.00      0.88      0.93         8
-        Can Opening       0.78      0.88      0.82         8
-           Car Horn       0.70      0.88      0.78         8
-           Cat Meow       0.78      0.88      0.82         8
-           Chainsaw       1.00      0.88      0.93         8
+           Airplane       1.00      0.12      0.22         8
+          Breathing       0.83      0.62      0.71         8
+     Brushing Teeth       1.00      0.75      0.86         8
+        Can Opening       0.64      0.88      0.74         8
+           Car Horn       0.75      0.75      0.75         8
+           Cat Meow       0.75      0.75      0.75         8
+           Chainsaw       1.00      0.75      0.86         8
      Chirping Birds       0.89      1.00      0.94         8
-       Church Bells       0.88      0.88      0.88         8
-           Clapping       0.33      0.12      0.18         8
-        Clock Alarm       0.88      0.88      0.88         8
-         Clock Tick       0.88      0.88      0.88         8
-           Coughing       0.73      1.00      0.84         8
-            Cow Moo       0.78      0.88      0.82         8
-     Crackling Fire       0.88      0.88      0.88         8
-     Crickets Chirp       0.70      0.88      0.78         8
+       Church Bells       1.00      1.00      1.00         8
+           Clapping       0.60      0.38      0.46         8
+        Clock Alarm       1.00      0.88      0.93         8
+         Clock Tick       0.80      1.00      0.89         8
+           Coughing       0.75      0.75      0.75         8
+            Cow Moo       0.88      0.88      0.88         8
+     Crackling Fire       0.75      0.75      0.75         8
+     Crickets Chirp       0.80      1.00      0.89         8
            Crow Caw       1.00      1.00      1.00         8
-        Crying Baby       0.78      0.88      0.82         8
-           Dog Bark       0.64      0.88      0.74         8
-         Door Creak       1.00      0.75      0.86         8
+        Crying Baby       0.62      0.62      0.62         8
+           Dog Bark       0.67      1.00      0.80         8
+         Door Creak       0.75      0.38      0.50         8
          Door Knock       0.80      1.00      0.89         8
- Drinking / Sipping       0.83      0.62      0.71         8
-     Vehicle Engine       0.56      0.62      0.59         8
-          Fireworks       0.83      0.62      0.71         8
-          Footsteps       0.71      0.62      0.67         8
-         Frog Croak       0.86      0.75      0.80         8
-     Glass Breaking       0.89      1.00      0.94         8
-           Hand Saw       0.50      1.00      0.67         8
-         Helicopter       0.17      0.12      0.14         8
-Chicken / Hen Cluck       1.00      0.62      0.77         8
+ Drinking / Sipping       0.75      0.38      0.50         8
+     Vehicle Engine       0.60      0.75      0.67         8
+          Fireworks       0.33      0.12      0.18         8
+          Footsteps       0.55      0.75      0.63         8
+         Frog Croak       0.75      0.38      0.50         8
+     Glass Breaking       0.73      1.00      0.84         8
+           Hand Saw       0.80      1.00      0.89         8
+         Helicopter       0.43      0.38      0.40         8
+Chicken / Hen Cluck       0.60      0.75      0.67         8
+      Human Talking       1.00      1.00      1.00         8
        Insects Buzz       0.86      0.75      0.80         8
-    Keyboard Typing       0.60      0.75      0.67         8
-           Laughing       0.57      0.50      0.53         8
-        Mouse Click       0.80      0.50      0.62         8
-   Pig Oink / Grunt       0.71      0.62      0.67         8
+    Keyboard Typing       0.62      0.62      0.62         8
+           Laughing       0.80      0.50      0.62         8
+        Mouse Click       0.50      0.62      0.56         8
+   Pig Oink / Grunt       0.62      0.62      0.62         8
       Pouring Water       1.00      1.00      1.00         8
        Rain Falling       0.73      1.00      0.84         8
-       Rooster Crow       1.00      0.88      0.93         8
-          Sea Waves       0.70      0.88      0.78         8
-        Sheep Bleat       1.00      0.62      0.77         8
-    Emergency Siren       0.73      1.00      0.84         8
-           Sneezing       0.75      0.75      0.75         8
-            Snoring       0.75      0.75      0.75         8
-       Thunderstorm       0.80      1.00      0.89         8
-       Toilet Flush       0.89      1.00      0.94         8
+       Rooster Crow       0.89      1.00      0.94         8
+          Sea Waves       0.78      0.88      0.82         8
+        Sheep Bleat       0.88      0.88      0.88         8
+    Emergency Siren       0.80      1.00      0.89         8
+           Sneezing       1.00      0.62      0.77         8
+            Snoring       0.64      0.88      0.74         8
+       Thunderstorm       0.67      1.00      0.80         8
+       Toilet Flush       1.00      1.00      1.00         8
               Train       0.71      0.62      0.67         8
-     Vacuum Cleaner       0.86      0.75      0.80         8
-    Washing Machine       0.75      0.75      0.75         8
-        Water Drops       0.62      0.62      0.62         8
-       Wind Blowing       0.36      0.50      0.42         8
+     Vacuum Cleaner       0.83      0.62      0.71         8
+    Washing Machine       0.60      0.38      0.46         8
+        Water Drops       0.50      0.25      0.33         8
+       Wind Blowing       0.39      0.88      0.54         8
 
-           accuracy                           0.76       400
-          macro avg       0.77      0.76      0.75       400
-       weighted avg       0.77      0.76      0.75       400
+           accuracy                           0.74       408
+          macro avg       0.76      0.74      0.73       408
+       weighted avg       0.76      0.74      0.73       408
 
 ===========================================================================
-50-Class Top-1 Accuracy:    75.75%
-50-Class Top-3 Accuracy:    89.75%
-50-Class Top-5 Accuracy:    93.50%
-50-Class Macro Precision:   76.55%
-50-Class Macro Recall:      75.75%
-50-Class Macro F1-Score:    74.58%
-Core 16-Class Acc (16-way): 90.62% (50-way: 81.25%)
-Core 16-Class Macro F1:     90.45%
-Multi-Label Overlap MicroF1:50.49% (Both-in-Top3: 35.50%)
-Pure Noise Rejection Rate:  100.00% (threshold=0.325)
-Average ONNX CPU Latency:   0.67 ms (+/- 0.09 ms)
+51-Class Top-1 Accuracy:    74.26%
+51-Class Top-3 Accuracy:    88.48%
+51-Class Top-5 Accuracy:    92.89%
+51-Class Macro Precision:   75.74%
+51-Class Macro Recall:      74.26%
+51-Class Macro F1-Score:    72.71%
+Core 16-Class Acc (16-way): 86.72% (51-way: 82.81%)
+Core 16-Class Macro F1:     86.43%
+Multi-Label Overlap MicroF1:51.29% (Both-in-Top3: 29.00%)
+Pure Noise Rejection Rate:  100.00% (threshold=0.4)
+Average ONNX CPU Latency:   0.91 ms (+/- 0.32 ms)

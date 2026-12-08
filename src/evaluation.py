@@ -1,4 +1,4 @@
-"""Comprehensive 50-class, 16-class subset, multi-label, and noise-rejection evaluation (Fold 5)."""
+"""Comprehensive 51-class (ESC-50 + Human Talking), 16-class subset, multi-label, and noise-rejection evaluation (Fold 5)."""
 
 import json
 import logging
@@ -21,7 +21,7 @@ from sklearn.metrics import (
 )
 
 import config
-from src.download_data import validate_and_filter_dataset
+from src.download_data import resolve_audio_path, validate_and_filter_dataset
 from src.feature_extraction import extract_features
 from src.gpu_utils import run_accelerated_inference_batch
 from src.preprocessing import normalize_audio, preprocess_audio
@@ -53,13 +53,14 @@ def _top_k_accuracy(y_true: np.ndarray, y_probs: np.ndarray, k: int) -> float:
 
 
 def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
-    """Run full evaluation on the unseen Fold 5 test split (400 samples across 50 categories)."""
+    """Run full evaluation on the unseen Fold 5 test split across all target categories."""
     if not model_path.exists() and not config.ONNX_MODEL_PATH.exists():
         raise FileNotFoundError(f"Neither {model_path} nor {config.ONNX_MODEL_PATH} exists. Train model first!")
 
     df = validate_and_filter_dataset()
     test_df = df[df["fold"].isin(config.TEST_FOLDS)].reset_index(drop=True)
-    logger.info(f"Evaluating on {len(test_df)} unseen Fold 5 samples across {len(config.TARGET_CATEGORIES)} classes...")
+    num_classes = len(config.TARGET_CATEGORIES)
+    logger.info(f"Evaluating on {len(test_df)} unseen Fold 5 samples across {num_classes} classes...")
 
     unique_classes = sorted(config.TARGET_CATEGORIES)
     class_to_idx = {c: i for i, c in enumerate(unique_classes)}
@@ -71,7 +72,9 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
     cat_list: List[str] = []
 
     for _, row in test_df.iterrows():
-        audio_path = config.ESC50_AUDIO_DIR / row["filename"]
+        audio_path = resolve_audio_path(row["filename"])
+        if audio_path is None:
+            raise FileNotFoundError(f"Test audio file missing: {row['filename']}")
         waveform, _ = preprocess_audio(audio_path)
         waves.append(waveform)
         features_list.append(extract_features(waveform, add_channel_dim=True))
@@ -174,25 +177,25 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
     # Save classification report
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     with open(config.CLASSIFICATION_REPORT_PATH, "w", encoding="utf-8") as f:
-        f.write("ENVIRONMENTAL SOUND INTELLIGENCE - 50-CLASS TEST EVALUATION REPORT\n")
-        f.write(f"Evaluated on ESC-50 Test Split (Fold 5) - {len(test_df)} samples\n")
+        f.write(f"ENVIRONMENTAL SOUND INTELLIGENCE - {num_classes}-CLASS TEST EVALUATION REPORT\n")
+        f.write(f"Evaluated on ESC-50 + Human Talking Test Split (Fold 5) - {len(test_df)} samples\n")
         f.write("=" * 75 + "\n\n")
         f.write(report_str)
         f.write("\n" + "=" * 75 + "\n")
-        f.write(f"50-Class Top-1 Accuracy:    {acc * 100:.2f}%\n")
-        f.write(f"50-Class Top-3 Accuracy:    {top3_acc * 100:.2f}%\n")
-        f.write(f"50-Class Top-5 Accuracy:    {top5_acc * 100:.2f}%\n")
-        f.write(f"50-Class Macro Precision:   {p_macro * 100:.2f}%\n")
-        f.write(f"50-Class Macro Recall:      {r_macro * 100:.2f}%\n")
-        f.write(f"50-Class Macro F1-Score:    {f1_macro * 100:.2f}%\n")
-        f.write(f"Core 16-Class Acc (16-way): {core_16way_acc * 100:.2f}% (50-way: {core_50way_acc * 100:.2f}%)\n")
+        f.write(f"{num_classes}-Class Top-1 Accuracy:    {acc * 100:.2f}%\n")
+        f.write(f"{num_classes}-Class Top-3 Accuracy:    {top3_acc * 100:.2f}%\n")
+        f.write(f"{num_classes}-Class Top-5 Accuracy:    {top5_acc * 100:.2f}%\n")
+        f.write(f"{num_classes}-Class Macro Precision:   {p_macro * 100:.2f}%\n")
+        f.write(f"{num_classes}-Class Macro Recall:      {r_macro * 100:.2f}%\n")
+        f.write(f"{num_classes}-Class Macro F1-Score:    {f1_macro * 100:.2f}%\n")
+        f.write(f"Core 16-Class Acc (16-way): {core_16way_acc * 100:.2f}% ({num_classes}-way: {core_50way_acc * 100:.2f}%)\n")
         f.write(f"Core 16-Class Macro F1:     {core_16way_f1 * 100:.2f}%\n")
         f.write(f"Multi-Label Overlap MicroF1:{ov_micro_f1 * 100:.2f}% (Both-in-Top3: {both_in_top3 * 100:.2f}%)\n")
         f.write(f"Pure Noise Rejection Rate:  {noise_rejection_rate * 100:.2f}% (threshold={threshold})\n")
         f.write(f"Average ONNX CPU Latency:   {avg_latency:.2f} ms (+/- {std_latency:.2f} ms)\n")
 
-    # Save 50x50 Confusion Matrix
-    plt.figure(figsize=(20, 17))
+    # Save Confusion Matrix
+    plt.figure(figsize=(21, 18))
     sns.heatmap(
         conf_mat,
         annot=True,
@@ -203,7 +206,7 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
         cbar=True,
         annot_kws={"size": 7},
     )
-    plt.title("50-Class Confusion Matrix - ESC-50 Test Fold 5", fontsize=16, fontweight="bold", pad=12)
+    plt.title(f"{num_classes}-Class Confusion Matrix - Fold 5 Test Split", fontsize=16, fontweight="bold", pad=12)
     plt.xlabel("Predicted Label", fontsize=12)
     plt.ylabel("True Label", fontsize=12)
     plt.xticks(rotation=65, ha="right", fontsize=8)
@@ -212,15 +215,15 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
     plt.savefig(config.CONFUSION_MATRIX_PATH, dpi=180)
     plt.close()
 
-    # Save Per-Class F1 Chart (horizontal sorted bar chart for clean 50-class readability)
+    # Save Per-Class F1 Chart (horizontal sorted bar chart for clean readability)
     order = np.argsort(f1_per_class)
-    plt.figure(figsize=(11, 14))
+    plt.figure(figsize=(11, 14.5))
     y_pos = np.arange(len(unique_classes))
     colors = ["#2ecc71" if f1_per_class[i] >= 0.8 else ("#3498db" if f1_per_class[i] >= 0.6 else "#e67e22") for i in order]
     plt.barh(y_pos, f1_per_class[order] * 100, color=colors)
     plt.yticks(y_pos, [class_labels[i] for i in order], fontsize=8)
     plt.xlabel("F1-Score (%)", fontsize=11)
-    plt.title("50-Class Per-Category Test F1-Score (ESC-50 Fold 5)", fontsize=13, fontweight="bold")
+    plt.title(f"{num_classes}-Class Per-Category Test F1-Score (Fold 5)", fontsize=13, fontweight="bold")
     plt.xlim([0, 108])
     plt.grid(axis="x", linestyle="--", alpha=0.5)
     plt.tight_layout()
@@ -251,7 +254,7 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
         }
 
     metrics_dict = {
-        "dataset": "ESC-50 (Fold 5 Test Split - All 50 Categories)",
+        "dataset": f"ESC-50 + Human Talking (Fold 5 Test Split - All {num_classes} Categories)",
         "num_test_samples": len(test_df),
         "total_classes": len(unique_classes),
         "accuracy": round(acc, 4),
@@ -286,7 +289,7 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
         json.dump(metrics_dict, f, indent=4)
 
     logger.info(
-        f"Fold 5 Complete -> 50-Class Acc: {acc*100:.2f}% (Top-3: {top3_acc*100:.2f}%), "
+        f"Fold 5 Complete -> {num_classes}-Class Acc: {acc*100:.2f}% (Top-3: {top3_acc*100:.2f}%), "
         f"Macro F1: {f1_macro*100:.2f}% | Core-16 Acc: {core_16way_acc*100:.2f}% | "
         f"Multi-Label Micro-F1: {ov_micro_f1*100:.2f}% | Noise Rejection: {noise_rejection_rate*100:.1f}%"
     )

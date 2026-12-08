@@ -1,4 +1,4 @@
-"""Environmental Sound Intelligence - Noise-Robust 50-Class Multi-Label Dashboard.
+"""Environmental Sound Intelligence - Noise-Robust 51-Class Multi-Label Dashboard.
 
 Offline-ready Streamlit application supporting GPU DirectML acceleration with
 automatic CPU fallback (ONNX Runtime / TFLite / Keras), multi-label sound detection,
@@ -18,7 +18,7 @@ import soundfile as sf
 import streamlit as st
 
 import config
-from src.download_data import ensure_esc50_audio_file
+from src.download_data import ensure_esc50_audio_file, resolve_audio_path
 from src.explainability import overlay_heatmap_on_spectrogram
 from src.gpu_utils import get_gpu_telemetry, is_directml_available
 from src.noise_testing import add_gaussian_noise
@@ -979,7 +979,7 @@ with st.sidebar:
                 Environmental Sound<br><span style="color: #c9a7c7;">Intelligence</span>
             </h2>
             <div style="font-size: 0.72rem; color: #a8a0ae; margin-top: 4px;">
-                50-Class Noise-Robust Multi-Label SED
+                51-Class Noise-Robust Multi-Label SED
             </div>
         </div>
         """,
@@ -1064,7 +1064,7 @@ with st.sidebar:
     _, _, _, macro_f1_sidebar = load_thresholds_and_f1()
 
     if keras_ready or onnx_ready or tflite_ready:
-        st.markdown("🟢 **Model:** `50-Class MobileNetV2-SED`")
+        st.markdown(f"🟢 **Model:** `{len(config.TARGET_CATEGORIES)}-Class MobileNetV2-SED`")
         if macro_f1_sidebar is not None:
             st.markdown(f"📈 **Macro F1-Score:** `{macro_f1_sidebar}%`")
         if onnx_ready:
@@ -1075,12 +1075,12 @@ with st.sidebar:
             st.markdown(f"⚡ **TFLite Edge:** `{tf_mb} MB`")
         if keras_ready:
             st.markdown(f"💾 **Keras Model:** `{get_model_size_mb()} MB`")
-        st.markdown("🎯 **Scope:** `50 ESC-50 Classes • Multi-Label`")
+        st.markdown("🎯 **Scope:** `50 ESC-50 + Human Talking • Multi-Label`")
     else:
         st.markdown("🟡 **Model Status:** `Training required`")
 
     st.markdown("---")
-    st.caption("100% Offline Execution • CPU & GPU Ready\nESC-50 50-Class Benchmark")
+    st.caption("100% Offline Execution • CPU & GPU Ready\n51-Class Acoustic Intelligence")
 
 
 # =========================================================================
@@ -1090,10 +1090,11 @@ if page == "🏠 Home Dashboard":
     gpu_active = is_directml_available()
     hw_badge = "🎮 DIRECTML GPU + CPU FALLBACK" if gpu_active else "⚡ OFFLINE CPU READY"
 
+    num_classes = len(config.TARGET_CATEGORIES)
     st.markdown(
         f"""
         <div class="esi-hero" style="margin-bottom: 22px;">
-            <span class="badge-sub">50-CLASS SYSTEM</span>
+            <span class="badge-sub">{num_classes}-CLASS SYSTEM</span>
             <span class="badge-sub">MULTI-LABEL SED</span>
             <span class="badge-sub">SOUND-IN-NOISE LOCALIZATION</span>
             <span class="badge-sub">{hw_badge}</span>
@@ -1101,7 +1102,7 @@ if page == "🏠 Home Dashboard":
                 Environmental Sound <span style="color: #c9a7c7;">Intelligence</span>
             </h1>
             <p style="color: #a8a0ae; font-size: 1.0rem; margin: 0;">
-                Noise-Robust Multi-Label Sound Event Detection with PCEN Acoustic Features, Temporal Attention, F1-Calibrated Closest Matching, and Offline CPU/GPU Execution
+                Noise-Robust Multi-Label Sound Event Detection with PCEN Acoustic Features, Temporal Attention, Human Talking Recognition, F1-Calibrated Closest Matching, and Offline CPU/GPU Execution
             </p>
         </div>
         """,
@@ -1119,14 +1120,14 @@ if page == "🏠 Home Dashboard":
 
     with c1:
         st.markdown(
-            '<div class="metric-box"><div class="metric-value">50</div>'
-            '<div class="metric-label">ESC-50 Categories</div></div>',
+            f'<div class="metric-box"><div class="metric-value">{num_classes}</div>'
+            '<div class="metric-label">Sound Categories</div></div>',
             unsafe_allow_html=True,
         )
     with c2:
         st.markdown(
             f'<div class="metric-box"><div class="metric-value">{acc_disp}</div>'
-            '<div class="metric-label">50-Class Fold 5 Acc</div></div>',
+            f'<div class="metric-label">{num_classes}-Class Fold 5 Acc</div></div>',
             unsafe_allow_html=True,
         )
     with c3:
@@ -1156,7 +1157,7 @@ if page == "🏠 Home Dashboard":
                     <p style="color: #d7d0dc; font-size: 0.92rem; margin: 0;">
                         • <strong>Simultaneous 2-Sound Overlap Micro-F1:</strong> {ov_f1}% (Both in Top-3: {ov_top3}%)<br>
                         • <strong>Pure Noise / Unmatched Rejection Rate:</strong> {rej}%<br>
-                        • <strong>50-Class Top-3 Recall:</strong> {metrics.get('top3_accuracy_percentage', 'N/A') if metrics else 'N/A'}%
+                        • <strong>{num_classes}-Class Top-3 Recall:</strong> {metrics.get('top3_accuracy_percentage', 'N/A') if metrics else 'N/A'}%
                         &nbsp;|&nbsp; <strong>Offline CPU Latency:</strong> {lat_disp}
                     </p>
                 </div>
@@ -1169,7 +1170,7 @@ if page == "🏠 Home Dashboard":
             if mid_5:
                 fused = mid_5["segment_fused"]
                 mid_txt = (
-                    f"• <strong>Sound-in-Noise (5 dB Mid-Burst, 50-Class):</strong> {fused['accuracy_percentage']}% (Top-3: {fused['top3_percentage']}%)<br>"
+                    f"• <strong>Sound-in-Noise (5 dB Mid-Burst, {num_classes}-Class):</strong> {fused['accuracy_percentage']}% (Top-3: {fused['top3_percentage']}%)<br>"
                     f"• <strong>Core-16 Mid-Burst (5 dB):</strong> {fused['core_16_accuracy_percentage']}% (vs 23.44% baseline)"
                 )
             else:
@@ -1187,7 +1188,7 @@ if page == "🏠 Home Dashboard":
                 unsafe_allow_html=True,
             )
 
-    st.markdown("### 🏷️ 50 Supported Environmental Categories (5 Acoustic Domains)")
+    st.markdown(f"### 🏷️ {num_classes} Supported Sound Categories (5 Acoustic Domains)")
     for grp, cats in config.CATEGORY_GROUPS.items():
         st.markdown(f"**{grp} ({len(cats)})**")
         badges = "".join(
@@ -1291,7 +1292,7 @@ elif page == "📁 Upload Audio":
         unsafe_allow_html=True,
     )
 
-    tab_upload, tab_samples = st.tabs(["📤 Upload Audio File", "🎵 ESC-50 Fold 5 & Noise Simulator"])
+    tab_upload, tab_samples = st.tabs(["📤 Upload Audio File", "🎵 Fold 5 Benchmark & Noise Simulator"])
 
     with tab_upload:
         uploaded_file = st.file_uploader(
@@ -1304,7 +1305,7 @@ elif page == "📁 Upload Audio":
             c_u1, c_u2 = st.columns([1.5, 2.5])
             with c_u1:
                 if st.button("🚀 Classify Uploaded Audio", type="primary", width="stretch"):
-                    with st.spinner("Running 50-class multi-label SED pipeline..."):
+                    with st.spinner("Running 51-class multi-label SED pipeline..."):
                         res = predict_sound(
                             uploaded_file,
                             with_explanation=True,
@@ -1326,16 +1327,16 @@ elif page == "📁 Upload Audio":
         if config.TARGET_CSV_PATH.exists():
             samples_by_category = load_fold5_samples_by_category(config.TARGET_CSV_PATH)
             selected_class = st.selectbox(
-                "Select Primary Ground-Truth Category (50 ESC-50 Classes):",
+                f"Select Primary Ground-Truth Category ({len(config.TARGET_CATEGORIES)} Classes):",
                 options=sorted(config.TARGET_CATEGORIES),
                 format_func=lambda c: f"{config.CATEGORY_METADATA.get(c, {}).get('icon', '')} {config.CATEGORY_METADATA.get(c, {}).get('label', c)} ({config.CATEGORY_METADATA.get(c, {}).get('group', '')})",
             )
             class_samples = samples_by_category.get(selected_class, [])
             sample_file = st.selectbox("Select Fold 5 Recording:", options=class_samples, format_func=lambda f: f"Sample: {f}")
 
-            sample_path = (config.ESC50_AUDIO_DIR / sample_file) if sample_file else None
+            sample_path = resolve_audio_path(sample_file) if sample_file else None
             if sample_file and (sample_path is None or not sample_path.exists()):
-                with st.spinner(f"Fetching ESC-50 sample `{sample_file}` on-demand..."):
+                with st.spinner(f"Fetching sample `{sample_file}` on-demand..."):
                     sample_path = ensure_esc50_audio_file(sample_file)
 
             if sample_path and sample_path.exists():
@@ -1392,7 +1393,7 @@ elif page == "📁 Upload Audio":
                     snr_val = float(sim_snr.split()[0])
                     sec_files = samples_by_category.get(second_class, [])
                     sec_file = sec_files[0] if sec_files else None
-                    sec_path = (config.ESC50_AUDIO_DIR / sec_file) if sec_file else None
+                    sec_path = resolve_audio_path(sec_file) if sec_file else None
                     if sec_file and (sec_path is None or not sec_path.exists()):
                         with st.spinner(f"Fetching overlapping sample `{sec_file}`..."):
                             sec_path = ensure_esc50_audio_file(sec_file)
@@ -1414,11 +1415,11 @@ elif page == "📁 Upload Audio":
                 if scenario_ready:
                     st.audio(audio_to_wav_bytes(preview_wave), format="audio/wav")
                     if st.button("🚀 Classify Selected Scenario", type="primary"):
-                        with st.spinner("Running 50-class noise-robust classification..."):
+                        with st.spinner("Running 51-class noise-robust classification..."):
                             res = predict_sound(
                                 test_input,
                                 with_explanation=True,
-                                source_name=f"ESC-50: {sample_file} ({tag})",
+                                source_name=f"Benchmark: {sample_file} ({tag})",
                                 device=st.session_state.get("compute_device_choice", "auto"),
                                 noise_mode=st.session_state.get("noise_mode_choice", "auto"),
                                 noise_profile_audio=st.session_state.get("room_noise_profile_bytes"),
@@ -1442,15 +1443,15 @@ elif page == "📁 Upload Audio":
 
 
 # =========================================================================
-# PAGE 4: SOUND CATEGORIES (50 CLASSES + PER-CLASS F1)
+# PAGE 4: SOUND CATEGORIES (51 CLASSES + PER-CLASS F1)
 # =========================================================================
 elif page == "🏷️ Sound Categories":
     st.markdown(
-        """
+        f"""
         <div class="esi-hero">
-            <h1>🏷️ 50 Supported <span style="color: #c9a7c7;">Sound Categories</span></h1>
+            <h1>🏷️ {len(config.TARGET_CATEGORIES)} Supported <span style="color: #c9a7c7;">Sound Categories</span></h1>
             <p style="color: #a8a0ae; font-size: 1.02rem;">
-                Complete ESC-50 acoustic taxonomy across 5 domains with per-category Fold 5 F1-scores.
+                Complete 51-class acoustic taxonomy (50 ESC-50 + Human Talking) across 5 domains with per-category Fold 5 F1-scores.
             </p>
         </div>
         """,
@@ -1617,11 +1618,11 @@ elif page == "ℹ️ About Project":
     st.markdown(
         """
         <div class="esi-hero">
-            <span class="badge-sub">50-CLASS NOISE-ROBUST SED</span>
+            <span class="badge-sub">51-CLASS NOISE-ROBUST SED</span>
             <span class="badge-sub">100% OFFLINE CPU & GPU</span>
             <h1>About Environmental Sound <span style="color: #c9a7c7;">Intelligence</span></h1>
             <p style="color: #a8a0ae; font-size: 1.02rem;">
-                Architecture upgrades for high accuracy, multi-label recognition, sound-in-noise localization, and offline execution.
+                Architecture upgrades for high accuracy, multi-label recognition, Human Talking detection, sound-in-noise localization, and offline execution.
             </p>
         </div>
         """,
@@ -1634,8 +1635,8 @@ elif page == "ℹ️ About Project":
             <p style="color: #d7d0dc; line-height: 1.68;">
                 1. <strong>3-Channel Noise-Invariant Features (96×216×3):</strong> Combines fixed-range Log-Mel, PCEN (adaptive foreground-vs-noise gain control), and Temporal Delta onset edges.<br>
                 2. <strong>Transfer Learning + Temporal Attention SED Head:</strong> Offline MobileNetV2 backbone with frame-level sigmoid predictions + Attention/Max temporal pooling so short target bursts inside heavy background noise are never diluted.<br>
-                3. <strong>Multi-Scenario Training (Folds 1–3 only):</strong> Trained on clean clips, 2-sound simultaneous overlaps, short bursts embedded inside real & synthetic noise, SpecAugment, Mixup, and pure noise negatives.<br>
-                4. <strong>50-Class Coverage + Calibrated Closest Matching & F1:</strong> Classifies all 50 ESC-50 sounds, detects overlapping events simultaneously, rejects pure noise, and reports closest matches with per-class F1 scores.<br>
+                3. <strong>Multi-Scenario Training (Folds 1–3 only):</strong> Trained on clean clips, speaker-disjoint Human Talking speech, 2-sound simultaneous overlaps, short bursts embedded inside real & synthetic noise, SpecAugment, Mixup, and pure noise negatives.<br>
+                4. <strong>51-Class Coverage (50 ESC-50 + Human Talking) + Calibrated Closest Matching & F1:</strong> Classifies all 50 ESC-50 sounds plus spoken human voice, detects overlapping events simultaneously, rejects pure noise, and reports closest matches with per-class F1 scores.<br>
                 5. <strong>Zero-Error Offline CPU & GPU Fallback:</strong> Uses ONNX DirectML GPU when present and falls back automatically to ONNX CPU, TFLite, or Keras without internet access.
             </p>
         </div>

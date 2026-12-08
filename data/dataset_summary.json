@@ -1,6 +1,6 @@
 {
-    "total_target_samples": 2000,
-    "total_classes": 50,
+    "total_target_samples": 2052,
+    "total_classes": 51,
     "classes": [
         "airplane",
         "breathing",
@@ -32,6 +32,7 @@
         "hand_saw",
         "helicopter",
         "hen",
+        "human_talking",
         "insects",
         "keyboard_typing",
         "laughing",
@@ -55,15 +56,16 @@
     ],
     "core_16_classes_count": 16,
     "animal_classes_count": 10,
-    "environmental_classes_count": 40,
+    "environmental_classes_count": 41,
     "group_counts": {
         "Animals": 10,
         "Natural & Water": 10,
-        "Human Non-Speech": 10,
+        "Human Sounds & Speech": 11,
         "Interior & Domestic": 10,
         "Exterior & Urban": 10
     },
     "class_counts": {
+        "human_talking": 52,
         "airplane": 40,
         "breathing": 40,
         "brushing_teeth": 40,
@@ -116,8 +118,8 @@
         "wind": 40
     },
     "folds": {
-        "train (folds 1,2,3)": 1200,
-        "validation (fold 4)": 400,
-        "test (fold 5)": 400
+        "train (folds 1,2,3)": 1236,
+        "validation (fold 4)": 408,
+        "test (fold 5)": 408
     }
 }

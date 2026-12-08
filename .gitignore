@@ -11,11 +11,13 @@ env/
 venv/
 ENV/
 
-# Data downloads (keep metadata CSV/JSON, ignore bulky raw ESC-50 archive & WAVs)
+# Data downloads (keep metadata CSV/JSON, ignore bulky raw archives & ESC-50 WAVs)
 data/ESC-50/
 data/ESC-50-master.zip
 data/ESC-50-master/
 data/temp_extract/
+data/dev-clean-2.tar.gz
+data/speech_raw/
 
 # Distribution / packaging
 build/

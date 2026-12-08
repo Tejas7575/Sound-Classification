@@ -23,7 +23,7 @@ from sklearn.metrics import accuracy_score, f1_score
 
 import config
 from src.audio_enhancement import scan_temporal_segments
-from src.download_data import validate_and_filter_dataset
+from src.download_data import resolve_audio_path, validate_and_filter_dataset
 from src.feature_extraction import extract_features
 from src.gpu_utils import run_accelerated_inference_batch
 from src.preprocessing import normalize_audio, preprocess_audio
@@ -112,6 +112,7 @@ def evaluate_noise_robustness(
     df = validate_and_filter_dataset()
     test_df = df[df["fold"].isin(config.TEST_FOLDS)].reset_index(drop=True)
     classes = sorted(config.TARGET_CATEGORIES)
+    num_classes = len(classes)
     idx_to_class = {i: c for i, c in enumerate(classes)}
     class_to_idx = {c: i for i, c in enumerate(classes)}
     core_indices = set(class_to_idx[c] for c in config.CORE_16_CATEGORIES)
@@ -119,7 +120,10 @@ def evaluate_noise_robustness(
     waves: List[np.ndarray] = []
     y_true: List[int] = []
     for _, row in test_df.iterrows():
-        w, _ = preprocess_audio(config.ESC50_AUDIO_DIR / row["filename"])
+        p = resolve_audio_path(row["filename"])
+        if p is None:
+            raise FileNotFoundError(f"Test audio file missing: {row['filename']}")
+        w, _ = preprocess_audio(p)
         waves.append(w)
         y_true.append(int(row["class_idx"]))
     y_true_arr = np.array(y_true, dtype=np.int32)
@@ -179,7 +183,7 @@ def evaluate_noise_robustness(
         entry = {"snr_db": "Clean" if is_clean else float(snr), "label": label, **metrics}
         results.append(entry)
         logger.info(
-            f"[White Noise] {label:16s} | 50-Class Acc: {entry['accuracy_percentage']:5.2f}% | "
+            f"[White Noise] {label:16s} | {num_classes}-Class Acc: {entry['accuracy_percentage']:5.2f}% | "
             f"Macro F1: {entry['macro_f1_percentage']:5.2f}% | Core-16: {entry['core_16_accuracy_percentage']:5.2f}%"
         )
 
@@ -215,14 +219,14 @@ def evaluate_noise_robustness(
 
     plt.figure(figsize=(10, 5.2))
     x = np.arange(len(plot_labels))
-    plt.plot(x, accuracies, marker="o", color="#2980b9", lw=2.5, markersize=8, label="50-Class Accuracy (%)")
-    plt.plot(x, f1_scores, marker="s", color="#e74c3c", lw=2.5, markersize=8, label="50-Class Macro F1 (%)")
+    plt.plot(x, accuracies, marker="o", color="#2980b9", lw=2.5, markersize=8, label=f"{num_classes}-Class Accuracy (%)")
+    plt.plot(x, f1_scores, marker="s", color="#e74c3c", lw=2.5, markersize=8, label=f"{num_classes}-Class Macro F1 (%)")
     plt.plot(x, core16_accs, marker="^", color="#27ae60", lw=2.2, linestyle="--", markersize=8, label="Core 16-Class Accuracy (%)")
 
     for i, acc_val in enumerate(accuracies):
         plt.annotate(f"{acc_val:.1f}%", (i, acc_val), textcoords="offset points", xytext=(0, 10), ha="center", fontweight="bold")
 
-    plt.title("50-Class Noise-Robust SED Performance Under Decreasing SNR (Fold 5)", fontsize=13, fontweight="bold", pad=12)
+    plt.title(f"{num_classes}-Class Noise-Robust SED Performance Under Decreasing SNR (Fold 5)", fontsize=13, fontweight="bold", pad=12)
     plt.xlabel("Acoustic Noise Condition", fontsize=11)
     plt.ylabel("Performance (%)", fontsize=11)
     plt.xticks(x, plot_labels, fontsize=10)
@@ -236,7 +240,7 @@ def evaluate_noise_robustness(
     plt.close()
 
     noise_summary = {
-        "description": "50-class and Core-16 robustness under white noise and sound-in-the-middle-of-noise (Fold 5, 400 samples)",
+        "description": f"{num_classes}-class and Core-16 robustness under white noise and sound-in-the-middle-of-noise (Fold 5, {n_test} samples)",
         "results": results,
         "sound_in_middle_of_noise": mid_noise_results,
     }

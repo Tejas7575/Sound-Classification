@@ -1,4 +1,4 @@
-"""Configuration settings for Environmental Sound Intelligence (50-Class Noise-Robust System)."""
+"""Configuration settings for Environmental Sound Intelligence (51-Class Noise-Robust System)."""
 
 from pathlib import Path
 
@@ -8,6 +8,8 @@ DATA_DIR = BASE_DIR / "data"
 ESC50_DIR = DATA_DIR / "ESC-50"
 ESC50_AUDIO_DIR = ESC50_DIR / "audio"
 ESC50_META_FILE = ESC50_DIR / "meta" / "esc50.csv"
+SPEECH_AUDIO_DIR = DATA_DIR / "human_talking"
+SPEECH_META_FILE = SPEECH_AUDIO_DIR / "metadata.csv"
 TARGET_CSV_PATH = DATA_DIR / "target_esc50.csv"
 DATASET_SUMMARY_PATH = DATA_DIR / "dataset_summary.json"
 
@@ -38,7 +40,7 @@ CORE_16_CATEGORIES = sorted([
     "sea_waves", "footsteps", "helicopter",
 ])
 
-# Official ESC-50 Taxonomy (50 Categories across 5 Acoustic Domains)
+# Extended 51-Class Acoustic Taxonomy (50 Official ESC-50 Categories + Human Talking)
 CATEGORY_GROUPS = {
     "Animals": [
         "dog", "rooster", "pig", "cow", "frog",
@@ -48,9 +50,10 @@ CATEGORY_GROUPS = {
         "rain", "sea_waves", "crackling_fire", "crickets", "chirping_birds",
         "water_drops", "wind", "pouring_water", "toilet_flush", "thunderstorm",
     ],
-    "Human Non-Speech": [
-        "crying_baby", "sneezing", "clapping", "breathing", "coughing",
-        "footsteps", "laughing", "brushing_teeth", "snoring", "drinking_sipping",
+    "Human Sounds & Speech": [
+        "human_talking", "crying_baby", "sneezing", "clapping", "breathing",
+        "coughing", "footsteps", "laughing", "brushing_teeth", "snoring",
+        "drinking_sipping",
     ],
     "Interior & Domestic": [
         "door_wood_knock", "mouse_click", "keyboard_typing", "door_wood_creaks", "can_opening",
@@ -72,7 +75,7 @@ ENVIRONMENTAL_CATEGORIES = [
 
 TARGET_CATEGORIES = sorted(ANIMAL_CATEGORIES + ENVIRONMENTAL_CATEGORIES)
 
-# Detailed 50-Class Category Metadata
+# Detailed 51-Class Category Metadata
 CATEGORY_METADATA = {
     # Animals (10)
     "dog": {
@@ -176,54 +179,59 @@ CATEGORY_METADATA = {
         "desc": "Deep low-frequency rumble accompanied by explosive claps (~20 Hz - 500 Hz).",
         "acoustic_profile": "High-energy low-frequency boom with reverberant tail",
     },
-    # Human Non-Speech (10)
+    # Human Sounds & Speech (11)
+    "human_talking": {
+        "label": "Human Talking", "group": "Human Sounds & Speech", "icon": "🗣️", "color": "#A29BFE",
+        "desc": "Spoken human voice and conversational speech with voiced formants, vowels, and consonants (~85 Hz - 4 kHz).",
+        "acoustic_profile": "Continuous harmonic vocal formants with syllabic speech cadence",
+    },
     "crying_baby": {
-        "label": "Crying Baby", "group": "Human Non-Speech", "icon": "👶", "color": "#FF6B81",
+        "label": "Crying Baby", "group": "Human Sounds & Speech", "icon": "👶", "color": "#FF6B81",
         "desc": "Emotional sustained harmonic wails with strong formants (~400 Hz - 4 kHz).",
         "acoustic_profile": "Sustained harmonic vocal cries with vibrato",
     },
     "sneezing": {
-        "label": "Sneezing", "group": "Human Non-Speech", "icon": "🤧", "color": "#FF9FF3",
+        "label": "Sneezing", "group": "Human Sounds & Speech", "icon": "🤧", "color": "#FF9FF3",
         "desc": "Sharp explosive broadband air burst following a brief intake (~200 Hz - 8 kHz).",
         "acoustic_profile": "Sudden broadband vocal-fricative burst",
     },
     "clapping": {
-        "label": "Clapping", "group": "Human Non-Speech", "icon": "👏", "color": "#FECA57",
+        "label": "Clapping", "group": "Human Sounds & Speech", "icon": "👏", "color": "#FECA57",
         "desc": "Crisp rhythmic broadband hand-impact impulses (~500 Hz - 8 kHz).",
         "acoustic_profile": "Repeated broadband percussive transients",
     },
     "breathing": {
-        "label": "Breathing", "group": "Human Non-Speech", "icon": "😮‍💨", "color": "#48DBFB",
+        "label": "Breathing", "group": "Human Sounds & Speech", "icon": "😮‍💨", "color": "#48DBFB",
         "desc": "Soft cyclic airflow noise alternating inhale/exhale cycles (~150 Hz - 3 kHz).",
         "acoustic_profile": "Gentle periodic filtered airflow bursts",
     },
     "coughing": {
-        "label": "Coughing", "group": "Human Non-Speech", "icon": "😷", "color": "#FF6348",
+        "label": "Coughing", "group": "Human Sounds & Speech", "icon": "😷", "color": "#FF6348",
         "desc": "Short double/triple explosive throat-clearing bursts (~150 Hz - 4 kHz).",
         "acoustic_profile": "Short impulsive low-mid glottal bursts",
     },
     "footsteps": {
-        "label": "Footsteps", "group": "Human Non-Speech", "icon": "👣", "color": "#C8D6E5",
+        "label": "Footsteps", "group": "Human Sounds & Speech", "icon": "👣", "color": "#C8D6E5",
         "desc": "Rhythmic low-to-mid frequency transient thumps at walking pace (~80 Hz - 1.5 kHz).",
         "acoustic_profile": "Periodic low-frequency impact spikes with short decay",
     },
     "laughing": {
-        "label": "Laughing", "group": "Human Non-Speech", "icon": "😂", "color": "#F368E0",
+        "label": "Laughing", "group": "Human Sounds & Speech", "icon": "😂", "color": "#F368E0",
         "desc": "Rhythmic voiced syllabic bursts with falling pitch contours (~250 Hz - 3.5 kHz).",
         "acoustic_profile": "Pulsed harmonic vocal bursts in rapid sequence",
     },
     "brushing_teeth": {
-        "label": "Brushing Teeth", "group": "Human Non-Speech", "icon": "🪥", "color": "#00D2D3",
+        "label": "Brushing Teeth", "group": "Human Sounds & Speech", "icon": "🪥", "color": "#00D2D3",
         "desc": "Rapid back-and-forth high-frequency scrubbing friction (~1 kHz - 8 kHz).",
         "acoustic_profile": "Periodic rhythmic high-band abrasive strokes",
     },
     "snoring": {
-        "label": "Snoring", "group": "Human Non-Speech", "icon": "😴", "color": "#8395A7",
+        "label": "Snoring", "group": "Human Sounds & Speech", "icon": "😴", "color": "#8395A7",
         "desc": "Slow cyclic low-frequency raspy palatal vibration (~80 Hz - 800 Hz).",
         "acoustic_profile": "Periodic low-frequency rattling inhalations",
     },
     "drinking_sipping": {
-        "label": "Drinking / Sipping", "group": "Human Non-Speech", "icon": "🥤", "color": "#54A0FF",
+        "label": "Drinking / Sipping", "group": "Human Sounds & Speech", "icon": "🥤", "color": "#54A0FF",
         "desc": "Brief suction slurps and swallowing transients (~300 Hz - 5 kHz).",
         "acoustic_profile": "Short irregular suction and liquid transients",
     },
