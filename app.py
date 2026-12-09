@@ -1376,7 +1376,7 @@ elif page == "📁 Upload Audio":
         <div class="esi-hero">
             <h1>📁 Audio File & <span style="color: #c9a7c7;">Sound-in-Noise</span> Testing</h1>
             <p style="color: #a8a0ae; font-size: 1.02rem;">
-                Upload any WAV/MP3/OGG/FLAC recording or simulate sounds buried inside noise & overlapping multi-label mixtures on Fold 5.
+                Upload any WAV/MP3/MPEG/OGG/FLAC recording or simulate sounds buried inside noise & overlapping multi-label mixtures on Fold 5.
             </p>
         </div>
         """,
@@ -1388,27 +1388,46 @@ elif page == "📁 Upload Audio":
     with tab_upload:
         uploaded_file = st.file_uploader(
             "Choose audio file",
-            type=["wav", "mp3", "ogg", "flac"],
+            type=["wav", "mp3", "mpeg", "ogg", "flac"],
             help="Automatically resampled to the active model's native rate; recordings >5.0s scan overlapping 5s windows across the full duration.",
         )
         if uploaded_file is not None:
-            st.audio(uploaded_file)
+            ext = Path(uploaded_file.name).suffix.lower()
+            audio_mime = {
+                ".wav": "audio/wav",
+                ".mp3": "audio/mpeg",
+                ".mpeg": "audio/mpeg",
+                ".ogg": "audio/ogg",
+                ".flac": "audio/flac",
+            }.get(ext, uploaded_file.type or "audio/wav")
+            st.audio(
+                uploaded_file,
+                format=audio_mime,
+                alt=f"Uploaded audio preview for {uploaded_file.name}",
+            )
             c_u1, c_u2 = st.columns([1.5, 2.5])
             with c_u1:
                 if st.button("🚀 Classify Uploaded Audio", type="primary", width="stretch"):
                     with st.spinner("Running 51-class multi-label SED pipeline..."):
-                        res = predict_sound(
-                            uploaded_file,
-                            with_explanation=True,
-                            source_name=f"File: {uploaded_file.name}",
-                            device=st.session_state.get("compute_device_choice", "auto"),
-                            noise_mode=st.session_state.get("noise_mode_choice", "auto"),
-                            noise_profile_audio=st.session_state.get("room_noise_profile_bytes"),
-                            model_arch=st.session_state.get("model_arch_choice", "auto"),
-                        )
-                        st.session_state.prediction_result = res
-                        st.session_state.current_audio_label = uploaded_file.name
-                    st.rerun()
+                        try:
+                            res = predict_sound(
+                                uploaded_file,
+                                with_explanation=True,
+                                source_name=f"File: {uploaded_file.name}",
+                                device=st.session_state.get("compute_device_choice", "auto"),
+                                noise_mode=st.session_state.get("noise_mode_choice", "auto"),
+                                noise_profile_audio=st.session_state.get("room_noise_profile_bytes"),
+                                model_arch=st.session_state.get("model_arch_choice", "auto"),
+                            )
+                        except ValueError as exc:
+                            st.error(
+                                f"Could not decode `{uploaded_file.name}` ({exc}). "
+                                "If this `.mpeg` file is a video container rather than MPEG audio, convert it to `.wav` or `.mp3` first."
+                            )
+                        else:
+                            st.session_state.prediction_result = res
+                            st.session_state.current_audio_label = uploaded_file.name
+                            st.rerun()
             with c_u2:
                 if st.button("🔄 Clear Upload", width="stretch"):
                     st.session_state.prediction_result = None

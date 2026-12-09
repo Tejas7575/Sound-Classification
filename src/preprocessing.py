@@ -2,7 +2,7 @@
 
 Ensures fast, deterministic, offline-safe preprocessing for:
 1. Dataset WAV files (via soundfile + soxr resampling)
-2. User-uploaded audio files (WAV, MP3, OGG, FLAC)
+2. User-uploaded audio files (WAV, MP3, MPEG, OGG, FLAC)
 3. Laptop microphone recordings via Streamlit st.audio_input
 """
 
