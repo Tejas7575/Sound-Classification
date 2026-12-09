@@ -18,6 +18,12 @@ data/ESC-50-master/
 data/temp_extract/
 data/dev-clean-2.tar.gz
 data/speech_raw/
+data/external_meta/
+data/ms_snsd/
+data/fsd50k_cache/
+
+# Bulky external PyTorch checkpoints (>100MB GitHub limit)
+models/pretrained/*.pth
 
 # Distribution / packaging
 build/

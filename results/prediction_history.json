@@ -1,1363 +1,2111 @@
 [
-  {
-    "timestamp": "2026-12-08 15:20:20",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "laughing",
-    "predicted_label": "Laughing",
-    "predicted_icon": "\ud83d\ude02",
-    "confidence_percentage": 92.5,
-    "predicted_class_f1_pct": 53.3,
-    "match_status": "Multi-Label Match",
-    "detected_count": 3,
-    "is_uncertain": false,
-    "inference_time_ms": 181.94,
-    "compute_device": "DirectML GPU",
-    "noise_mode": "noisy",
-    "estimated_snr_db": 45.0,
-    "top_5": [
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.925,
-        "percentage": 92.5,
-        "class_f1_pct": 53.3,
-        "active_time_window": "0.7s - 2.9s"
-      },
-      {
-        "category": "coughing",
-        "label": "Coughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude37",
-        "probability": 0.504,
-        "percentage": 50.4,
-        "class_f1_pct": 84.2,
-        "active_time_window": "2.1s - 2.9s"
-      },
-      {
-        "category": "hen",
-        "label": "Chicken / Hen Cluck",
-        "group": "Animals",
-        "icon": "\ud83d\udc14",
-        "probability": 0.3583,
-        "percentage": 35.83,
-        "class_f1_pct": 76.9,
-        "active_time_window": null
-      },
-      {
-        "category": "cow",
-        "label": "Cow Moo",
-        "group": "Animals",
-        "icon": "\ud83d\udc04",
-        "probability": 0.131,
-        "percentage": 13.1,
-        "class_f1_pct": 82.3,
-        "active_time_window": null
-      },
-      {
-        "category": "fireworks",
-        "label": "Fireworks",
-        "group": "Exterior & Urban",
-        "icon": "\ud83c\udf86",
-        "probability": 0.129,
-        "percentage": 12.9,
-        "class_f1_pct": 71.4,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-08 15:19:37",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "laughing",
-    "predicted_label": "Laughing",
-    "predicted_icon": "\ud83d\ude02",
-    "confidence_percentage": 51.97,
-    "predicted_class_f1_pct": 53.3,
-    "match_status": "Multi-Label Match",
-    "detected_count": 3,
-    "is_uncertain": false,
-    "inference_time_ms": 248.37,
-    "compute_device": "DirectML GPU",
-    "noise_mode": "noisy",
-    "estimated_snr_db": 19.4,
-    "top_5": [
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.5197,
-        "percentage": 51.97,
-        "class_f1_pct": 53.3,
-        "active_time_window": "1.4s - 4.3s"
-      },
-      {
-        "category": "hen",
-        "label": "Chicken / Hen Cluck",
-        "group": "Animals",
-        "icon": "\ud83d\udc14",
-        "probability": 0.3682,
-        "percentage": 36.82,
-        "class_f1_pct": 76.9,
-        "active_time_window": "2.1s - 3.6s"
-      },
-      {
-        "category": "coughing",
-        "label": "Coughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude37",
-        "probability": 0.357,
-        "percentage": 35.7,
-        "class_f1_pct": 84.2,
-        "active_time_window": null
-      },
-      {
-        "category": "church_bells",
-        "label": "Church Bells",
-        "group": "Exterior & Urban",
-        "icon": "\ud83d\udd14",
-        "probability": 0.3347,
-        "percentage": 33.47,
-        "class_f1_pct": 87.5,
-        "active_time_window": null
-      },
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animals",
-        "icon": "\ud83d\udc16",
-        "probability": 0.2274,
-        "percentage": 22.74,
-        "class_f1_pct": 66.7,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-08 15:19:06",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "laughing",
-    "predicted_label": "Laughing",
-    "predicted_icon": "\ud83d\ude02",
-    "confidence_percentage": 88.17,
-    "predicted_class_f1_pct": 53.3,
-    "match_status": "Multi-Label Match",
-    "detected_count": 3,
-    "is_uncertain": false,
-    "inference_time_ms": 277.3,
-    "compute_device": "DirectML GPU",
-    "noise_mode": "noisy",
-    "estimated_snr_db": 23.4,
-    "top_5": [
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.8817,
-        "percentage": 88.17,
-        "class_f1_pct": 53.3,
-        "active_time_window": "0.7s - 4.3s"
-      },
-      {
-        "category": "keyboard_typing",
-        "label": "Keyboard Typing",
-        "group": "Interior & Domestic",
-        "icon": "\u2328\ufe0f",
-        "probability": 0.6336,
-        "percentage": 63.36,
-        "class_f1_pct": 66.7,
-        "active_time_window": "2.9s - 3.6s"
-      },
-      {
-        "category": "hen",
-        "label": "Chicken / Hen Cluck",
-        "group": "Animals",
-        "icon": "\ud83d\udc14",
-        "probability": 0.3467,
-        "percentage": 34.67,
-        "class_f1_pct": 76.9,
-        "active_time_window": "1.4s - 2.9s"
-      },
-      {
-        "category": "coughing",
-        "label": "Coughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude37",
-        "probability": 0.2048,
-        "percentage": 20.48,
-        "class_f1_pct": 84.2,
-        "active_time_window": null
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animals",
-        "icon": "\ud83d\udc15",
-        "probability": 0.1583,
-        "percentage": 15.83,
-        "class_f1_pct": 73.7,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-08 15:18:12",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "laughing",
-    "predicted_label": "Laughing",
-    "predicted_icon": "\ud83d\ude02",
-    "confidence_percentage": 34.65,
-    "predicted_class_f1_pct": 53.3,
-    "match_status": "Multi-Label Match",
-    "detected_count": 2,
-    "is_uncertain": true,
-    "inference_time_ms": 340.24,
-    "compute_device": "DirectML GPU",
-    "noise_mode": "noisy",
-    "estimated_snr_db": 14.8,
-    "top_5": [
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.3465,
-        "percentage": 34.65,
-        "class_f1_pct": 53.3,
-        "active_time_window": null
-      },
-      {
-        "category": "hen",
-        "label": "Chicken / Hen Cluck",
-        "group": "Animals",
-        "icon": "\ud83d\udc14",
-        "probability": 0.2622,
-        "percentage": 26.22,
-        "class_f1_pct": 76.9,
-        "active_time_window": null
-      },
-      {
-        "category": "hand_saw",
-        "label": "Hand Saw",
-        "group": "Exterior & Urban",
-        "icon": "\ud83d\udee0\ufe0f",
-        "probability": 0.2414,
-        "percentage": 24.14,
-        "class_f1_pct": 66.7,
-        "active_time_window": null
-      },
-      {
-        "category": "insects",
-        "label": "Insects Buzz",
-        "group": "Animals",
-        "icon": "\ud83d\udc1d",
-        "probability": 0.2253,
-        "percentage": 22.53,
-        "class_f1_pct": 80.0,
-        "active_time_window": "0.0s - 0.7s"
-      },
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animals",
-        "icon": "\ud83d\udc16",
-        "probability": 0.2225,
-        "percentage": 22.25,
-        "class_f1_pct": 66.7,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-08 15:17:36",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "laughing",
-    "predicted_label": "Laughing",
-    "predicted_icon": "\ud83d\ude02",
-    "confidence_percentage": 34.65,
-    "predicted_class_f1_pct": 53.3,
-    "match_status": "Multi-Label Match",
-    "detected_count": 2,
-    "is_uncertain": true,
-    "inference_time_ms": 381.87,
-    "compute_device": "DirectML GPU",
-    "noise_mode": "noisy",
-    "estimated_snr_db": 14.8,
-    "top_5": [
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.3465,
-        "percentage": 34.65,
-        "class_f1_pct": 53.3,
-        "active_time_window": null
-      },
-      {
-        "category": "hen",
-        "label": "Chicken / Hen Cluck",
-        "group": "Animals",
-        "icon": "\ud83d\udc14",
-        "probability": 0.2622,
-        "percentage": 26.22,
-        "class_f1_pct": 76.9,
-        "active_time_window": null
-      },
-      {
-        "category": "hand_saw",
-        "label": "Hand Saw",
-        "group": "Exterior & Urban",
-        "icon": "\ud83d\udee0\ufe0f",
-        "probability": 0.2414,
-        "percentage": 24.14,
-        "class_f1_pct": 66.7,
-        "active_time_window": null
-      },
-      {
-        "category": "insects",
-        "label": "Insects Buzz",
-        "group": "Animals",
-        "icon": "\ud83d\udc1d",
-        "probability": 0.2253,
-        "percentage": 22.53,
-        "class_f1_pct": 80.0,
-        "active_time_window": "0.0s - 0.7s"
-      },
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animals",
-        "icon": "\ud83d\udc16",
-        "probability": 0.2225,
-        "percentage": 22.25,
-        "class_f1_pct": 66.7,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-08 15:15:08",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "coughing",
-    "predicted_label": "Coughing",
-    "predicted_icon": "\ud83d\ude37",
-    "confidence_percentage": 85.06,
-    "predicted_class_f1_pct": 84.2,
-    "match_status": "Multi-Label Match",
-    "detected_count": 2,
-    "is_uncertain": false,
-    "inference_time_ms": 281.03,
-    "compute_device": "DirectML GPU",
-    "noise_mode": "noisy",
-    "estimated_snr_db": 45.0,
-    "top_5": [
-      {
-        "category": "coughing",
-        "label": "Coughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude37",
-        "probability": 0.8506,
-        "percentage": 85.06,
-        "class_f1_pct": 84.2,
-        "active_time_window": "1.4s - 2.9s"
-      },
-      {
-        "category": "door_wood_knock",
-        "label": "Door Knock",
-        "group": "Interior & Domestic",
-        "icon": "\ud83d\udeaa",
-        "probability": 0.4086,
-        "percentage": 40.86,
-        "class_f1_pct": 88.9,
-        "active_time_window": null
-      },
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.3677,
-        "percentage": 36.77,
-        "class_f1_pct": 53.3,
-        "active_time_window": null
-      },
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animals",
-        "icon": "\ud83d\udc16",
-        "probability": 0.216,
-        "percentage": 21.6,
-        "class_f1_pct": 66.7,
-        "active_time_window": null
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animals",
-        "icon": "\ud83d\udc15",
-        "probability": 0.115,
-        "percentage": 11.5,
-        "class_f1_pct": 73.7,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-08 15:14:28",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "laughing",
-    "predicted_label": "Laughing",
-    "predicted_icon": "\ud83d\ude02",
-    "confidence_percentage": 97.8,
-    "predicted_class_f1_pct": 53.3,
-    "match_status": "Multi-Label Match",
-    "detected_count": 4,
-    "is_uncertain": false,
-    "inference_time_ms": 298.21,
-    "compute_device": "DirectML GPU",
-    "noise_mode": "auto",
-    "estimated_snr_db": 45.0,
-    "top_5": [
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.978,
-        "percentage": 97.8,
-        "class_f1_pct": 53.3,
-        "active_time_window": "0.7s - 3.6s"
-      },
-      {
-        "category": "door_wood_knock",
-        "label": "Door Knock",
-        "group": "Interior & Domestic",
-        "icon": "\ud83d\udeaa",
-        "probability": 0.5447,
-        "percentage": 54.47,
-        "class_f1_pct": 88.9,
-        "active_time_window": "0.7s - 2.1s"
-      },
-      {
-        "category": "drinking_sipping",
-        "label": "Drinking / Sipping",
-        "group": "Human Non-Speech",
-        "icon": "\ud83e\udd64",
-        "probability": 0.4021,
-        "percentage": 40.21,
-        "class_f1_pct": 71.4,
-        "active_time_window": null
-      },
-      {
-        "category": "coughing",
-        "label": "Coughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude37",
-        "probability": 0.3729,
-        "percentage": 37.29,
-        "class_f1_pct": 84.2,
-        "active_time_window": "1.4s - 2.1s"
-      },
-      {
-        "category": "hen",
-        "label": "Chicken / Hen Cluck",
-        "group": "Animals",
-        "icon": "\ud83d\udc14",
-        "probability": 0.2609,
-        "percentage": 26.09,
-        "class_f1_pct": 76.9,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-08 15:06:03",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "laughing",
-    "predicted_label": "Laughing",
-    "predicted_icon": "\ud83d\ude02",
-    "confidence_percentage": 79.17,
-    "predicted_class_f1_pct": 53.3,
-    "match_status": "Multi-Label Match",
-    "detected_count": 3,
-    "is_uncertain": false,
-    "inference_time_ms": 210.9,
-    "compute_device": "DirectML GPU",
-    "noise_mode": "auto",
-    "estimated_snr_db": 22.8,
-    "top_5": [
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.7917,
-        "percentage": 79.17,
-        "class_f1_pct": 53.3,
-        "active_time_window": "0.0s - 4.3s"
-      },
-      {
-        "category": "coughing",
-        "label": "Coughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude37",
-        "probability": 0.5972,
-        "percentage": 59.72,
-        "class_f1_pct": 84.2,
-        "active_time_window": "2.9s - 4.3s"
-      },
-      {
-        "category": "hen",
-        "label": "Chicken / Hen Cluck",
-        "group": "Animals",
-        "icon": "\ud83d\udc14",
-        "probability": 0.3204,
-        "percentage": 32.04,
-        "class_f1_pct": 76.9,
-        "active_time_window": null
-      },
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animals",
-        "icon": "\ud83d\udc16",
-        "probability": 0.2087,
-        "percentage": 20.87,
-        "class_f1_pct": 66.7,
-        "active_time_window": null
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animals",
-        "icon": "\ud83d\udc15",
-        "probability": 0.1378,
-        "percentage": 13.78,
-        "class_f1_pct": 73.7,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-08 15:05:48",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "laughing",
-    "predicted_label": "Laughing",
-    "predicted_icon": "\ud83d\ude02",
-    "confidence_percentage": 79.17,
-    "predicted_class_f1_pct": 53.3,
-    "match_status": "Multi-Label Match",
-    "detected_count": 3,
-    "is_uncertain": false,
-    "inference_time_ms": 373.57,
-    "compute_device": "DirectML GPU",
-    "noise_mode": "auto",
-    "estimated_snr_db": 22.8,
-    "top_5": [
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.7917,
-        "percentage": 79.17,
-        "class_f1_pct": 53.3,
-        "active_time_window": "0.0s - 4.3s"
-      },
-      {
-        "category": "coughing",
-        "label": "Coughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude37",
-        "probability": 0.5972,
-        "percentage": 59.72,
-        "class_f1_pct": 84.2,
-        "active_time_window": "2.9s - 4.3s"
-      },
-      {
-        "category": "hen",
-        "label": "Chicken / Hen Cluck",
-        "group": "Animals",
-        "icon": "\ud83d\udc14",
-        "probability": 0.3204,
-        "percentage": 32.04,
-        "class_f1_pct": 76.9,
-        "active_time_window": null
-      },
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animals",
-        "icon": "\ud83d\udc16",
-        "probability": 0.2087,
-        "percentage": 20.87,
-        "class_f1_pct": 66.7,
-        "active_time_window": null
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animals",
-        "icon": "\ud83d\udc15",
-        "probability": 0.1378,
-        "percentage": 13.78,
-        "class_f1_pct": 73.7,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-06 19:22:59",
-    "source_name": "ESC-50: 5-215445-A-47.wav (Clean)",
-    "predicted_class": "wind",
-    "predicted_label": "Wind Blowing",
-    "predicted_icon": "\ud83d\udca8",
-    "confidence_percentage": 64.58,
-    "predicted_class_f1_pct": 42.1,
-    "match_status": "Multi-Label Match",
-    "detected_count": 2,
-    "is_uncertain": false,
-    "inference_time_ms": 58.53,
-    "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
-    "noise_mode": "auto",
-    "estimated_snr_db": 4.9,
-    "top_5": [
-      {
-        "category": "wind",
-        "label": "Wind Blowing",
-        "group": "Natural & Water",
-        "icon": "\ud83d\udca8",
-        "probability": 0.6458,
-        "percentage": 64.58,
-        "class_f1_pct": 42.1,
-        "active_time_window": "2.1s - 4.3s"
-      },
-      {
-        "category": "thunderstorm",
-        "label": "Thunderstorm",
-        "group": "Natural & Water",
-        "icon": "\u26a1",
-        "probability": 0.6457,
-        "percentage": 64.57,
-        "class_f1_pct": 88.9,
-        "active_time_window": "0.7s - 2.1s"
-      },
-      {
-        "category": "airplane",
-        "label": "Airplane",
-        "group": "Exterior & Urban",
-        "icon": "\u2708\ufe0f",
-        "probability": 0.1646,
-        "percentage": 16.46,
-        "class_f1_pct": 18.2,
-        "active_time_window": null
-      },
-      {
-        "category": "helicopter",
-        "label": "Helicopter",
-        "group": "Exterior & Urban",
-        "icon": "\ud83d\ude81",
-        "probability": 0.0942,
-        "percentage": 9.42,
-        "class_f1_pct": 14.3,
-        "active_time_window": null
-      },
-      {
-        "category": "train",
-        "label": "Train",
-        "group": "Exterior & Urban",
-        "icon": "\ud83d\ude86",
-        "probability": 0.0586,
-        "percentage": 5.86,
-        "class_f1_pct": 66.7,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-04 08:24:11",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "frog",
-    "predicted_label": "Frog Croak",
-    "predicted_icon": "\ud83d\udc38",
-    "confidence_percentage": 92.62,
-    "predicted_class_f1_pct": 80.0,
-    "match_status": "Exact Match",
-    "detected_count": 1,
-    "is_uncertain": false,
-    "inference_time_ms": 45.09,
-    "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
-    "noise_mode": "auto",
-    "estimated_snr_db": 33.5,
-    "top_5": [
-      {
-        "category": "frog",
-        "label": "Frog Croak",
-        "group": "Animals",
-        "icon": "\ud83d\udc38",
-        "probability": 0.9262,
-        "percentage": 92.62,
-        "class_f1_pct": 80.0,
-        "active_time_window": "2.9s - 5.0s"
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animals",
-        "icon": "\ud83d\udc15",
-        "probability": 0.1936,
-        "percentage": 19.36,
-        "class_f1_pct": 73.7,
-        "active_time_window": null
-      },
-      {
-        "category": "chirping_birds",
-        "label": "Chirping Birds",
-        "group": "Natural & Water",
-        "icon": "\ud83d\udc26",
-        "probability": 0.1399,
-        "percentage": 13.99,
-        "class_f1_pct": 94.1,
-        "active_time_window": null
-      },
-      {
-        "category": "door_wood_knock",
-        "label": "Door Knock",
-        "group": "Interior & Domestic",
-        "icon": "\ud83d\udeaa",
-        "probability": 0.0804,
-        "percentage": 8.04,
-        "class_f1_pct": 88.9,
-        "active_time_window": null
-      },
-      {
-        "category": "hen",
-        "label": "Chicken / Hen Cluck",
-        "group": "Animals",
-        "icon": "\ud83d\udc14",
-        "probability": 0.0384,
-        "percentage": 3.84,
-        "class_f1_pct": 76.9,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-04 08:17:47",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "frog",
-    "predicted_label": "Frog Croak",
-    "predicted_icon": "\ud83d\udc38",
-    "confidence_percentage": 96.33,
-    "predicted_class_f1_pct": 80.0,
-    "match_status": "Exact Match",
-    "detected_count": 1,
-    "is_uncertain": false,
-    "inference_time_ms": 6.07,
-    "compute_device": "CPU (ONNX Runtime)",
-    "noise_mode": "auto",
-    "estimated_snr_db": 39.4,
-    "top_5": [
-      {
-        "category": "frog",
-        "label": "Frog Croak",
-        "group": "Animals",
-        "icon": "\ud83d\udc38",
-        "probability": 0.9633,
-        "percentage": 96.33,
-        "class_f1_pct": 80.0,
-        "active_time_window": "1.4s - 2.9s"
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animals",
-        "icon": "\ud83d\udc15",
-        "probability": 0.0995,
-        "percentage": 9.95,
-        "class_f1_pct": 73.7,
-        "active_time_window": null
-      },
-      {
-        "category": "crow",
-        "label": "Crow Caw",
-        "group": "Animals",
-        "icon": "\ud83e\udd85",
-        "probability": 0.0478,
-        "percentage": 4.78,
-        "class_f1_pct": 100.0,
-        "active_time_window": null
-      },
-      {
-        "category": "church_bells",
-        "label": "Church Bells",
-        "group": "Exterior & Urban",
-        "icon": "\ud83d\udd14",
-        "probability": 0.0433,
-        "percentage": 4.33,
-        "class_f1_pct": 87.5,
-        "active_time_window": null
-      },
-      {
-        "category": "crickets",
-        "label": "Crickets Chirp",
-        "group": "Natural & Water",
-        "icon": "\ud83e\udd97",
-        "probability": 0.0384,
-        "percentage": 3.84,
-        "class_f1_pct": 77.8,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-04 08:17:28",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "frog",
-    "predicted_label": "Frog Croak",
-    "predicted_icon": "\ud83d\udc38",
-    "confidence_percentage": 63.16,
-    "predicted_class_f1_pct": 80.0,
-    "match_status": "Multi-Label Match",
-    "detected_count": 2,
-    "is_uncertain": false,
-    "inference_time_ms": 49.38,
-    "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
-    "noise_mode": "auto",
-    "estimated_snr_db": 32.6,
-    "top_5": [
-      {
-        "category": "frog",
-        "label": "Frog Croak",
-        "group": "Animals",
-        "icon": "\ud83d\udc38",
-        "probability": 0.6316,
-        "percentage": 63.16,
-        "class_f1_pct": 80.0,
-        "active_time_window": "2.9s - 4.3s"
-      },
-      {
-        "category": "chirping_birds",
-        "label": "Chirping Birds",
-        "group": "Natural & Water",
-        "icon": "\ud83d\udc26",
-        "probability": 0.4083,
-        "percentage": 40.83,
-        "class_f1_pct": 94.1,
-        "active_time_window": null
-      },
-      {
-        "category": "laughing",
-        "label": "Laughing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83d\ude02",
-        "probability": 0.3753,
-        "percentage": 37.53,
-        "class_f1_pct": 53.3,
-        "active_time_window": null
-      },
-      {
-        "category": "drinking_sipping",
-        "label": "Drinking / Sipping",
-        "group": "Human Non-Speech",
-        "icon": "\ud83e\udd64",
-        "probability": 0.2311,
-        "percentage": 23.11,
-        "class_f1_pct": 71.4,
-        "active_time_window": "1.4s - 2.1s"
-      },
-      {
-        "category": "sneezing",
-        "label": "Sneezing",
-        "group": "Human Non-Speech",
-        "icon": "\ud83e\udd27",
-        "probability": 0.1907,
-        "percentage": 19.07,
-        "class_f1_pct": 75.0,
-        "active_time_window": null
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-03 13:17:51",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "pig",
-    "predicted_label": "Pig Oink / Grunt",
-    "predicted_icon": "\ud83d\udc16",
-    "confidence_percentage": 77.45,
-    "is_uncertain": false,
-    "inference_time_ms": 4.63,
-    "compute_device": "NVIDIA RTX 3050 (DirectML)",
-    "top_5": [
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc16",
-        "probability": 0.7745,
-        "percentage": 77.45
-      },
-      {
-        "category": "sheep",
-        "label": "Sheep Bleat",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc11",
-        "probability": 0.2254,
-        "percentage": 22.54
-      },
-      {
-        "category": "frog",
-        "label": "Frog Croak",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc38",
-        "probability": 0.0,
-        "percentage": 0.0
-      },
-      {
-        "category": "crow",
-        "label": "Crow Caw",
-        "group": "Animal Sounds",
-        "icon": "\ud83e\udd85",
-        "probability": 0.0,
-        "percentage": 0.0
-      },
-      {
-        "category": "cow",
-        "label": "Cow Moo",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc04",
-        "probability": 0.0,
-        "percentage": 0.0
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-03 13:17:14",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "cow",
-    "predicted_label": "Cow Moo",
-    "predicted_icon": "\ud83d\udc04",
-    "confidence_percentage": 84.71,
-    "is_uncertain": false,
-    "inference_time_ms": 3.69,
-    "compute_device": "NVIDIA RTX 3050 (DirectML)",
-    "top_5": [
-      {
-        "category": "cow",
-        "label": "Cow Moo",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc04",
-        "probability": 0.8471,
-        "percentage": 84.71
-      },
-      {
-        "category": "sheep",
-        "label": "Sheep Bleat",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc11",
-        "probability": 0.0813,
-        "percentage": 8.13
-      },
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc16",
-        "probability": 0.0676,
-        "percentage": 6.76
-      },
-      {
-        "category": "cat",
-        "label": "Cat Meow",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc31",
-        "probability": 0.0013,
-        "percentage": 0.13
-      },
-      {
-        "category": "siren",
-        "label": "Emergency Siren",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\udea8",
-        "probability": 0.0013,
-        "percentage": 0.13
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-03 13:16:36",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "pig",
-    "predicted_label": "Pig Oink / Grunt",
-    "predicted_icon": "\ud83d\udc16",
-    "confidence_percentage": 96.98,
-    "is_uncertain": false,
-    "inference_time_ms": 4.61,
-    "compute_device": "NVIDIA RTX 3050 (DirectML)",
-    "top_5": [
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc16",
-        "probability": 0.9698,
-        "percentage": 96.98
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc15",
-        "probability": 0.0145,
-        "percentage": 1.45
-      },
-      {
-        "category": "cow",
-        "label": "Cow Moo",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc04",
-        "probability": 0.0096,
-        "percentage": 0.96
-      },
-      {
-        "category": "sheep",
-        "label": "Sheep Bleat",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc11",
-        "probability": 0.0041,
-        "percentage": 0.41
-      },
-      {
-        "category": "rooster",
-        "label": "Rooster Crow",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc13",
-        "probability": 0.0005,
-        "percentage": 0.05
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-03 13:15:11",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "pig",
-    "predicted_label": "Pig Oink / Grunt",
-    "predicted_icon": "\ud83d\udc16",
-    "confidence_percentage": 82.97,
-    "is_uncertain": false,
-    "inference_time_ms": 5.12,
-    "compute_device": "NVIDIA RTX 3050 (DirectML)",
-    "top_5": [
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc16",
-        "probability": 0.8297,
-        "percentage": 82.97
-      },
-      {
-        "category": "sheep",
-        "label": "Sheep Bleat",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc11",
-        "probability": 0.1171,
-        "percentage": 11.71
-      },
-      {
-        "category": "rooster",
-        "label": "Rooster Crow",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc13",
-        "probability": 0.0339,
-        "percentage": 3.39
-      },
-      {
-        "category": "cat",
-        "label": "Cat Meow",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc31",
-        "probability": 0.0078,
-        "percentage": 0.78
-      },
-      {
-        "category": "cow",
-        "label": "Cow Moo",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc04",
-        "probability": 0.0051,
-        "percentage": 0.51
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-03 13:13:06",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "cow",
-    "predicted_label": "Cow Moo",
-    "predicted_icon": "\ud83d\udc04",
-    "confidence_percentage": 93.37,
-    "is_uncertain": false,
-    "inference_time_ms": 3.82,
-    "compute_device": "NVIDIA RTX 3050 (DirectML)",
-    "top_5": [
-      {
-        "category": "cow",
-        "label": "Cow Moo",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc04",
-        "probability": 0.9337,
-        "percentage": 93.37
-      },
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc16",
-        "probability": 0.0546,
-        "percentage": 5.46
-      },
-      {
-        "category": "sheep",
-        "label": "Sheep Bleat",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc11",
-        "probability": 0.0107,
-        "percentage": 1.07
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc15",
-        "probability": 0.0004,
-        "percentage": 0.04
-      },
-      {
-        "category": "helicopter",
-        "label": "Helicopter",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\ude81",
-        "probability": 0.0003,
-        "percentage": 0.03
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-03 13:11:42",
-    "source_name": "Laptop Microphone Recording",
-    "predicted_class": "rooster",
-    "predicted_label": "Rooster Crow",
-    "predicted_icon": "\ud83d\udc13",
-    "confidence_percentage": 49.15,
-    "is_uncertain": false,
-    "inference_time_ms": 4.01,
-    "compute_device": "NVIDIA RTX 3050 (DirectML)",
-    "top_5": [
-      {
-        "category": "rooster",
-        "label": "Rooster Crow",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc13",
-        "probability": 0.4915,
-        "percentage": 49.15
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc15",
-        "probability": 0.3558,
-        "percentage": 35.58
-      },
-      {
-        "category": "pig",
-        "label": "Pig Oink / Grunt",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc16",
-        "probability": 0.0527,
-        "percentage": 5.27
-      },
-      {
-        "category": "cat",
-        "label": "Cat Meow",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc31",
-        "probability": 0.0482,
-        "percentage": 4.82
-      },
-      {
-        "category": "siren",
-        "label": "Emergency Siren",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\udea8",
-        "probability": 0.0324,
-        "percentage": 3.24
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-12-03 13:08:27",
-    "source_name": "ESC-50 Sample: 5-179860-A-43.wav (Truth: car_horn)",
-    "predicted_class": "car_horn",
-    "predicted_label": "Car Horn",
-    "predicted_icon": "\ud83d\ude97",
-    "confidence_percentage": 95.05,
-    "is_uncertain": false,
-    "inference_time_ms": 4.03,
-    "compute_device": "NVIDIA RTX 3050 (DirectML)",
-    "top_5": [
-      {
-        "category": "car_horn",
-        "label": "Car Horn",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\ude97",
-        "probability": 0.9505,
-        "percentage": 95.05
-      },
-      {
-        "category": "cow",
-        "label": "Cow Moo",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc04",
-        "probability": 0.0447,
-        "percentage": 4.47
-      },
-      {
-        "category": "cat",
-        "label": "Cat Meow",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc31",
-        "probability": 0.002,
-        "percentage": 0.2
-      },
-      {
-        "category": "sheep",
-        "label": "Sheep Bleat",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc11",
-        "probability": 0.0012,
-        "percentage": 0.12
-      },
-      {
-        "category": "crow",
-        "label": "Crow Caw",
-        "group": "Animal Sounds",
-        "icon": "\ud83e\udd85",
-        "probability": 0.0006,
-        "percentage": 0.06
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-11-25 19:40:05",
-    "source_name": "Audio Source",
-    "predicted_class": "siren",
-    "predicted_label": "Emergency Siren",
-    "predicted_icon": "\ud83d\udea8",
-    "confidence_percentage": 99.31,
-    "is_uncertain": false,
-    "inference_time_ms": 3.06,
-    "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
-    "top_5": [
-      {
-        "category": "siren",
-        "label": "Emergency Siren",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\udea8",
-        "probability": 0.9931,
-        "percentage": 99.31
-      },
-      {
-        "category": "rooster",
-        "label": "Rooster Crow",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc13",
-        "probability": 0.0052,
-        "percentage": 0.52
-      },
-      {
-        "category": "car_horn",
-        "label": "Car Horn",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\ude97",
-        "probability": 0.0012,
-        "percentage": 0.12
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc15",
-        "probability": 0.0003,
-        "percentage": 0.03
-      },
-      {
-        "category": "helicopter",
-        "label": "Helicopter",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\ude81",
-        "probability": 0.0001,
-        "percentage": 0.01
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-11-25 19:40:05",
-    "source_name": "Audio Source",
-    "predicted_class": "footsteps",
-    "predicted_label": "Footsteps",
-    "predicted_icon": "\ud83d\udc63",
-    "confidence_percentage": 65.88,
-    "is_uncertain": true,
-    "inference_time_ms": 3.1,
-    "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
-    "top_5": [
-      {
-        "category": "footsteps",
-        "label": "Footsteps",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\udc63",
-        "probability": 0.6588,
-        "percentage": 65.88
-      },
-      {
-        "category": "car_horn",
-        "label": "Car Horn",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\ude97",
-        "probability": 0.1348,
-        "percentage": 13.48
-      },
-      {
-        "category": "glass_breaking",
-        "label": "Glass Breaking",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\udd28",
-        "probability": 0.1147,
-        "percentage": 11.47
-      },
-      {
-        "category": "dog",
-        "label": "Dog Bark",
-        "group": "Animal Sounds",
-        "icon": "\ud83d\udc15",
-        "probability": 0.0751,
-        "percentage": 7.51
-      },
-      {
-        "category": "helicopter",
-        "label": "Helicopter",
-        "group": "Environmental Sounds",
-        "icon": "\ud83d\ude81",
-        "probability": 0.0049,
-        "percentage": 0.49
-      }
-    ]
-  }
+    {
+        "timestamp": "2026-12-08 20:57:59",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "clock_tick",
+        "predicted_label": "Clock Tick",
+        "predicted_icon": "\ud83d\udd70\ufe0f",
+        "confidence_percentage": 41.16,
+        "predicted_class_f1_pct": 88.9,
+        "match_status": "Closest Acoustic Match",
+        "detected_count": 0,
+        "is_uncertain": true,
+        "inference_time_ms": 3.29,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 31.2,
+        "top_5": [
+            {
+                "category": "clock_tick",
+                "label": "Clock Tick",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\udd70\ufe0f",
+                "probability": 0.4116,
+                "percentage": 41.16,
+                "class_f1_pct": 88.9,
+                "active_time_window": null
+            },
+            {
+                "category": "keyboard_typing",
+                "label": "Keyboard Typing",
+                "group": "Interior & Domestic",
+                "icon": "\u2328\ufe0f",
+                "probability": 0.3485,
+                "percentage": 34.85,
+                "class_f1_pct": 62.5,
+                "active_time_window": null
+            },
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.2105,
+                "percentage": 21.05,
+                "class_f1_pct": 61.5,
+                "active_time_window": null
+            },
+            {
+                "category": "water_drops",
+                "label": "Water Drops",
+                "group": "Natural & Water",
+                "icon": "\ud83d\udca7",
+                "probability": 0.1441,
+                "percentage": 14.41,
+                "class_f1_pct": 33.3,
+                "active_time_window": null
+            },
+            {
+                "category": "clapping",
+                "label": "Clapping",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udc4f",
+                "probability": 0.1285,
+                "percentage": 12.85,
+                "class_f1_pct": 46.2,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:57:46",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "keyboard_typing",
+        "predicted_label": "Keyboard Typing",
+        "predicted_icon": "\u2328\ufe0f",
+        "confidence_percentage": 28.99,
+        "predicted_class_f1_pct": 62.5,
+        "match_status": "Closest Acoustic Match",
+        "detected_count": 0,
+        "is_uncertain": true,
+        "inference_time_ms": 2.51,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 17.9,
+        "top_5": [
+            {
+                "category": "keyboard_typing",
+                "label": "Keyboard Typing",
+                "group": "Interior & Domestic",
+                "icon": "\u2328\ufe0f",
+                "probability": 0.2899,
+                "percentage": 28.99,
+                "class_f1_pct": 62.5,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.1828,
+                "percentage": 18.28,
+                "class_f1_pct": 61.5,
+                "active_time_window": null
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.1594,
+                "percentage": 15.94,
+                "class_f1_pct": 75.0,
+                "active_time_window": null
+            },
+            {
+                "category": "clock_tick",
+                "label": "Clock Tick",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\udd70\ufe0f",
+                "probability": 0.1528,
+                "percentage": 15.28,
+                "class_f1_pct": 88.9,
+                "active_time_window": null
+            },
+            {
+                "category": "can_opening",
+                "label": "Can Opening",
+                "group": "Interior & Domestic",
+                "icon": "\ud83e\udd6b",
+                "probability": 0.119,
+                "percentage": 11.9,
+                "class_f1_pct": 73.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:55:27",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "pouring_water",
+        "predicted_label": "Pouring Water",
+        "predicted_icon": "\ud83d\udeb0",
+        "confidence_percentage": 27.0,
+        "predicted_class_f1_pct": 100.0,
+        "match_status": "Background Noise / Unmatched",
+        "detected_count": 0,
+        "is_uncertain": true,
+        "inference_time_ms": 3.44,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 12.3,
+        "top_5": [
+            {
+                "category": "pouring_water",
+                "label": "Pouring Water",
+                "group": "Natural & Water",
+                "icon": "\ud83d\udeb0",
+                "probability": 0.27,
+                "percentage": 27.0,
+                "class_f1_pct": 100.0,
+                "active_time_window": null
+            },
+            {
+                "category": "keyboard_typing",
+                "label": "Keyboard Typing",
+                "group": "Interior & Domestic",
+                "icon": "\u2328\ufe0f",
+                "probability": 0.2432,
+                "percentage": 24.32,
+                "class_f1_pct": 62.5,
+                "active_time_window": "2.9s - 3.6s"
+            },
+            {
+                "category": "footsteps",
+                "label": "Footsteps",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udc63",
+                "probability": 0.2213,
+                "percentage": 22.13,
+                "class_f1_pct": 63.2,
+                "active_time_window": null
+            },
+            {
+                "category": "mouse_click",
+                "label": "Mouse Click",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\uddb1\ufe0f",
+                "probability": 0.1961,
+                "percentage": 19.61,
+                "class_f1_pct": 55.6,
+                "active_time_window": null
+            },
+            {
+                "category": "human_talking",
+                "label": "Human Talking",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udde3\ufe0f",
+                "probability": 0.0814,
+                "percentage": 8.14,
+                "class_f1_pct": 100.0,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:55:21",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "pouring_water",
+        "predicted_label": "Pouring Water",
+        "predicted_icon": "\ud83d\udeb0",
+        "confidence_percentage": 27.0,
+        "predicted_class_f1_pct": 100.0,
+        "match_status": "Background Noise / Unmatched",
+        "detected_count": 0,
+        "is_uncertain": true,
+        "inference_time_ms": 3.06,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 12.3,
+        "top_5": [
+            {
+                "category": "pouring_water",
+                "label": "Pouring Water",
+                "group": "Natural & Water",
+                "icon": "\ud83d\udeb0",
+                "probability": 0.27,
+                "percentage": 27.0,
+                "class_f1_pct": 100.0,
+                "active_time_window": null
+            },
+            {
+                "category": "keyboard_typing",
+                "label": "Keyboard Typing",
+                "group": "Interior & Domestic",
+                "icon": "\u2328\ufe0f",
+                "probability": 0.2432,
+                "percentage": 24.32,
+                "class_f1_pct": 62.5,
+                "active_time_window": "2.9s - 3.6s"
+            },
+            {
+                "category": "footsteps",
+                "label": "Footsteps",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udc63",
+                "probability": 0.2213,
+                "percentage": 22.13,
+                "class_f1_pct": 63.2,
+                "active_time_window": null
+            },
+            {
+                "category": "mouse_click",
+                "label": "Mouse Click",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\uddb1\ufe0f",
+                "probability": 0.1961,
+                "percentage": 19.61,
+                "class_f1_pct": 55.6,
+                "active_time_window": null
+            },
+            {
+                "category": "human_talking",
+                "label": "Human Talking",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udde3\ufe0f",
+                "probability": 0.0814,
+                "percentage": 8.14,
+                "class_f1_pct": 100.0,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:55:09",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "pig",
+        "predicted_label": "Pig Oink / Grunt",
+        "predicted_icon": "\ud83d\udc16",
+        "confidence_percentage": 68.16,
+        "predicted_class_f1_pct": 62.5,
+        "match_status": "Exact Match",
+        "detected_count": 1,
+        "is_uncertain": false,
+        "inference_time_ms": 3.7,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 7.8,
+        "top_5": [
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animals",
+                "icon": "\ud83d\udc16",
+                "probability": 0.6816,
+                "percentage": 68.16,
+                "class_f1_pct": 62.5,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "drinking_sipping",
+                "label": "Drinking / Sipping",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83e\udd64",
+                "probability": 0.3416,
+                "percentage": 34.16,
+                "class_f1_pct": 50.0,
+                "active_time_window": "2.9s - 3.6s"
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.259,
+                "percentage": 25.9,
+                "class_f1_pct": 75.0,
+                "active_time_window": "2.9s - 3.6s"
+            },
+            {
+                "category": "rooster",
+                "label": "Rooster Crow",
+                "group": "Animals",
+                "icon": "\ud83d\udc13",
+                "probability": 0.2123,
+                "percentage": 21.23,
+                "class_f1_pct": 94.1,
+                "active_time_window": null
+            },
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.1647,
+                "percentage": 16.47,
+                "class_f1_pct": 61.5,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:55:02",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "pig",
+        "predicted_label": "Pig Oink / Grunt",
+        "predicted_icon": "\ud83d\udc16",
+        "confidence_percentage": 68.16,
+        "predicted_class_f1_pct": 62.5,
+        "match_status": "Exact Match",
+        "detected_count": 1,
+        "is_uncertain": false,
+        "inference_time_ms": 3.17,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 7.8,
+        "top_5": [
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animals",
+                "icon": "\ud83d\udc16",
+                "probability": 0.6816,
+                "percentage": 68.16,
+                "class_f1_pct": 62.5,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "drinking_sipping",
+                "label": "Drinking / Sipping",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83e\udd64",
+                "probability": 0.3416,
+                "percentage": 34.16,
+                "class_f1_pct": 50.0,
+                "active_time_window": "2.9s - 3.6s"
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.259,
+                "percentage": 25.9,
+                "class_f1_pct": 75.0,
+                "active_time_window": "2.9s - 3.6s"
+            },
+            {
+                "category": "rooster",
+                "label": "Rooster Crow",
+                "group": "Animals",
+                "icon": "\ud83d\udc13",
+                "probability": 0.2123,
+                "percentage": 21.23,
+                "class_f1_pct": 94.1,
+                "active_time_window": null
+            },
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.1647,
+                "percentage": 16.47,
+                "class_f1_pct": 61.5,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:54:14",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 60.43,
+        "predicted_class_f1_pct": 61.5,
+        "match_status": "Multi-Label Match",
+        "detected_count": 2,
+        "is_uncertain": false,
+        "inference_time_ms": 3.43,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 45.0,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.6043,
+                "percentage": 60.43,
+                "class_f1_pct": 61.5,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "door_wood_knock",
+                "label": "Door Knock",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\udeaa",
+                "probability": 0.4909,
+                "percentage": 49.09,
+                "class_f1_pct": 88.9,
+                "active_time_window": "0.0s - 1.4s"
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.4345,
+                "percentage": 43.45,
+                "class_f1_pct": 75.0,
+                "active_time_window": "0.7s - 2.9s"
+            },
+            {
+                "category": "human_talking",
+                "label": "Human Talking",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udde3\ufe0f",
+                "probability": 0.3546,
+                "percentage": 35.46,
+                "class_f1_pct": 100.0,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "fireworks",
+                "label": "Fireworks",
+                "group": "Exterior & Urban",
+                "icon": "\ud83c\udf86",
+                "probability": 0.207,
+                "percentage": 20.7,
+                "class_f1_pct": 18.2,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:54:09",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 60.43,
+        "predicted_class_f1_pct": 61.5,
+        "match_status": "Multi-Label Match",
+        "detected_count": 2,
+        "is_uncertain": false,
+        "inference_time_ms": 2.25,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 45.0,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.6043,
+                "percentage": 60.43,
+                "class_f1_pct": 61.5,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "door_wood_knock",
+                "label": "Door Knock",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\udeaa",
+                "probability": 0.4909,
+                "percentage": 49.09,
+                "class_f1_pct": 88.9,
+                "active_time_window": "0.0s - 1.4s"
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.4345,
+                "percentage": 43.45,
+                "class_f1_pct": 75.0,
+                "active_time_window": "0.7s - 2.9s"
+            },
+            {
+                "category": "human_talking",
+                "label": "Human Talking",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udde3\ufe0f",
+                "probability": 0.3546,
+                "percentage": 35.46,
+                "class_f1_pct": 100.0,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "fireworks",
+                "label": "Fireworks",
+                "group": "Exterior & Urban",
+                "icon": "\ud83c\udf86",
+                "probability": 0.207,
+                "percentage": 20.7,
+                "class_f1_pct": 18.2,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:53:58",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "coughing",
+        "predicted_label": "Coughing",
+        "predicted_icon": "\ud83d\ude37",
+        "confidence_percentage": 51.82,
+        "predicted_class_f1_pct": 75.0,
+        "match_status": "Exact Match",
+        "detected_count": 1,
+        "is_uncertain": false,
+        "inference_time_ms": 2.65,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 39.3,
+        "top_5": [
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.5182,
+                "percentage": 51.82,
+                "class_f1_pct": 75.0,
+                "active_time_window": "2.1s - 2.9s"
+            },
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.4995,
+                "percentage": 49.95,
+                "class_f1_pct": 61.5,
+                "active_time_window": null
+            },
+            {
+                "category": "human_talking",
+                "label": "Human Talking",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udde3\ufe0f",
+                "probability": 0.455,
+                "percentage": 45.5,
+                "class_f1_pct": 100.0,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "sneezing",
+                "label": "Sneezing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83e\udd27",
+                "probability": 0.1808,
+                "percentage": 18.08,
+                "class_f1_pct": 76.9,
+                "active_time_window": null
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.1364,
+                "percentage": 13.64,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:53:39",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "human_talking",
+        "predicted_label": "Human Talking",
+        "predicted_icon": "\ud83d\udde3\ufe0f",
+        "confidence_percentage": 89.54,
+        "predicted_class_f1_pct": 100.0,
+        "match_status": "Multi-Label Match",
+        "detected_count": 2,
+        "is_uncertain": false,
+        "inference_time_ms": 4.25,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 32.7,
+        "top_5": [
+            {
+                "category": "human_talking",
+                "label": "Human Talking",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udde3\ufe0f",
+                "probability": 0.8954,
+                "percentage": 89.54,
+                "class_f1_pct": 100.0,
+                "active_time_window": "0.0s - 2.1s"
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animals",
+                "icon": "\ud83d\udc16",
+                "probability": 0.2909,
+                "percentage": 29.09,
+                "class_f1_pct": 62.5,
+                "active_time_window": null
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animals",
+                "icon": "\ud83d\udc15",
+                "probability": 0.2589,
+                "percentage": 25.89,
+                "class_f1_pct": 80.0,
+                "active_time_window": null
+            },
+            {
+                "category": "washing_machine",
+                "label": "Washing Machine",
+                "group": "Interior & Domestic",
+                "icon": "\ud83e\uddfa",
+                "probability": 0.1279,
+                "percentage": 12.79,
+                "class_f1_pct": 46.2,
+                "active_time_window": null
+            },
+            {
+                "category": "water_drops",
+                "label": "Water Drops",
+                "group": "Natural & Water",
+                "icon": "\ud83d\udca7",
+                "probability": 0.1273,
+                "percentage": 12.73,
+                "class_f1_pct": 33.3,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 20:52:04",
+        "source_name": "Benchmark: 5-speech-174-A-50.flac (Clean)",
+        "predicted_class": "human_talking",
+        "predicted_label": "Human Talking",
+        "predicted_icon": "\ud83d\udde3\ufe0f",
+        "confidence_percentage": 98.18,
+        "predicted_class_f1_pct": 100.0,
+        "match_status": "Exact Match",
+        "detected_count": 1,
+        "is_uncertain": false,
+        "inference_time_ms": 55.72,
+        "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 41.4,
+        "top_5": [
+            {
+                "category": "human_talking",
+                "label": "Human Talking",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\udde3\ufe0f",
+                "probability": 0.9818,
+                "percentage": 98.18,
+                "class_f1_pct": 100.0,
+                "active_time_window": "0.0s - 3.6s"
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animals",
+                "icon": "\ud83d\udc15",
+                "probability": 0.0958,
+                "percentage": 9.58,
+                "class_f1_pct": 80.0,
+                "active_time_window": null
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.0698,
+                "percentage": 6.98,
+                "class_f1_pct": 75.0,
+                "active_time_window": null
+            },
+            {
+                "category": "sneezing",
+                "label": "Sneezing",
+                "group": "Human Sounds & Speech",
+                "icon": "\ud83e\udd27",
+                "probability": 0.0678,
+                "percentage": 6.78,
+                "class_f1_pct": 76.9,
+                "active_time_window": null
+            },
+            {
+                "category": "door_wood_knock",
+                "label": "Door Knock",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\udeaa",
+                "probability": 0.0647,
+                "percentage": 6.47,
+                "class_f1_pct": 88.9,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 15:20:20",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 92.5,
+        "predicted_class_f1_pct": 53.3,
+        "match_status": "Multi-Label Match",
+        "detected_count": 3,
+        "is_uncertain": false,
+        "inference_time_ms": 181.94,
+        "compute_device": "DirectML GPU",
+        "noise_mode": "noisy",
+        "estimated_snr_db": 45.0,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.925,
+                "percentage": 92.5,
+                "class_f1_pct": 53.3,
+                "active_time_window": "0.7s - 2.9s"
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.504,
+                "percentage": 50.4,
+                "class_f1_pct": 84.2,
+                "active_time_window": "2.1s - 2.9s"
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.3583,
+                "percentage": 35.83,
+                "class_f1_pct": 76.9,
+                "active_time_window": null
+            },
+            {
+                "category": "cow",
+                "label": "Cow Moo",
+                "group": "Animals",
+                "icon": "\ud83d\udc04",
+                "probability": 0.131,
+                "percentage": 13.1,
+                "class_f1_pct": 82.3,
+                "active_time_window": null
+            },
+            {
+                "category": "fireworks",
+                "label": "Fireworks",
+                "group": "Exterior & Urban",
+                "icon": "\ud83c\udf86",
+                "probability": 0.129,
+                "percentage": 12.9,
+                "class_f1_pct": 71.4,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 15:19:37",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 51.97,
+        "predicted_class_f1_pct": 53.3,
+        "match_status": "Multi-Label Match",
+        "detected_count": 3,
+        "is_uncertain": false,
+        "inference_time_ms": 248.37,
+        "compute_device": "DirectML GPU",
+        "noise_mode": "noisy",
+        "estimated_snr_db": 19.4,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.5197,
+                "percentage": 51.97,
+                "class_f1_pct": 53.3,
+                "active_time_window": "1.4s - 4.3s"
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.3682,
+                "percentage": 36.82,
+                "class_f1_pct": 76.9,
+                "active_time_window": "2.1s - 3.6s"
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.357,
+                "percentage": 35.7,
+                "class_f1_pct": 84.2,
+                "active_time_window": null
+            },
+            {
+                "category": "church_bells",
+                "label": "Church Bells",
+                "group": "Exterior & Urban",
+                "icon": "\ud83d\udd14",
+                "probability": 0.3347,
+                "percentage": 33.47,
+                "class_f1_pct": 87.5,
+                "active_time_window": null
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animals",
+                "icon": "\ud83d\udc16",
+                "probability": 0.2274,
+                "percentage": 22.74,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 15:19:06",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 88.17,
+        "predicted_class_f1_pct": 53.3,
+        "match_status": "Multi-Label Match",
+        "detected_count": 3,
+        "is_uncertain": false,
+        "inference_time_ms": 277.3,
+        "compute_device": "DirectML GPU",
+        "noise_mode": "noisy",
+        "estimated_snr_db": 23.4,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.8817,
+                "percentage": 88.17,
+                "class_f1_pct": 53.3,
+                "active_time_window": "0.7s - 4.3s"
+            },
+            {
+                "category": "keyboard_typing",
+                "label": "Keyboard Typing",
+                "group": "Interior & Domestic",
+                "icon": "\u2328\ufe0f",
+                "probability": 0.6336,
+                "percentage": 63.36,
+                "class_f1_pct": 66.7,
+                "active_time_window": "2.9s - 3.6s"
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.3467,
+                "percentage": 34.67,
+                "class_f1_pct": 76.9,
+                "active_time_window": "1.4s - 2.9s"
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.2048,
+                "percentage": 20.48,
+                "class_f1_pct": 84.2,
+                "active_time_window": null
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animals",
+                "icon": "\ud83d\udc15",
+                "probability": 0.1583,
+                "percentage": 15.83,
+                "class_f1_pct": 73.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 15:18:12",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 34.65,
+        "predicted_class_f1_pct": 53.3,
+        "match_status": "Multi-Label Match",
+        "detected_count": 2,
+        "is_uncertain": true,
+        "inference_time_ms": 340.24,
+        "compute_device": "DirectML GPU",
+        "noise_mode": "noisy",
+        "estimated_snr_db": 14.8,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.3465,
+                "percentage": 34.65,
+                "class_f1_pct": 53.3,
+                "active_time_window": null
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.2622,
+                "percentage": 26.22,
+                "class_f1_pct": 76.9,
+                "active_time_window": null
+            },
+            {
+                "category": "hand_saw",
+                "label": "Hand Saw",
+                "group": "Exterior & Urban",
+                "icon": "\ud83d\udee0\ufe0f",
+                "probability": 0.2414,
+                "percentage": 24.14,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            },
+            {
+                "category": "insects",
+                "label": "Insects Buzz",
+                "group": "Animals",
+                "icon": "\ud83d\udc1d",
+                "probability": 0.2253,
+                "percentage": 22.53,
+                "class_f1_pct": 80.0,
+                "active_time_window": "0.0s - 0.7s"
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animals",
+                "icon": "\ud83d\udc16",
+                "probability": 0.2225,
+                "percentage": 22.25,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 15:17:36",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 34.65,
+        "predicted_class_f1_pct": 53.3,
+        "match_status": "Multi-Label Match",
+        "detected_count": 2,
+        "is_uncertain": true,
+        "inference_time_ms": 381.87,
+        "compute_device": "DirectML GPU",
+        "noise_mode": "noisy",
+        "estimated_snr_db": 14.8,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.3465,
+                "percentage": 34.65,
+                "class_f1_pct": 53.3,
+                "active_time_window": null
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.2622,
+                "percentage": 26.22,
+                "class_f1_pct": 76.9,
+                "active_time_window": null
+            },
+            {
+                "category": "hand_saw",
+                "label": "Hand Saw",
+                "group": "Exterior & Urban",
+                "icon": "\ud83d\udee0\ufe0f",
+                "probability": 0.2414,
+                "percentage": 24.14,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            },
+            {
+                "category": "insects",
+                "label": "Insects Buzz",
+                "group": "Animals",
+                "icon": "\ud83d\udc1d",
+                "probability": 0.2253,
+                "percentage": 22.53,
+                "class_f1_pct": 80.0,
+                "active_time_window": "0.0s - 0.7s"
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animals",
+                "icon": "\ud83d\udc16",
+                "probability": 0.2225,
+                "percentage": 22.25,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 15:15:08",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "coughing",
+        "predicted_label": "Coughing",
+        "predicted_icon": "\ud83d\ude37",
+        "confidence_percentage": 85.06,
+        "predicted_class_f1_pct": 84.2,
+        "match_status": "Multi-Label Match",
+        "detected_count": 2,
+        "is_uncertain": false,
+        "inference_time_ms": 281.03,
+        "compute_device": "DirectML GPU",
+        "noise_mode": "noisy",
+        "estimated_snr_db": 45.0,
+        "top_5": [
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.8506,
+                "percentage": 85.06,
+                "class_f1_pct": 84.2,
+                "active_time_window": "1.4s - 2.9s"
+            },
+            {
+                "category": "door_wood_knock",
+                "label": "Door Knock",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\udeaa",
+                "probability": 0.4086,
+                "percentage": 40.86,
+                "class_f1_pct": 88.9,
+                "active_time_window": null
+            },
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.3677,
+                "percentage": 36.77,
+                "class_f1_pct": 53.3,
+                "active_time_window": null
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animals",
+                "icon": "\ud83d\udc16",
+                "probability": 0.216,
+                "percentage": 21.6,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animals",
+                "icon": "\ud83d\udc15",
+                "probability": 0.115,
+                "percentage": 11.5,
+                "class_f1_pct": 73.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 15:14:28",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 97.8,
+        "predicted_class_f1_pct": 53.3,
+        "match_status": "Multi-Label Match",
+        "detected_count": 4,
+        "is_uncertain": false,
+        "inference_time_ms": 298.21,
+        "compute_device": "DirectML GPU",
+        "noise_mode": "auto",
+        "estimated_snr_db": 45.0,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.978,
+                "percentage": 97.8,
+                "class_f1_pct": 53.3,
+                "active_time_window": "0.7s - 3.6s"
+            },
+            {
+                "category": "door_wood_knock",
+                "label": "Door Knock",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\udeaa",
+                "probability": 0.5447,
+                "percentage": 54.47,
+                "class_f1_pct": 88.9,
+                "active_time_window": "0.7s - 2.1s"
+            },
+            {
+                "category": "drinking_sipping",
+                "label": "Drinking / Sipping",
+                "group": "Human Non-Speech",
+                "icon": "\ud83e\udd64",
+                "probability": 0.4021,
+                "percentage": 40.21,
+                "class_f1_pct": 71.4,
+                "active_time_window": null
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.3729,
+                "percentage": 37.29,
+                "class_f1_pct": 84.2,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.2609,
+                "percentage": 26.09,
+                "class_f1_pct": 76.9,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 15:06:03",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 79.17,
+        "predicted_class_f1_pct": 53.3,
+        "match_status": "Multi-Label Match",
+        "detected_count": 3,
+        "is_uncertain": false,
+        "inference_time_ms": 210.9,
+        "compute_device": "DirectML GPU",
+        "noise_mode": "auto",
+        "estimated_snr_db": 22.8,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.7917,
+                "percentage": 79.17,
+                "class_f1_pct": 53.3,
+                "active_time_window": "0.0s - 4.3s"
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.5972,
+                "percentage": 59.72,
+                "class_f1_pct": 84.2,
+                "active_time_window": "2.9s - 4.3s"
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.3204,
+                "percentage": 32.04,
+                "class_f1_pct": 76.9,
+                "active_time_window": null
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animals",
+                "icon": "\ud83d\udc16",
+                "probability": 0.2087,
+                "percentage": 20.87,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animals",
+                "icon": "\ud83d\udc15",
+                "probability": 0.1378,
+                "percentage": 13.78,
+                "class_f1_pct": 73.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-08 15:05:48",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "laughing",
+        "predicted_label": "Laughing",
+        "predicted_icon": "\ud83d\ude02",
+        "confidence_percentage": 79.17,
+        "predicted_class_f1_pct": 53.3,
+        "match_status": "Multi-Label Match",
+        "detected_count": 3,
+        "is_uncertain": false,
+        "inference_time_ms": 373.57,
+        "compute_device": "DirectML GPU",
+        "noise_mode": "auto",
+        "estimated_snr_db": 22.8,
+        "top_5": [
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.7917,
+                "percentage": 79.17,
+                "class_f1_pct": 53.3,
+                "active_time_window": "0.0s - 4.3s"
+            },
+            {
+                "category": "coughing",
+                "label": "Coughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude37",
+                "probability": 0.5972,
+                "percentage": 59.72,
+                "class_f1_pct": 84.2,
+                "active_time_window": "2.9s - 4.3s"
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.3204,
+                "percentage": 32.04,
+                "class_f1_pct": 76.9,
+                "active_time_window": null
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animals",
+                "icon": "\ud83d\udc16",
+                "probability": 0.2087,
+                "percentage": 20.87,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animals",
+                "icon": "\ud83d\udc15",
+                "probability": 0.1378,
+                "percentage": 13.78,
+                "class_f1_pct": 73.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-06 19:22:59",
+        "source_name": "ESC-50: 5-215445-A-47.wav (Clean)",
+        "predicted_class": "wind",
+        "predicted_label": "Wind Blowing",
+        "predicted_icon": "\ud83d\udca8",
+        "confidence_percentage": 64.58,
+        "predicted_class_f1_pct": 42.1,
+        "match_status": "Multi-Label Match",
+        "detected_count": 2,
+        "is_uncertain": false,
+        "inference_time_ms": 58.53,
+        "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 4.9,
+        "top_5": [
+            {
+                "category": "wind",
+                "label": "Wind Blowing",
+                "group": "Natural & Water",
+                "icon": "\ud83d\udca8",
+                "probability": 0.6458,
+                "percentage": 64.58,
+                "class_f1_pct": 42.1,
+                "active_time_window": "2.1s - 4.3s"
+            },
+            {
+                "category": "thunderstorm",
+                "label": "Thunderstorm",
+                "group": "Natural & Water",
+                "icon": "\u26a1",
+                "probability": 0.6457,
+                "percentage": 64.57,
+                "class_f1_pct": 88.9,
+                "active_time_window": "0.7s - 2.1s"
+            },
+            {
+                "category": "airplane",
+                "label": "Airplane",
+                "group": "Exterior & Urban",
+                "icon": "\u2708\ufe0f",
+                "probability": 0.1646,
+                "percentage": 16.46,
+                "class_f1_pct": 18.2,
+                "active_time_window": null
+            },
+            {
+                "category": "helicopter",
+                "label": "Helicopter",
+                "group": "Exterior & Urban",
+                "icon": "\ud83d\ude81",
+                "probability": 0.0942,
+                "percentage": 9.42,
+                "class_f1_pct": 14.3,
+                "active_time_window": null
+            },
+            {
+                "category": "train",
+                "label": "Train",
+                "group": "Exterior & Urban",
+                "icon": "\ud83d\ude86",
+                "probability": 0.0586,
+                "percentage": 5.86,
+                "class_f1_pct": 66.7,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-04 08:24:11",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "frog",
+        "predicted_label": "Frog Croak",
+        "predicted_icon": "\ud83d\udc38",
+        "confidence_percentage": 92.62,
+        "predicted_class_f1_pct": 80.0,
+        "match_status": "Exact Match",
+        "detected_count": 1,
+        "is_uncertain": false,
+        "inference_time_ms": 45.09,
+        "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 33.5,
+        "top_5": [
+            {
+                "category": "frog",
+                "label": "Frog Croak",
+                "group": "Animals",
+                "icon": "\ud83d\udc38",
+                "probability": 0.9262,
+                "percentage": 92.62,
+                "class_f1_pct": 80.0,
+                "active_time_window": "2.9s - 5.0s"
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animals",
+                "icon": "\ud83d\udc15",
+                "probability": 0.1936,
+                "percentage": 19.36,
+                "class_f1_pct": 73.7,
+                "active_time_window": null
+            },
+            {
+                "category": "chirping_birds",
+                "label": "Chirping Birds",
+                "group": "Natural & Water",
+                "icon": "\ud83d\udc26",
+                "probability": 0.1399,
+                "percentage": 13.99,
+                "class_f1_pct": 94.1,
+                "active_time_window": null
+            },
+            {
+                "category": "door_wood_knock",
+                "label": "Door Knock",
+                "group": "Interior & Domestic",
+                "icon": "\ud83d\udeaa",
+                "probability": 0.0804,
+                "percentage": 8.04,
+                "class_f1_pct": 88.9,
+                "active_time_window": null
+            },
+            {
+                "category": "hen",
+                "label": "Chicken / Hen Cluck",
+                "group": "Animals",
+                "icon": "\ud83d\udc14",
+                "probability": 0.0384,
+                "percentage": 3.84,
+                "class_f1_pct": 76.9,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-04 08:17:47",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "frog",
+        "predicted_label": "Frog Croak",
+        "predicted_icon": "\ud83d\udc38",
+        "confidence_percentage": 96.33,
+        "predicted_class_f1_pct": 80.0,
+        "match_status": "Exact Match",
+        "detected_count": 1,
+        "is_uncertain": false,
+        "inference_time_ms": 6.07,
+        "compute_device": "CPU (ONNX Runtime)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 39.4,
+        "top_5": [
+            {
+                "category": "frog",
+                "label": "Frog Croak",
+                "group": "Animals",
+                "icon": "\ud83d\udc38",
+                "probability": 0.9633,
+                "percentage": 96.33,
+                "class_f1_pct": 80.0,
+                "active_time_window": "1.4s - 2.9s"
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animals",
+                "icon": "\ud83d\udc15",
+                "probability": 0.0995,
+                "percentage": 9.95,
+                "class_f1_pct": 73.7,
+                "active_time_window": null
+            },
+            {
+                "category": "crow",
+                "label": "Crow Caw",
+                "group": "Animals",
+                "icon": "\ud83e\udd85",
+                "probability": 0.0478,
+                "percentage": 4.78,
+                "class_f1_pct": 100.0,
+                "active_time_window": null
+            },
+            {
+                "category": "church_bells",
+                "label": "Church Bells",
+                "group": "Exterior & Urban",
+                "icon": "\ud83d\udd14",
+                "probability": 0.0433,
+                "percentage": 4.33,
+                "class_f1_pct": 87.5,
+                "active_time_window": null
+            },
+            {
+                "category": "crickets",
+                "label": "Crickets Chirp",
+                "group": "Natural & Water",
+                "icon": "\ud83e\udd97",
+                "probability": 0.0384,
+                "percentage": 3.84,
+                "class_f1_pct": 77.8,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-04 08:17:28",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "frog",
+        "predicted_label": "Frog Croak",
+        "predicted_icon": "\ud83d\udc38",
+        "confidence_percentage": 63.16,
+        "predicted_class_f1_pct": 80.0,
+        "match_status": "Multi-Label Match",
+        "detected_count": 2,
+        "is_uncertain": false,
+        "inference_time_ms": 49.38,
+        "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
+        "noise_mode": "auto",
+        "estimated_snr_db": 32.6,
+        "top_5": [
+            {
+                "category": "frog",
+                "label": "Frog Croak",
+                "group": "Animals",
+                "icon": "\ud83d\udc38",
+                "probability": 0.6316,
+                "percentage": 63.16,
+                "class_f1_pct": 80.0,
+                "active_time_window": "2.9s - 4.3s"
+            },
+            {
+                "category": "chirping_birds",
+                "label": "Chirping Birds",
+                "group": "Natural & Water",
+                "icon": "\ud83d\udc26",
+                "probability": 0.4083,
+                "percentage": 40.83,
+                "class_f1_pct": 94.1,
+                "active_time_window": null
+            },
+            {
+                "category": "laughing",
+                "label": "Laughing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83d\ude02",
+                "probability": 0.3753,
+                "percentage": 37.53,
+                "class_f1_pct": 53.3,
+                "active_time_window": null
+            },
+            {
+                "category": "drinking_sipping",
+                "label": "Drinking / Sipping",
+                "group": "Human Non-Speech",
+                "icon": "\ud83e\udd64",
+                "probability": 0.2311,
+                "percentage": 23.11,
+                "class_f1_pct": 71.4,
+                "active_time_window": "1.4s - 2.1s"
+            },
+            {
+                "category": "sneezing",
+                "label": "Sneezing",
+                "group": "Human Non-Speech",
+                "icon": "\ud83e\udd27",
+                "probability": 0.1907,
+                "percentage": 19.07,
+                "class_f1_pct": 75.0,
+                "active_time_window": null
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-03 13:17:51",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "pig",
+        "predicted_label": "Pig Oink / Grunt",
+        "predicted_icon": "\ud83d\udc16",
+        "confidence_percentage": 77.45,
+        "is_uncertain": false,
+        "inference_time_ms": 4.63,
+        "compute_device": "NVIDIA RTX 3050 (DirectML)",
+        "top_5": [
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc16",
+                "probability": 0.7745,
+                "percentage": 77.45
+            },
+            {
+                "category": "sheep",
+                "label": "Sheep Bleat",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc11",
+                "probability": 0.2254,
+                "percentage": 22.54
+            },
+            {
+                "category": "frog",
+                "label": "Frog Croak",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc38",
+                "probability": 0.0,
+                "percentage": 0.0
+            },
+            {
+                "category": "crow",
+                "label": "Crow Caw",
+                "group": "Animal Sounds",
+                "icon": "\ud83e\udd85",
+                "probability": 0.0,
+                "percentage": 0.0
+            },
+            {
+                "category": "cow",
+                "label": "Cow Moo",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc04",
+                "probability": 0.0,
+                "percentage": 0.0
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-03 13:17:14",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "cow",
+        "predicted_label": "Cow Moo",
+        "predicted_icon": "\ud83d\udc04",
+        "confidence_percentage": 84.71,
+        "is_uncertain": false,
+        "inference_time_ms": 3.69,
+        "compute_device": "NVIDIA RTX 3050 (DirectML)",
+        "top_5": [
+            {
+                "category": "cow",
+                "label": "Cow Moo",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc04",
+                "probability": 0.8471,
+                "percentage": 84.71
+            },
+            {
+                "category": "sheep",
+                "label": "Sheep Bleat",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc11",
+                "probability": 0.0813,
+                "percentage": 8.13
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc16",
+                "probability": 0.0676,
+                "percentage": 6.76
+            },
+            {
+                "category": "cat",
+                "label": "Cat Meow",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc31",
+                "probability": 0.0013,
+                "percentage": 0.13
+            },
+            {
+                "category": "siren",
+                "label": "Emergency Siren",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\udea8",
+                "probability": 0.0013,
+                "percentage": 0.13
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-03 13:16:36",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "pig",
+        "predicted_label": "Pig Oink / Grunt",
+        "predicted_icon": "\ud83d\udc16",
+        "confidence_percentage": 96.98,
+        "is_uncertain": false,
+        "inference_time_ms": 4.61,
+        "compute_device": "NVIDIA RTX 3050 (DirectML)",
+        "top_5": [
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc16",
+                "probability": 0.9698,
+                "percentage": 96.98
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc15",
+                "probability": 0.0145,
+                "percentage": 1.45
+            },
+            {
+                "category": "cow",
+                "label": "Cow Moo",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc04",
+                "probability": 0.0096,
+                "percentage": 0.96
+            },
+            {
+                "category": "sheep",
+                "label": "Sheep Bleat",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc11",
+                "probability": 0.0041,
+                "percentage": 0.41
+            },
+            {
+                "category": "rooster",
+                "label": "Rooster Crow",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc13",
+                "probability": 0.0005,
+                "percentage": 0.05
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-03 13:15:11",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "pig",
+        "predicted_label": "Pig Oink / Grunt",
+        "predicted_icon": "\ud83d\udc16",
+        "confidence_percentage": 82.97,
+        "is_uncertain": false,
+        "inference_time_ms": 5.12,
+        "compute_device": "NVIDIA RTX 3050 (DirectML)",
+        "top_5": [
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc16",
+                "probability": 0.8297,
+                "percentage": 82.97
+            },
+            {
+                "category": "sheep",
+                "label": "Sheep Bleat",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc11",
+                "probability": 0.1171,
+                "percentage": 11.71
+            },
+            {
+                "category": "rooster",
+                "label": "Rooster Crow",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc13",
+                "probability": 0.0339,
+                "percentage": 3.39
+            },
+            {
+                "category": "cat",
+                "label": "Cat Meow",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc31",
+                "probability": 0.0078,
+                "percentage": 0.78
+            },
+            {
+                "category": "cow",
+                "label": "Cow Moo",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc04",
+                "probability": 0.0051,
+                "percentage": 0.51
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-03 13:13:06",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "cow",
+        "predicted_label": "Cow Moo",
+        "predicted_icon": "\ud83d\udc04",
+        "confidence_percentage": 93.37,
+        "is_uncertain": false,
+        "inference_time_ms": 3.82,
+        "compute_device": "NVIDIA RTX 3050 (DirectML)",
+        "top_5": [
+            {
+                "category": "cow",
+                "label": "Cow Moo",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc04",
+                "probability": 0.9337,
+                "percentage": 93.37
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc16",
+                "probability": 0.0546,
+                "percentage": 5.46
+            },
+            {
+                "category": "sheep",
+                "label": "Sheep Bleat",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc11",
+                "probability": 0.0107,
+                "percentage": 1.07
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc15",
+                "probability": 0.0004,
+                "percentage": 0.04
+            },
+            {
+                "category": "helicopter",
+                "label": "Helicopter",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\ude81",
+                "probability": 0.0003,
+                "percentage": 0.03
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-03 13:11:42",
+        "source_name": "Laptop Microphone Recording",
+        "predicted_class": "rooster",
+        "predicted_label": "Rooster Crow",
+        "predicted_icon": "\ud83d\udc13",
+        "confidence_percentage": 49.15,
+        "is_uncertain": false,
+        "inference_time_ms": 4.01,
+        "compute_device": "NVIDIA RTX 3050 (DirectML)",
+        "top_5": [
+            {
+                "category": "rooster",
+                "label": "Rooster Crow",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc13",
+                "probability": 0.4915,
+                "percentage": 49.15
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc15",
+                "probability": 0.3558,
+                "percentage": 35.58
+            },
+            {
+                "category": "pig",
+                "label": "Pig Oink / Grunt",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc16",
+                "probability": 0.0527,
+                "percentage": 5.27
+            },
+            {
+                "category": "cat",
+                "label": "Cat Meow",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc31",
+                "probability": 0.0482,
+                "percentage": 4.82
+            },
+            {
+                "category": "siren",
+                "label": "Emergency Siren",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\udea8",
+                "probability": 0.0324,
+                "percentage": 3.24
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-12-03 13:08:27",
+        "source_name": "ESC-50 Sample: 5-179860-A-43.wav (Truth: car_horn)",
+        "predicted_class": "car_horn",
+        "predicted_label": "Car Horn",
+        "predicted_icon": "\ud83d\ude97",
+        "confidence_percentage": 95.05,
+        "is_uncertain": false,
+        "inference_time_ms": 4.03,
+        "compute_device": "NVIDIA RTX 3050 (DirectML)",
+        "top_5": [
+            {
+                "category": "car_horn",
+                "label": "Car Horn",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\ude97",
+                "probability": 0.9505,
+                "percentage": 95.05
+            },
+            {
+                "category": "cow",
+                "label": "Cow Moo",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc04",
+                "probability": 0.0447,
+                "percentage": 4.47
+            },
+            {
+                "category": "cat",
+                "label": "Cat Meow",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc31",
+                "probability": 0.002,
+                "percentage": 0.2
+            },
+            {
+                "category": "sheep",
+                "label": "Sheep Bleat",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc11",
+                "probability": 0.0012,
+                "percentage": 0.12
+            },
+            {
+                "category": "crow",
+                "label": "Crow Caw",
+                "group": "Animal Sounds",
+                "icon": "\ud83e\udd85",
+                "probability": 0.0006,
+                "percentage": 0.06
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-11-25 19:40:05",
+        "source_name": "Audio Source",
+        "predicted_class": "siren",
+        "predicted_label": "Emergency Siren",
+        "predicted_icon": "\ud83d\udea8",
+        "confidence_percentage": 99.31,
+        "is_uncertain": false,
+        "inference_time_ms": 3.06,
+        "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
+        "top_5": [
+            {
+                "category": "siren",
+                "label": "Emergency Siren",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\udea8",
+                "probability": 0.9931,
+                "percentage": 99.31
+            },
+            {
+                "category": "rooster",
+                "label": "Rooster Crow",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc13",
+                "probability": 0.0052,
+                "percentage": 0.52
+            },
+            {
+                "category": "car_horn",
+                "label": "Car Horn",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\ude97",
+                "probability": 0.0012,
+                "percentage": 0.12
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc15",
+                "probability": 0.0003,
+                "percentage": 0.03
+            },
+            {
+                "category": "helicopter",
+                "label": "Helicopter",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\ude81",
+                "probability": 0.0001,
+                "percentage": 0.01
+            }
+        ]
+    },
+    {
+        "timestamp": "2026-11-25 19:40:05",
+        "source_name": "Audio Source",
+        "predicted_class": "footsteps",
+        "predicted_label": "Footsteps",
+        "predicted_icon": "\ud83d\udc63",
+        "confidence_percentage": 65.88,
+        "is_uncertain": true,
+        "inference_time_ms": 3.1,
+        "compute_device": "NVIDIA GeForce RTX 3050 Laptop GPU (GPU DirectML)",
+        "top_5": [
+            {
+                "category": "footsteps",
+                "label": "Footsteps",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\udc63",
+                "probability": 0.6588,
+                "percentage": 65.88
+            },
+            {
+                "category": "car_horn",
+                "label": "Car Horn",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\ude97",
+                "probability": 0.1348,
+                "percentage": 13.48
+            },
+            {
+                "category": "glass_breaking",
+                "label": "Glass Breaking",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\udd28",
+                "probability": 0.1147,
+                "percentage": 11.47
+            },
+            {
+                "category": "dog",
+                "label": "Dog Bark",
+                "group": "Animal Sounds",
+                "icon": "\ud83d\udc15",
+                "probability": 0.0751,
+                "percentage": 7.51
+            },
+            {
+                "category": "helicopter",
+                "label": "Helicopter",
+                "group": "Environmental Sounds",
+                "icon": "\ud83d\ude81",
+                "probability": 0.0049,
+                "percentage": 0.49
+            }
+        ]
+    }
 ]

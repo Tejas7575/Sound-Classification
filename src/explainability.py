@@ -279,14 +279,42 @@ def _generate_gradcam_tf(
     return _normalize_heatmap(tf.squeeze(heatmap_resized).numpy())
 
 
+def generate_temporal_saliency_heatmap(
+    spectrogram: np.ndarray,
+    frame_probs: Optional[np.ndarray],
+    class_index: Optional[int] = None,
+) -> np.ndarray:
+    """Compute time-frequency saliency map for patch/frame-based SED models (e.g. YAMNet-SED)."""
+    mel_2d = spectrogram[:, :, 0] if spectrogram.ndim == 3 else spectrogram
+    mel_2d = np.asarray(mel_2d, dtype=np.float32)
+    h, w = config.N_MELS, config.TIME_STEPS
+    if mel_2d.shape != (h, w):
+        mel_2d = zoom(mel_2d, (h / max(mel_2d.shape[0], 1), w / max(mel_2d.shape[1], 1)), order=1, mode="nearest")
+
+    if frame_probs is not None and np.asarray(frame_probs).ndim == 2 and len(frame_probs) > 0:
+        fp = np.asarray(frame_probs, dtype=np.float32)
+        c_idx = int(np.argmax(np.max(fp, axis=0))) if class_index is None else int(class_index)
+        curve = np.clip(fp[:, c_idx], 0.05, 1.0)
+        time_curve = zoom(curve, (w / max(len(curve), 1),), order=1, mode="nearest")[:w]
+        if len(time_curve) < w:
+            time_curve = np.pad(time_curve, (0, w - len(time_curve)), mode="edge")
+    else:
+        time_curve = np.ones((w,), dtype=np.float32)
+
+    energy = np.clip(mel_2d, 0.0, 1.0)
+    raw = time_curve[np.newaxis, :] * (0.25 + 0.75 * energy)
+    return _normalize_heatmap(raw)
+
+
 def generate_gradcam_heatmap(
     model: Optional[Any],
     spectrogram: np.ndarray,
     class_index: Optional[int] = None,
     layer_name: str = "last_conv_layer",
     onnx_path: Optional[Path] = None,
+    frame_probs: Optional[np.ndarray] = None,
 ) -> np.ndarray:
-    """Compute Grad-CAM heatmap for a given input spectrogram tensor."""
+    """Compute Grad-CAM or temporal-spectral saliency heatmap for the target model."""
     if model is not None:
         try:
             return _generate_gradcam_tf(
@@ -298,12 +326,19 @@ def generate_gradcam_heatmap(
         except (ImportError, OSError, AttributeError, RuntimeError):
             pass
 
-    return generate_gradcam_heatmap_onnx(
-        spectrogram=spectrogram,
-        class_index=class_index,
-        layer_name=layer_name,
-        onnx_path=onnx_path,
-    )
+    try:
+        return generate_gradcam_heatmap_onnx(
+            spectrogram=spectrogram,
+            class_index=class_index,
+            layer_name=layer_name,
+            onnx_path=onnx_path,
+        )
+    except Exception:
+        return generate_temporal_saliency_heatmap(
+            spectrogram=spectrogram,
+            frame_probs=frame_probs,
+            class_index=class_index,
+        )
 
 
 def overlay_heatmap_on_spectrogram(

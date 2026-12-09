@@ -1,0 +1,2017 @@
+{
+  "weak_class_clips": [
+    {
+      "category": "washing_machine",
+      "fold": 1,
+      "source": "ms_snsd:WasherDryer_1",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_1_part0.wav"
+    },
+    {
+      "category": "washing_machine",
+      "fold": 1,
+      "source": "ms_snsd:WasherDryer_1",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_1_part1.wav"
+    },
+    {
+      "category": "washing_machine",
+      "fold": 2,
+      "source": "ms_snsd:WasherDryer_3",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_3_part0.wav"
+    },
+    {
+      "category": "washing_machine",
+      "fold": 2,
+      "source": "ms_snsd:WasherDryer_3",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_3_part1.wav"
+    },
+    {
+      "category": "washing_machine",
+      "fold": 3,
+      "source": "ms_snsd:WasherDryer_5",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_5_part0.wav"
+    },
+    {
+      "category": "washing_machine",
+      "fold": 3,
+      "source": "ms_snsd:WasherDryer_5",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_5_part1.wav"
+    },
+    {
+      "category": "washing_machine",
+      "fold": 1,
+      "source": "ms_snsd:WasherDryer_6",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_6_part0.wav"
+    },
+    {
+      "category": "washing_machine",
+      "fold": 1,
+      "source": "ms_snsd:WasherDryer_6",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_6_part1.wav"
+    },
+    {
+      "category": "washing_machine",
+      "fold": 4,
+      "source": "ms_snsd:WasherDryer_7",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_7_part0.wav"
+    },
+    {
+      "category": "washing_machine",
+      "fold": 4,
+      "source": "ms_snsd:WasherDryer_7",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\washing_machine\\ms_WasherDryer_7_part1.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 1,
+      "source": "fsd50k_uploader:AP3850",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_221798.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 2,
+      "source": "fsd50k_uploader:Ch0cchi",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_15288.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 2,
+      "source": "fsd50k_uploader:Ch0cchi",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_15291.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 3,
+      "source": "fsd50k_uploader:FannyLH",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_45130.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 1,
+      "source": "fsd50k_uploader:MC_Minnaar",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_365704.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 2,
+      "source": "fsd50k_uploader:WIM",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_19212.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 3,
+      "source": "fsd50k_uploader:fmaudio",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_152911.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 1,
+      "source": "fsd50k_uploader:gloriagypsy",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_365771.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 1,
+      "source": "fsd50k_uploader:gloriagypsy",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_365772.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 2,
+      "source": "fsd50k_uploader:kim.headlee",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_184616.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 3,
+      "source": "fsd50k_uploader:pauliperez1999",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_428779.wav"
+    },
+    {
+      "category": "laughing",
+      "fold": 3,
+      "source": "fsd50k_uploader:pauliperez1999",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\laughing\\fsd_428753.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 1,
+      "source": "fsd50k_uploader:1477491",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_412038.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 2,
+      "source": "fsd50k_uploader:1san",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_366728.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 3,
+      "source": "fsd50k_uploader:Caboosey1186",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_218537.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 1,
+      "source": "fsd50k_uploader:Chevy_Snyder",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_425881.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 2,
+      "source": "fsd50k_uploader:Coonick",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_235667.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 3,
+      "source": "fsd50k_uploader:Ernst53",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_326196.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 1,
+      "source": "fsd50k_uploader:Housed1J",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_175410.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 2,
+      "source": "fsd50k_uploader:Shredster7",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_190632.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 3,
+      "source": "fsd50k_uploader:The_Sean_",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_340299.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 1,
+      "source": "fsd50k_uploader:VeronicaStratton",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_388490.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 2,
+      "source": "fsd50k_uploader:candlegravity",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_172892.wav"
+    },
+    {
+      "category": "door_wood_creaks",
+      "fold": 3,
+      "source": "fsd50k_uploader:chipfork",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\door_wood_creaks\\fsd_50857.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 1,
+      "source": "fsd50k_uploader:CaptainVideo890",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_106237.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 2,
+      "source": "fsd50k_uploader:FGordon",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_93040.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 3,
+      "source": "fsd50k_uploader:KLarpen",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_85158.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 1,
+      "source": "fsd50k_uploader:MC_Minnaar",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_365753.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 2,
+      "source": "fsd50k_uploader:ajkerekes",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_175428.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 3,
+      "source": "fsd50k_uploader:esperar",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_171942.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 1,
+      "source": "fsd50k_uploader:fredsonic",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_278208.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 2,
+      "source": "fsd50k_uploader:lazemaze",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_277043.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 3,
+      "source": "fsd50k_uploader:lemigoga",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_427715.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 3,
+      "source": "fsd50k_uploader:lemigoga",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_427722.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 1,
+      "source": "fsd50k_uploader:nekomimi07",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_411022.wav"
+    },
+    {
+      "category": "breathing",
+      "fold": 2,
+      "source": "fsd50k_uploader:otherthings",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\breathing\\fsd_65621.wav"
+    },
+    {
+      "category": "rain",
+      "fold": 1,
+      "source": "fsd50k_uploader:ReiyaManor",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\rain\\fsd_351623.wav"
+    },
+    {
+      "category": "rain",
+      "fold": 2,
+      "source": "fsd50k_uploader:Spring_Tide",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\rain\\fsd_259499.wav"
+    },
+    {
+      "category": "rain",
+      "fold": 3,
+      "source": "fsd50k_uploader:XxBirdoxX",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\rain\\fsd_52295.wav"
+    },
+    {
+      "category": "rain",
+      "fold": 1,
+      "source": "fsd50k_uploader:heyim89yearsold",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\rain\\fsd_259978.wav"
+    },
+    {
+      "category": "rain",
+      "fold": 2,
+      "source": "fsd50k_uploader:vancer",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\rain\\fsd_162208.wav"
+    },
+    {
+      "category": "rain",
+      "fold": 3,
+      "source": "fsd50k_uploader:wshintani",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\rain\\fsd_269343.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 1,
+      "source": "fsd50k_uploader:Aurinko2222",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_99499.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 2,
+      "source": "fsd50k_uploader:Badfinger05200",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_179773.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 3,
+      "source": "fsd50k_uploader:LittleFinny",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_238250.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 1,
+      "source": "fsd50k_uploader:Snapalicious32",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_143919.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 2,
+      "source": "fsd50k_uploader:Sruddi1",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_34874.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 3,
+      "source": "fsd50k_uploader:SteveOShore",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_157163.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 1,
+      "source": "fsd50k_uploader:Vortichez",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_335233.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 2,
+      "source": "fsd50k_uploader:aslamshoev",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_343411.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 3,
+      "source": "fsd50k_uploader:carolgee",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_202730.wav"
+    },
+    {
+      "category": "crying_baby",
+      "fold": 1,
+      "source": "fsd50k_uploader:donorcape",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\crying_baby\\fsd_237419.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 1,
+      "source": "fsd50k_uploader:Eddiexander",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_198319.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 2,
+      "source": "fsd50k_uploader:J0hnLang",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_389541.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 3,
+      "source": "fsd50k_uploader:Porphyr",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_187975.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 1,
+      "source": "fsd50k_uploader:The_Sean_",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_340296.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 2,
+      "source": "fsd50k_uploader:ajkerekes",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_178084.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 2,
+      "source": "fsd50k_uploader:ajkerekes",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_177059.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 3,
+      "source": "fsd50k_uploader:arnaump",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_232541.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 1,
+      "source": "fsd50k_uploader:clgood",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_421519.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 2,
+      "source": "fsd50k_uploader:gloriaeffect",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_108423.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 3,
+      "source": "fsd50k_uploader:jodybruchon",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_433887.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 1,
+      "source": "fsd50k_uploader:lharman94",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_219408.wav"
+    },
+    {
+      "category": "water_drops",
+      "fold": 2,
+      "source": "fsd50k_uploader:lmr9",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\water_drops\\fsd_265360.wav"
+    },
+    {
+      "category": "frog",
+      "fold": 1,
+      "source": "fsd50k_uploader:UanGuz",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\frog\\fsd_92486.wav"
+    },
+    {
+      "category": "frog",
+      "fold": 2,
+      "source": "fsd50k_uploader:eastierp",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\frog\\fsd_191016.wav"
+    },
+    {
+      "category": "frog",
+      "fold": 3,
+      "source": "fsd50k_uploader:johnb820",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\frog\\fsd_414659.wav"
+    },
+    {
+      "category": "frog",
+      "fold": 1,
+      "source": "fsd50k_uploader:kayceemixer",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\frog\\fsd_251495.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 1,
+      "source": "fsd50k_uploader:AlexMurphy53",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_330429.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 2,
+      "source": "fsd50k_uploader:Chocktaw",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_220019.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 3,
+      "source": "fsd50k_uploader:Counter-gamer",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_213889.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 1,
+      "source": "fsd50k_uploader:Fishdog",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_39989.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 1,
+      "source": "fsd50k_uploader:Fishdog",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_39990.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 2,
+      "source": "fsd50k_uploader:cameronmusic",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_138404.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 3,
+      "source": "fsd50k_uploader:dragonfrog",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_19278.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 1,
+      "source": "fsd50k_uploader:finalCrystine",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_170382.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 2,
+      "source": "fsd50k_uploader:ignotus",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_26104.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 3,
+      "source": "fsd50k_uploader:jenpisco",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_222749.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 1,
+      "source": "fsd50k_uploader:justiiiiin",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_365076.wav"
+    },
+    {
+      "category": "cat",
+      "fold": 2,
+      "source": "fsd50k_uploader:neonaeon",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\cat\\fsd_47618.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 1,
+      "source": "fsd50k_uploader:1475061",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_411059.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 2,
+      "source": "fsd50k_uploader:Alterr",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_209792.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 3,
+      "source": "fsd50k_uploader:CnJClips",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_361032.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 1,
+      "source": "fsd50k_uploader:ComputerHotline",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_414923.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 2,
+      "source": "fsd50k_uploader:Griphen",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_366328.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 3,
+      "source": "fsd50k_uploader:Kreaton",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_61288.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 1,
+      "source": "fsd50k_uploader:Kubuzz",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_334941.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 2,
+      "source": "fsd50k_uploader:Lynx_5969",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_418897.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 3,
+      "source": "fsd50k_uploader:PearceL",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_361601.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 1,
+      "source": "fsd50k_uploader:ReiyaManor",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_351626.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 2,
+      "source": "fsd50k_uploader:Rjchalen",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_368455.wav"
+    },
+    {
+      "category": "clapping",
+      "fold": 3,
+      "source": "fsd50k_uploader:Willygoat",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clapping\\fsd_411042.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 1,
+      "source": "fsd50k_uploader:Audionautics",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_171655.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 2,
+      "source": "fsd50k_uploader:Evan Cruder",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_160789.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 2,
+      "source": "fsd50k_uploader:Evan Cruder",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_160791.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 3,
+      "source": "fsd50k_uploader:JelleGeus",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_179987.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 1,
+      "source": "fsd50k_uploader:Kolezan",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_132043.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 2,
+      "source": "fsd50k_uploader:Mr Sensible",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_14742.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 3,
+      "source": "fsd50k_uploader:MrAuralization",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_213241.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 1,
+      "source": "fsd50k_uploader:Nakhas",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_325330.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 2,
+      "source": "fsd50k_uploader:OfItAll",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_244770.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 3,
+      "source": "fsd50k_uploader:Polytest",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_271979.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 1,
+      "source": "fsd50k_uploader:TB0Y298",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_254071.wav"
+    },
+    {
+      "category": "fireworks",
+      "fold": 2,
+      "source": "fsd50k_uploader:Volterock",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\fireworks\\fsd_434411.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 1,
+      "source": "fsd50k_uploader:EleniKlElen",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_380806.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 2,
+      "source": "fsd50k_uploader:Equality_X12",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_350578.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 3,
+      "source": "fsd50k_uploader:GET_Accel",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_427245.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 1,
+      "source": "fsd50k_uploader:Ganscaile",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_76256.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 2,
+      "source": "fsd50k_uploader:Sevin7",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_275640.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 3,
+      "source": "fsd50k_uploader:SierraHWills",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_368453.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 1,
+      "source": "fsd50k_uploader:TaySwiftie13",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_165345.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 2,
+      "source": "fsd50k_uploader:TeamTheBest",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_267464.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 3,
+      "source": "fsd50k_uploader:UrsaDaBear",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_400992.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 1,
+      "source": "fsd50k_uploader:Whateverthing",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_42973.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 2,
+      "source": "fsd50k_uploader:Zixem",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_69509.wav"
+    },
+    {
+      "category": "wind",
+      "fold": 3,
+      "source": "fsd50k_uploader:digifishmusic",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\wind\\fsd_38646.wav"
+    },
+    {
+      "category": "airplane",
+      "fold": 1,
+      "source": "fsd50k_uploader:Greg Baumont",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\airplane\\fsd_324230.wav"
+    },
+    {
+      "category": "airplane",
+      "fold": 2,
+      "source": "fsd50k_uploader:ddaedalus",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\airplane\\fsd_418200.wav"
+    },
+    {
+      "category": "airplane",
+      "fold": 2,
+      "source": "fsd50k_uploader:ddaedalus",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\airplane\\fsd_418199.wav"
+    },
+    {
+      "category": "airplane",
+      "fold": 3,
+      "source": "fsd50k_uploader:digifishmusic",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\airplane\\fsd_57325.wav"
+    },
+    {
+      "category": "airplane",
+      "fold": 3,
+      "source": "fsd50k_uploader:digifishmusic",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\airplane\\fsd_32402.wav"
+    },
+    {
+      "category": "airplane",
+      "fold": 1,
+      "source": "fsd50k_uploader:goingnowhereeatingthings",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\airplane\\fsd_382302.wav"
+    },
+    {
+      "category": "airplane",
+      "fold": 2,
+      "source": "fsd50k_uploader:hello_flowers",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\airplane\\fsd_31447.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 1,
+      "source": "fsd50k_uploader:Agonda",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_210582.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 2,
+      "source": "fsd50k_uploader:AndrewAlexander",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_369049.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 2,
+      "source": "fsd50k_uploader:AndrewAlexander",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_369053.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 3,
+      "source": "fsd50k_uploader:Audeption",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_425170.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 1,
+      "source": "fsd50k_uploader:BenNevis",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_203175.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 2,
+      "source": "fsd50k_uploader:Blu_150058",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_326208.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 3,
+      "source": "fsd50k_uploader:DCPoke",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_387991.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 1,
+      "source": "fsd50k_uploader:Dannaye",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_427015.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 1,
+      "source": "fsd50k_uploader:Dannaye",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_427014.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 2,
+      "source": "fsd50k_uploader:DomainHunter",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_364838.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 2,
+      "source": "fsd50k_uploader:DomainHunter",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_381776.wav"
+    },
+    {
+      "category": "engine",
+      "fold": 3,
+      "source": "fsd50k_uploader:Dominik_W",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\engine\\fsd_350674.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 1,
+      "source": "fsd50k_uploader:Aliedsvwyk",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_366441.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 2,
+      "source": "fsd50k_uploader:HermanDV",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_327109.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 3,
+      "source": "fsd50k_uploader:Maurice_J_K",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_353596.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 1,
+      "source": "fsd50k_uploader:Sevin7",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_321582.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 2,
+      "source": "fsd50k_uploader:Skullfire2099",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_403001.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 3,
+      "source": "fsd50k_uploader:benbackus",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_213453.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 1,
+      "source": "fsd50k_uploader:botha9johann",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_326055.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 2,
+      "source": "fsd50k_uploader:creativechick95",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_377015.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 3,
+      "source": "fsd50k_uploader:davidqr",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_416619.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 1,
+      "source": "fsd50k_uploader:gloriaeffect",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_108431.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 2,
+      "source": "fsd50k_uploader:jackstrebor",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_34855.wav"
+    },
+    {
+      "category": "clock_tick",
+      "fold": 3,
+      "source": "fsd50k_uploader:jacobsteel",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\clock_tick\\fsd_243610.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 1,
+      "source": "fsd50k_uploader:CharlieX",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_91777.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 2,
+      "source": "fsd50k_uploader:Elwi_96",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_410483.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 3,
+      "source": "fsd50k_uploader:FngerSounds",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_249679.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 1,
+      "source": "fsd50k_uploader:Getos",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_380840.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 2,
+      "source": "fsd50k_uploader:Juanma1008",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_363874.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 3,
+      "source": "fsd50k_uploader:Mochni",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_365220.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 1,
+      "source": "fsd50k_uploader:Provan9",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_345685.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 2,
+      "source": "fsd50k_uploader:SOUNDSCAPE_HUMFAK",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_258140.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 3,
+      "source": "fsd50k_uploader:XiiiSamples",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_382275.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 1,
+      "source": "fsd50k_uploader:Yggdrasil_Vanaheim",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_381397.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 2,
+      "source": "fsd50k_uploader:Zbyhek",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_167487.wav"
+    },
+    {
+      "category": "footsteps",
+      "fold": 3,
+      "source": "fsd50k_uploader:addiofbaddi",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\footsteps\\fsd_241721.wav"
+    },
+    {
+      "category": "drinking_sipping",
+      "fold": 1,
+      "source": "fsd50k_uploader:KAMARIN",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\drinking_sipping\\fsd_402506.wav"
+    },
+    {
+      "category": "drinking_sipping",
+      "fold": 2,
+      "source": "fsd50k_uploader:KarlHeinzDing",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\drinking_sipping\\fsd_389395.wav"
+    },
+    {
+      "category": "drinking_sipping",
+      "fold": 3,
+      "source": "fsd50k_uploader:PlayPauseAndRewind",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\drinking_sipping\\fsd_120527.wav"
+    },
+    {
+      "category": "drinking_sipping",
+      "fold": 1,
+      "source": "fsd50k_uploader:davilcol",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\drinking_sipping\\fsd_404086.wav"
+    },
+    {
+      "category": "drinking_sipping",
+      "fold": 2,
+      "source": "fsd50k_uploader:mfearnley",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\drinking_sipping\\fsd_434143.wav"
+    },
+    {
+      "category": "drinking_sipping",
+      "fold": 3,
+      "source": "fsd50k_uploader:nebulousflynn",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\weak_extra\\drinking_sipping\\fsd_220940.wav"
+    }
+  ],
+  "unknown_val_clips": [
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:-Hero_of_the_Winds-",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_127909.wav"
+    },
+    {
+      "labels": [
+        "Printer",
+        "Mechanisms"
+      ],
+      "source": "fsd50k_uploader:13F_Panska_Tlolkova_Matilda",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_378331.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:AkgiRProds",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_159118.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Andrew Duke",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_2432.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Blockfighter298",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_362279.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Cabeeno Rossley",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_126512.wav"
+    },
+    {
+      "labels": [
+        "Harmonica",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Corsica_S",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_65177.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:D7c",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_84974.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:DOCSURREAL",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_7883.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Dolfeus",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_44914.wav"
+    },
+    {
+      "labels": [
+        "Acoustic_guitar",
+        "Guitar",
+        "Plucked_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:ERH",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_57865.wav"
+    },
+    {
+      "labels": [
+        "Printer",
+        "Mechanisms"
+      ],
+      "source": "fsd50k_uploader:GamerGuy150",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_424391.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Goober",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_377335.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Hivo42",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_329691.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:HojnyTomasz",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_177229.wav"
+    },
+    {
+      "labels": [
+        "Electric_guitar",
+        "Bass_guitar",
+        "Crash_cymbal",
+        "Hi-hat",
+        "Bass_drum",
+        "Drum",
+        "Snare_drum",
+        "Drum_kit",
+        "Guitar",
+        "Plucked_string_instrument",
+        "Musical_instrument",
+        "Music",
+        "Percussion",
+        "Cymbal"
+      ],
+      "source": "fsd50k_uploader:Ionicsmusic",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_193768.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:JacoboFanjul",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_257384.wav"
+    },
+    {
+      "labels": [
+        "Acoustic_guitar",
+        "Strum",
+        "Guitar",
+        "Plucked_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:JarAxe",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_315656.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Jonesbrt",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_209644.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Kevcio",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_263871.wav"
+    },
+    {
+      "labels": [
+        "Accordion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:LQ_",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_368566.wav"
+    },
+    {
+      "labels": [
+        "Snare_drum",
+        "Drum_kit",
+        "Drum",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Leifgreen",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_232335.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Mseq",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_332729.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Natrousoxide",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_56630.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Nerkamitilia",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_369934.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Ondruska",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_361565.wav"
+    },
+    {
+      "labels": [
+        "Bass_drum",
+        "Snare_drum",
+        "Drum_kit",
+        "Drum",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:ProjectsU012",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_338806.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Quilt",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_37750.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:RistoMilner",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_186508.wav"
+    },
+    {
+      "labels": [
+        "Printer",
+        "Mechanisms"
+      ],
+      "source": "fsd50k_uploader:RynoStols",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_326732.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Setuniman",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_183182.wav"
+    },
+    {
+      "labels": [
+        "Acoustic_guitar",
+        "Guitar",
+        "Plucked_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Smukey9",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_415377.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:SouthernUK",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_219164.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Spennnyyy",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_326279.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Stan_Rech",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_251916.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Teddy_Frost",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_334541.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:TheFlakesMaster",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_399903.wav"
+    },
+    {
+      "labels": [
+        "Printer",
+        "Mechanisms"
+      ],
+      "source": "fsd50k_uploader:TiesWijnen",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_344281.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Toivo161",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_266005.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:TylerAM",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_val\\fsd_unk_389671.wav"
+    },
+    {
+      "labels": [
+        "AirConditioner_10"
+      ],
+      "source": "ms_snsd_val:AirConditioner_10.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\AirConditioner_10.wav"
+    },
+    {
+      "labels": [
+        "AirConditioner_9"
+      ],
+      "source": "ms_snsd_val:AirConditioner_9.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\AirConditioner_9.wav"
+    },
+    {
+      "labels": [
+        "AirportAnnouncements_10"
+      ],
+      "source": "ms_snsd_val:AirportAnnouncements_10.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\AirportAnnouncements_10.wav"
+    },
+    {
+      "labels": [
+        "CopyMachine_5"
+      ],
+      "source": "ms_snsd_val:CopyMachine_5.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\CopyMachine_5.wav"
+    },
+    {
+      "labels": [
+        "Munching_10"
+      ],
+      "source": "ms_snsd_val:Munching_10.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\Munching_10.wav"
+    }
+  ],
+  "unknown_test_clips": [
+    {
+      "labels": [
+        "Acoustic_guitar",
+        "Guitar",
+        "Plucked_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:13FPanska_Prochazkova_Lucie",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_381658.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:AFWa",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_321160.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:AlienXXX",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_259589.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Bietfriek",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_57727.wav"
+    },
+    {
+      "labels": [
+        "Trumpet",
+        "Brass_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:CGEffex",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_99961.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:CorrodedMaster",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_126110.wav"
+    },
+    {
+      "labels": [
+        "Wind_instrument_and_woodwind_instrument",
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Cunningar0807",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_394288.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:DJ Dupche",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_103643.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Daylon91",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_327761.wav"
+    },
+    {
+      "labels": [
+        "Accordion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:DrMarcula",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_178092.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Eddy3605",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_105406.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:GhaleonKoizumi",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_328733.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Hippy664",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_103637.wav"
+    },
+    {
+      "labels": [
+        "Acoustic_guitar",
+        "Guitar",
+        "Plucked_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Hoerspielwerkstatt_HEF",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_270603.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Ioddo",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_258173.wav"
+    },
+    {
+      "labels": [
+        "Acoustic_guitar",
+        "Guitar",
+        "Plucked_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Ironi Alef",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_32225.wav"
+    },
+    {
+      "labels": [
+        "Acoustic_guitar",
+        "Guitar",
+        "Plucked_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Jagadamba",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_253767.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Johnnydhol",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_170313.wav"
+    },
+    {
+      "labels": [
+        "Mallet_percussion",
+        "Piano",
+        "Percussion",
+        "Musical_instrument",
+        "Music",
+        "Keyboard_(musical)"
+      ],
+      "source": "fsd50k_uploader:JungleBean",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_367006.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:KorgMS2000B",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_54398.wav"
+    },
+    {
+      "labels": [
+        "Drum",
+        "Brass_instrument",
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Percussion",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:LawrieR",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_330868.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:MeloMuzika_com",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_176749.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:MuSiCjUnK",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_275375.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:NenadSimic",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_169086.wav"
+    },
+    {
+      "labels": [
+        "Trumpet",
+        "Brass_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:NoiseCollector",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_75452.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Organ",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:PatrickLieberkind",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_214334.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:QLC",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_70214.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:ReyHolliday",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_401711.wav"
+    },
+    {
+      "labels": [
+        "Bass_drum",
+        "Snare_drum",
+        "Drum_kit",
+        "Drum",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:RutgerMuller",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_50715.wav"
+    },
+    {
+      "labels": [
+        "Trumpet",
+        "Brass_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Samulis",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_374132.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:ShadyDave",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_276934.wav"
+    },
+    {
+      "labels": [
+        "Bass_drum",
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music",
+        "Drum"
+      ],
+      "source": "fsd50k_uploader:Snapper4298",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_184824.wav"
+    },
+    {
+      "labels": [
+        "Acoustic_guitar",
+        "Guitar",
+        "Plucked_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:SpeedY",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_8391.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Spleencast",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_90868.wav"
+    },
+    {
+      "labels": [
+        "Drum",
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Technohippy",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_152606.wav"
+    },
+    {
+      "labels": [
+        "Harmonica",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:TexasMusicForge",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_2640.wav"
+    },
+    {
+      "labels": [
+        "Drum_kit",
+        "Percussion",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:TheValdeproDude",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_263531.wav"
+    },
+    {
+      "labels": [
+        "Bowed_string_instrument",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Timpan",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_170592.wav"
+    },
+    {
+      "labels": [
+        "Harmonica",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:TwistedLemon",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_38292.wav"
+    },
+    {
+      "labels": [
+        "Piano",
+        "Keyboard_(musical)",
+        "Musical_instrument",
+        "Music"
+      ],
+      "source": "fsd50k_uploader:Victorhaaning",
+      "path": "D:\\Projects\\Sound Classification\\data\\fsd50k_cache\\unknown_test\\fsd_unk_414203.wav"
+    },
+    {
+      "labels": [
+        "AirConditioner_1"
+      ],
+      "source": "ms_snsd_test:AirConditioner_1.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\AirConditioner_1.wav"
+    },
+    {
+      "labels": [
+        "AirConditioner_10"
+      ],
+      "source": "ms_snsd_test:AirConditioner_10.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\AirConditioner_10.wav"
+    },
+    {
+      "labels": [
+        "AirConditioner_2"
+      ],
+      "source": "ms_snsd_test:AirConditioner_2.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\AirConditioner_2.wav"
+    },
+    {
+      "labels": [
+        "AirportAnnouncements_1"
+      ],
+      "source": "ms_snsd_test:AirportAnnouncements_1.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\AirportAnnouncements_1.wav"
+    },
+    {
+      "labels": [
+        "CopyMachine_1"
+      ],
+      "source": "ms_snsd_test:CopyMachine_1.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\CopyMachine_1.wav"
+    },
+    {
+      "labels": [
+        "CopyMachine_2"
+      ],
+      "source": "ms_snsd_test:CopyMachine_2.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\CopyMachine_2.wav"
+    },
+    {
+      "labels": [
+        "Munching_1"
+      ],
+      "source": "ms_snsd_test:Munching_1.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\Munching_1.wav"
+    },
+    {
+      "labels": [
+        "Munching_2"
+      ],
+      "source": "ms_snsd_test:Munching_2.wav",
+      "path": "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\Munching_2.wav"
+    }
+  ],
+  "ms_snsd_noises": {
+    "train_noise": [
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\AirConditioner_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\AirConditioner_2.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\AirConditioner_3.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Babble_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Babble_2.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Babble_3.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Cafe_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\CafeTeria_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\CopyMachine_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\CopyMachine_2.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Hallway_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Kitchen_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\LivingRoom_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Metro_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Munching_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Office_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Park_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Restaurant_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\SqueakyChair_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_train\\Traffic_1.wav"
+    ],
+    "val_noise": [
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\AirConditioner_10.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\AirConditioner_9.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\AirportAnnouncements_10.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\Babble_10.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\Babble_11.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\CopyMachine_5.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_val\\Munching_10.wav"
+    ],
+    "washer_train": [
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\washer_train\\WasherDryer_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\washer_train\\WasherDryer_3.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\washer_train\\WasherDryer_5.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\washer_train\\WasherDryer_6.wav"
+    ],
+    "washer_val": [
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\washer_val\\WasherDryer_7.wav"
+    ],
+    "test_noise": [
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\AirConditioner_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\AirConditioner_10.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\AirConditioner_2.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\AirportAnnouncements_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\Babble_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\Babble_2.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\CopyMachine_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\CopyMachine_2.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\Munching_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\Munching_2.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\Neighbor_1.wav",
+      "D:\\Projects\\Sound Classification\\data\\ms_snsd\\noise_test\\Neighbor_2.wav"
+    ]
+  }
+}

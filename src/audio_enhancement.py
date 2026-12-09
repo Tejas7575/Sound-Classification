@@ -342,8 +342,9 @@ def scan_temporal_segments(
     idx_to_class: Dict[int, str],
     window_sec: float = 2.0,
     hop_sec: float = 1.0,
+    feature_extractor_fn: Optional[Callable[[np.ndarray], np.ndarray]] = None,
 ) -> List[Dict[str, Any]]:
-    """Run one batched pass over overlapping 2.0s windows to localize acoustic events."""
+    """Run one batched pass over overlapping windows to localize acoustic events."""
     y = np.asarray(audio, dtype=np.float32)
     win_samples = int(window_sec * sr)
     hop_samples = int(hop_sec * sr)
@@ -354,9 +355,10 @@ def scan_temporal_segments(
     if starts[-1] + win_samples < len(y):
         starts.append(len(y) - win_samples)
 
+    ext_fn = feature_extractor_fn or (lambda w: extract_features(w, add_channel_dim=True))
     tiled_windows = [tile_short_audio(y[s : s + win_samples], config.TARGET_SAMPLES) for s in starts]
     batch_features = np.stack(
-        [extract_features(w, add_channel_dim=True) for w in tiled_windows],
+        [ext_fn(w) for w in tiled_windows],
         axis=0,
     ).astype(np.float32)
 
@@ -385,3 +387,50 @@ def scan_temporal_segments(
             "probs": probs.astype(np.float32),
         })
     return timeline
+
+
+def extract_overlapping_long_windows(
+    audio: np.ndarray,
+    sr: int = config.SAMPLE_RATE,
+    window_sec: float = config.DURATION,
+    hop_sec: float = 2.5,
+    max_windows: int = 24,
+) -> List[Dict[str, Any]]:
+    """Partition recordings longer than 5.0s into overlapping 5.0s windows covering the entire clip."""
+    y = np.asarray(audio, dtype=np.float32)
+    win_samples = int(round(window_sec * sr))
+    if len(y) <= win_samples:
+        std_w = standardize_duration(y, win_samples)
+        rms = float(np.sqrt(np.mean(std_w ** 2))) if len(std_w) else 0.0
+        return [{
+            "start_sec": 0.0,
+            "end_sec": round(len(y) / sr, 2),
+            "time_range": f"0.0s - {len(y) / sr:.1f}s",
+            "waveform": std_w,
+            "rms": rms,
+        }]
+
+    total_span = len(y) - win_samples
+    raw_hop = max(int(round(hop_sec * sr)), 1)
+    starts = list(range(0, total_span + 1, raw_hop))
+    if starts[-1] < total_span:
+        starts.append(total_span)
+
+    if len(starts) > max_windows:
+        lin_idx = np.linspace(0, len(starts) - 1, num=max_windows, dtype=int)
+        starts = [starts[i] for i in sorted(set(lin_idx.tolist()))]
+        if starts[-1] != total_span:
+            starts[-1] = total_span
+
+    windows: List[Dict[str, Any]] = []
+    for s in starts:
+        seg = y[s : s + win_samples]
+        rms = float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0.0
+        windows.append({
+            "start_sec": round(s / sr, 2),
+            "end_sec": round((s + win_samples) / sr, 2),
+            "time_range": f"{s / sr:.1f}s - {(s + win_samples) / sr:.1f}s",
+            "waveform": clean_microphone_artifacts(normalize_audio(seg), sr=sr),
+            "rms": rms,
+        })
+    return windows

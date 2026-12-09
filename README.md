@@ -1,243 +1,137 @@
-# Environmental Sound Intelligence
-### Lightweight and Explainable Environmental Sound Classification Using Deep Learning for Edge & GPU Devices
+<div align="center">
 
-*A College Mini-Project for 5th Semester Computer Science & Engineering (Artificial Intelligence & Machine Learning).*
+# 🎙️ Environmental Sound Intelligence
+### Audio-Pretrained Multi-Label Sound Event Detection with Offline Edge Fallback, Realistic Noise Benchmarking & Long-Audio Scanning
 
----
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue?style=for-the-badge&logo=python)
+![ONNX Runtime](https://img.shields.io/badge/Inference-ONNX%20Runtime-005CED?style=for-the-badge)
+![Streamlit](https://img.shields.io/badge/Frontend-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit)
+![Fold 5 Acc](https://img.shields.io/badge/51--Class%20Fold%205%20Acc-84.31%25-brightgreen?style=for-the-badge)
+![PANNs Ceiling](https://img.shields.io/badge/PANNs%20CNN14%20Fold%205-90.20%25-0F766E?style=for-the-badge)
 
-## 1. Abstract
-Environmental Sound Classification (ESC) enables intelligent surveillance and automation systems to perceive acoustic events (such as animal distress, intruder glass breaking, emergency vehicle sirens, vehicle horns, footsteps, and severe weather) without invasive optical cameras. However, standard deep learning architectures (such as Audio Spectrogram Transformers, ResNet-50, and heavy ensembles) require billions of floating-point operations (FLOPs) and hundreds of megabytes of memory, rendering them impractical for resource-constrained edge hardware.
-
-This project presents **Environmental Sound Intelligence**, an end-to-end, lightweight, and explainable deep learning system designed for edge execution and GPU-accelerated real-time classification. Built upon a 16-class deep learning architecture with inverted residual blocks operating on logarithmic Mel-spectrograms, the model classifies **16 distinct environmental sound categories** spanning animal vocalizations and urban/ambient acoustic events. Evaluated on the benchmark **ESC-50** dataset with strictly isolated folds (Folds 1–3 for training, Fold 4 for validation, and Fold 5 for testing), the system achieves **79.69% test accuracy** and **79.30% macro F1-score** on unseen test data.
-
-The project features dual compute backends:
-1. **GPU Acceleration:** DirectML on Windows DirectX 12 Compute targeting the laptop's dedicated **NVIDIA GeForce RTX 3050 Laptop GPU (4GB VRAM)**, achieving an average inference latency of **~3.4 ms** (an **89× speedup** over CPU).
-2. **Offline CPU Edge Execution:** Lightweight **TensorFlow Lite (`model.tflite`, 819.8 KB)** and **ONNX (`model.onnx`, 839.3 KB)** runtimes consuming under 4 MB of RAM.
-
-The system integrates **Grad-CAM (Gradient-weighted Class Activation Mapping)** to provide visual and temporal attribution heatmaps, explaining the acoustic cues driving predictions. The application features a streamlined, professional dark-themed **Streamlit dashboard** supporting live laptop microphone recording with an instant **🔄 Retry** reset button, audio file uploads, top alternative candidate rankings, uncertainty detection, hardware device telemetry, and prediction audit logging.
+</div>
 
 ---
 
-## 2. Supported Sound Categories (16 Classes)
+## 1. System Overview & Model Evolution
 
-The system classifies 16 verified classes from the official ESC-50 dataset divided into two distinct groups:
+**Environmental Sound Intelligence** is a **51-class multi-label acoustic recognition and sound-in-noise localization platform** covering all **50 ESC-50 environmental sound classes plus speaker-disjoint `human_talking`** across 5 acoustic domains.
 
-| Group | Category Name | ESC-50 Label | Acoustic Profile & Characteristics |
-| :--- | :--- | :--- | :--- |
-| **Animal Sounds** | 🐕 Dog Bark | `dog` | Low-to-mid frequency transient bursts, repetitive barking impulses |
-| **Animal Sounds** | 🐱 Cat Meow | `cat` | Mid-frequency vocalic sweeps (500 Hz – 2.5 kHz), harmonic glissando |
-| **Animal Sounds** | 🐄 Cow Moo | `cow` | Low-frequency sustained resonant formant, fundamental ~100–300 Hz |
-| **Animal Sounds** | 🐷 Pig Oink / Grunt | `pig` | Low-frequency raspy grunting, broad harmonic modulation |
-| **Animal Sounds** | 🐓 Rooster Crow | `rooster` | Sharp high-frequency ascending acoustic signature with sustained hold |
-| **Animal Sounds** | 🐸 Frog Croak | `frog` | Pulsed repetitive low-frequency bursts with rhythmic periodic clicks |
-| **Animal Sounds** | 🐑 Sheep Bleat | `sheep` | Vibrato-like trembling mid-frequency formant modulation |
-| **Animal Sounds** | 🦅 Crow Caw | `crow` | Harsh, broadband discordant vocal bursts with rapid attenuation |
-| **Environmental Sounds** | 🚗 Car Horn | `car_horn` | Dual-tone resonant horn honk, stable continuous frequency band |
-| **Environmental Sounds** | 🚨 Emergency Siren | `siren` | Periodic frequency-modulated sweeping pitch (wail / yelp) |
-| **Environmental Sounds** | 🔨 Glass Breaking | `glass_breaking` | High-frequency transient impact (> 4 kHz) followed by shattering resonance |
-| **Environmental Sounds** | 🌧️ Rain Falling | `rain` | Continuous diffuse broadband pink/white noise texture |
-| **Environmental Sounds** | ⚡ Thunderstorm | `thunderstorm` | Deep subsonic low-frequency rumble accompanied by sudden high-energy claps |
-| **Environmental Sounds** | 🌊 Sea Waves | `sea_waves` | Cyclic low-to-mid frequency swashing waves with smooth crescendos |
-| **Environmental Sounds** | 👣 Footsteps | `footsteps` | Rhythmic impulsive transients spaced at walking tempo |
-| **Environmental Sounds** | 🚁 Helicopter | `helicopter` | Low-frequency periodic blade-slap rhythm with strong mechanical throb |
+### Active Model & Fallback Architecture
+- **Active Primary Model (`YAMNet-SED Frozen`, `models/model.onnx`, `13.35 MB`):** AudioSet-pretrained 16 kHz YAMNet backbone (`yamnet.h5`) paired with a Temporal Attention + Max-Pool Sound Event Detection (SED) head. Feature extraction uses a pure NumPy/SciPy STFT & 64-bin Log-Mel patch extractor (`10 × 96 × 64`) matching official AudioSet YAMNet with **zero TensorFlow or PyTorch runtime dependency** during ONNX inference (`4.37 ms` batch-averaged CPU latency).
+- **Preserved Edge Fallback (`MobileNetV2-SED Lite`, `models/mobilenet_sed.onnx`, `3.76 MB` ONNX / `1.14 MB` TFLite):** 22.05 kHz 3-channel (`Log-Mel + PCEN + Delta`) inverted-residual CNN selectable directly via UI (`Fallback MobileNetV2-SED`) or API (`model_arch="mobilenet"`).
+- **Offline Heavyweight Benchmark (`PANNs CNN14 Frozen`, `models/panns_cnn14_head.keras` + 312 MB `Cnn14`):** 32 kHz AudioSet Cnn14 evaluated under identical leak-free Folds 1–4 CV and untouched Fold 5 conditions as the accuracy ceiling benchmark (`90.20%` Fold 5 accuracy).
+- **Long-Recording Full Coverage (`> 5.0s`):** Recordings longer than 5.0 seconds are partitioned into overlapping 5.0-second windows spanning the full audio duration (up to 24 windows), aggregating probabilities and per-window timestamps so events occurring after the first 5 seconds are preserved.
+- **Calibrated Unknown/Uncertain Rejection:** Threshold `0.660` calibrated on held-out Fold 4 + unseen `unknown_val` negatives flags unfamiliar out-of-domain sounds as **`Uncertain / Unknown Sound`**, cutting unseen test False Accept Rate (FAR) from `60.42%` (default `0.35`) down to **`22.92%`** (`77.08%` rejection rate at `14.22%` known missed detection rate).
+
+> **Historical Baseline Note (Superseded):** Earlier project documentation described an initial **16-class single-label** prototype (`640` ESC-50 clips, `64×216×1` Log-Mel MobileNetV2, `2.52 MB` Keras) that scored **79.69%** clean accuracy (`79.30%` macro F1) on a 128-clip 16-class Fold 5 subset. That historical 16-class prototype has been superseded by the **51-class multi-label SED system** below.
 
 ---
 
-## 3. Key Achievements & Empirical Performance
+## 2. Measured Evaluation Results
 
-| Metric | Measured Value | Benchmark Context |
-| :--- | :--- | :--- |
-| **Test Accuracy (Fold 5)** | **79.69%** | Random Guess Baseline: 6.25% (1/16) |
-| **Macro Precision** | **84.26%** | High precision across all 16 classes |
-| **Macro Recall** | **79.69%** | Zero bias towards dominant classes |
-| **Macro F1-Score** | **79.30%** | Harmonic mean of precision and recall |
-| **GPU Inference Latency** | **3.4 ms** | NVIDIA GeForce RTX 3050 Laptop GPU (DirectML) |
-| **CPU Inference Latency** | **~305 ms** | Standard laptop CPU (oneDNN Optimized) |
-| **Speedup (GPU vs CPU)** | **~89× Faster** | Sub-5 millisecond real-time acoustic inference |
-| **Keras Model Size** | **2.52 MB** | Inverted residual MobileNetV2 Spectrogram Adapter |
-| **ONNX GPU Model Size** | **839.3 KB** | Compact DirectML engine format |
-| **TFLite Edge Model Size**| **819.8 KB** | Sub-1MB flash storage footprint for embedded IoT |
-| **Total Model Parameters** | **204,496** | 99% smaller than standard architectures like ResNet-50 |
+All model comparisons were run under a strict, leak-free split protocol (`Max folds per (category, src_file) = 1`; `Max folds per speaker = 1` for `human_talking`):
+- **Training Split:** ESC-50 + LibriSpeech Folds 1–3 (`1,236` core clips), augmented within folds with Stage B realistic background noises (`MS-SNSD noise_train`), within-fold 2-sound mixtures, pure-noise negatives (`y = 0`), and `Folds 1–3` weak-class external clips from `FSD50K` & `MS-SNSD` (excluding all ESC-50 Freesound IDs and Fold 4/5 uploaders).
+- **Validation & Calibration Split:** Core Fold 4 (`408` clips) + held-out `unknown_val` negatives (`45` clips: non-target FSD50K classes & `MS-SNSD val_noise`).
+- **Final Held-Out Test Split (Untouched During Development):** Core Fold 5 (`408` clips: `400` ESC-50 + `8` `human_talking`) + `200` within-Fold-5 2-sound overlaps + synthetic white/pink noise + `12` unseen `MS-SNSD noise_test` backgrounds + `48` completely unseen `unknown_test` negatives (`0` uploader/source overlap with `unknown_val` or training).
+
+### A. 4-Fold Cross-Validation on Folds 1–4 (`Mean ± Std`, Fold 5 Untouched)
+
+#### Stage A — Core Dataset Only (`1,644` Core Clips across Folds 1–4)
+| Architecture | Input Pipeline | Clean Acc (%) | Macro F1 (%) | 2-Sound Overlap Micro-F1 | MS-SNSD Real 10 dB | Synth 0 dB | Unknown Rej / FAR |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **MobileNetV2-SED Lite** *(18-ep CV budget)* | 22.05 kHz 3-ch (`96×216×3`) | `60.96 ± 2.84` | `59.62 ± 2.62` | `35.13%` | `41.18%` | `28.68%` | `47.73%` / `52.27%` |
+| **YAMNet-SED Frozen** | 16 kHz AudioSet (`10×96×64`) | `85.52 ± 0.33` | `84.67 ± 0.38` | `59.62%` | `64.46%` | `49.02%` | **`80.68%` / `19.32%`** |
+| **YAMNet-SED Fine-Tuned** *(top blocks)* | 16 kHz AudioSet (`10×96×64`) | `85.34 ± 0.94` | `84.31 ± 1.19` | `58.89%` | `67.89%` | `53.43%` | `69.32%` / `30.68%` |
+| **PANNs CNN14 Frozen** | 32 kHz AudioSet (`15×2048`) | **`92.28 ± 0.94`** | **`92.01 ± 0.92`** | **`73.77%`** | **`82.35%`** | **`72.30%`** | `79.55%` / `20.45%` |
+
+#### Stage B — Weak-Class External Data + Realistic `MS-SNSD` Background Noise
+| Architecture | Clean Acc (%) | Macro F1 (%) | 2-Sound Overlap Micro-F1 | MS-SNSD Real 10 dB | MS-SNSD Real 5 dB | Unknown Rej / FAR / MDR |
+|---|---:|---:|---:|---:|---:|---:|
+| **MobileNetV2-SED Lite** *(18-ep CV budget)* | `60.96 ± 1.60` | `59.59%` | `32.68%` | `43.14%` (+1.96) | `34.80%` (+7.84) | `42.05%` / `57.95%` / `20.32%` |
+| **YAMNet-SED Frozen** | `84.61 ± 1.11` | `83.75%` | `59.67%` | `66.91%` (+2.45) | `54.41%` (+2.20) | `77.27%` / `22.73%` / `12.78%` |
+| **YAMNet-SED Fine-Tuned** | `83.09 ± 0.53` | `82.06%` | `57.81%` | `66.18%` | `52.70%` | `84.09%` / `15.91%` / `15.35%` |
+| **PANNs CNN14 Frozen** | **`92.46 ± 0.52`** | **`92.27%`** | **`72.65%`** | **`86.03%`** (+3.68) | **`79.66%`** (+5.40) | `75.00%` / `25.00%` / `7.67%` |
+
+### B. Final Untouched Fold 5 Evaluation (Trained Folds 1–3, Calibrated Fold 4)
+
+| Metric (408 Core Fold 5 + 48 Unseen Negatives) | MobileNetV2-SED Fallback (`3.76 MB` ONNX) | **YAMNet-SED Primary (`13.35 MB` ONNX)** | PANNs CNN14 Benchmark (`318.66 MB` total) |
+|---|---:|---:|---:|
+| **Fold 5 Clean Accuracy** | `74.26%` | **`84.31%`** (+10.05 pts) | **`90.20%`** (+15.94 pts) |
+| **Macro F1-Score** | `72.71%` | **`83.75%`** (+11.04 pts) | **`89.88%`** (+17.17 pts) |
+| **2-Sound Overlap Micro-F1** | `49.07%` | **`60.52%`** (+11.45 pts) | **`71.49%`** (+22.42 pts) |
+| **Unseen MS-SNSD Real Noise (20 / 10 / 5 / 0 dB)** | `67.89 / 61.52 / 54.41 / 41.67%` | **`78.92 / 74.26 / 64.95 / 48.53%`** | **`87.50 / 83.58 / 79.66 / 70.83%`** |
+| **Synthetic White Noise (20 / 10 / 5 / 0 dB)** | `68.14 / 68.14 / 60.29 / 51.72%` | `79.90 / 67.16 / 57.60 / 41.18%` | `88.48 / 81.13 / 73.77 / 63.97%` |
+| **Calibrated Unknown Rejection (`unknown_test`)** | `56.25%` (`thr=0.530`) | **`77.08%`** (`thr=0.660`) | **`91.67%`** (`thr=0.700`) |
+| **Unknown False Accept Rate (FAR)** | `43.75%` | **`22.92%`** *(vs 60.42% uncal.)* | **`8.33%`** |
+| **Known Missed Detection Rate (MDR)** | `18.63%` | **`14.22%`** | `16.67%` |
+| **Batch Avg CPU Latency** | `0.59 ms` | **`4.37 ms`** | `79.27 ms` |
+
+- **`human_talking` Fold 5 Score (YAMNet-SED):** Precision `1.000`, Recall `1.000`, F1 `1.000` (`support = 8` unseen speakers).
+- **Strongest Fold 5 Classes (`1.000` F1):** `clock_alarm`, `crow`, `glass_breaking`, `human_talking`, `rooster`, `sheep`, `siren`, `toilet_flush`.
+- **Weakest Fold 5 Classes (`YAMNet-SED`):** `airplane` (`0.4286`), `washing_machine` (`0.4615`), `door_wood_creaks` (`0.5714`), `drinking_sipping` (`0.5714`), `helicopter` (`0.5714`), `can_opening` (`0.6667`), `pig` (`0.6667`), `water_drops` (`0.6667`).
+- **Observed Trade-off on Synthetic vs Realistic Noise:** Realistic MS-SNSD noise is consistently harder than stationary white Gaussian noise for the visual baseline (`61.52%` vs `68.14%` at 10 dB). Meanwhile, `YAMNet-SED` trained with MS-SNSD `noise_train` improves MS-SNSD 10 dB accuracy by `+12.74` percentage points (`74.26%` vs `61.52%`) while maintaining stronger clean accuracy (`84.31%`), though synthetic stationary white noise at 0 dB remains challenging (`41.18%`).
+
+<p align="center">
+  <img src="results/performance_comparison.png" width="48%" alt="51-Class Fold 5 Architecture Comparison"/>
+  <img src="results/noise_robustness.png" width="48%" alt="Synthetic vs MS-SNSD Realistic Noise Robustness"/>
+</p>
 
 ---
 
-## 4. Hardware Acceleration (MSI Thin 15 RTX 3050 Laptop)
+## 3. Repository Architecture
 
-- **Laptop Specifications:** MSI Thin 15, Intel Core i5 13th Gen CPU, NVIDIA GeForce RTX 3050 Laptop GPU (4096 MiB VRAM), Driver 621.01.
-- **Why Upstream TensorFlow Runs on CPU on Windows:** Starting with TensorFlow 2.11+, native Windows TensorFlow dropped CUDA support and defaulted strictly to CPU execution (`WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11`).
-- **Our Hardware Acceleration Solution:** We deployed Microsoft DirectML via ONNX Runtime (`onnxruntime-directml`). DirectML interfaces directly with DirectX 12 Compute Shaders on the NVIDIA RTX 3050 Laptop GPU.
-- **Latency Comparison:**
-  - **NVIDIA GeForce RTX 3050 Laptop GPU (DirectML):** `3.44 ms`
-  - **Intel Core i5 13th Gen CPU (oneDNN):** `305.94 ms`
-  - **Result:** **89× real-world speedup**, enabling instant acoustic classification with live telemetry displayed directly in the dashboard sidebar.
-
----
-
-## 5. Dataset & Strict Fold Partitioning
-
-The system utilizes the genuine **ESC-50 (Dataset for Environmental Sound Classification)**:
-- **Official Repository:** [https://github.com/karolpiczak/ESC-50](https://github.com/karolpiczak/ESC-50)
-- **Audio Specification:** 5.0-second recordings, 44.1 kHz raw audio, WAV format.
-- **Data Selection:** 40 recordings per class × 16 classes = **640 total recordings**.
-- **Strict Fold Separation (Zero Data Leakage):**
-  - **Training Split (Folds 1, 2, 3):** 384 recordings (expanded to 1,536 samples via dual-domain data augmentation: waveform pitch/gain/shift and SpecAugment frequency/time masking).
-  - **Validation Split (Fold 4):** 128 recordings (used for multi-architecture selection and early stopping).
-  - **Independent Test Split (Fold 5):** 128 recordings (strictly withheld until final evaluation).
-
----
-
-## 6. End-to-End System Pipeline
-
-```
-+-------------------------------------------------------------+
-|                        AUDIO INPUT                          |
-|  [Option A: Laptop Microphone]   [Option B: Audio File (.wav/.mp3)]
-+------------------------------+------------------------------+
-                               |
-                               v
-+-------------------------------------------------------------+
-|                  AUDIO PREPROCESSING PIPELINE               |
-|  - Resample to 22,050 Hz; Mono; 5.0s (110,250 samples)      |
-|  - Safe Amplitude Normalization [-1.0, 1.0]; Silence Check  |
-+------------------------------+------------------------------+
-                               |
-                               v
-+-------------------------------------------------------------+
-|                 FEATURE EXTRACTION ENGINE                   |
-|  - Log Mel-Spectrogram (64 bins, n_fft=1024, hop=512)       |
-|  - Tensor Shape: (64, 216, 1)                               |
-+------------------------------+------------------------------+
-                               |
-                               v
-+-------------------------------------------------------------+
-|               NEURAL NETWORK INFERENCE ENGINE               |
-|  - Primary: NVIDIA GeForce RTX 3050 Laptop GPU (DirectML)   |
-|  - Fallback: Intel Core i5 CPU (oneDNN / TFLite)            |
-+------------------------------+------------------------------+
-                               |
-         +---------------------+---------------------+
-         |                                           |
-         v                                           v
-+-----------------------------+     +-----------------------------+
-|    CLASSIFICATION HEAD      |     |  EXPLAINABLE AI (Grad-CAM)  |
-| - Top Predicted Category    |     | - Gradient of class score   |
-| - Confidence Percentage     |     |   w.r.t. convolutional layer|
-| - Top Alternative Rankings  |     | - Saliency overlay & bounds |
-| - Working 🔄 Retry Button   |     | - Diagnostic region analysis|
-+--------------+--------------+     +--------------+--------------+
-               |                                   |
-               +-----------------+-----------------+
-                                 |
-                                 v
-+-------------------------------------------------------------+
-|                   STREAMLIT DASHBOARD                       |
-|  - Live Microphone with 🔄 Retry Reset                      |
-|  - File Upload & ESC-50 Test Bench                          |
-|  - Mel-Spectrogram & Grad-CAM Heatmap                       |
-|  - Hardware Device Telemetry & Prediction Audit History     |
-+-------------------------------------------------------------+
+```text
+Sound Classification/
+├── app.py                              # 7-page interactive Streamlit dashboard & live mic/upload UI
+├── config.py                           # 51-class taxonomy, paths, and threshold settings
+├── requirements.txt                    # Lean Cloud/CPU inference runtime deps (no TF/PyTorch required)
+├── requirements-train.txt              # Optional offline training dependencies (TensorFlow, PyTorch, tf2onnx)
+├── packages.txt                        # System apt deps for Streamlit Cloud (libsndfile1, ffmpeg)
+├── src/
+│   ├── audio_pretrained.py             # Pure-NumPy 16 kHz YAMNet patch extractor + YAMNet/PANNs builders
+│   ├── audio_enhancement.py            # Mic cleanup, PCEN prep, 2s localization, & >5s overlapping windows
+│   ├── model.py                        # Preserved MobileNetV2-SED builders + WeightedMultilabelBCE
+│   ├── feature_extraction.py           # 3-channel Log-Mel + PCEN + Delta extractor (MobileNet fallback + visuals)
+│   ├── external_data.py                # Leak-free MS-SNSD + FSD50K weak-class & unknown negative curation
+│   ├── cv_benchmark.py                 # 4-Fold CV comparison on Folds 1–4 across all 4 architectures
+│   ├── final_pipeline.py               # Folds 1–3 final training, Fold 4+neg calibration & Fold 5 comparison
+│   ├── predict.py                      # Unified ONNX/TFLite/Keras inference (YAMNet + MobileNet fallback + >5s)
+│   ├── evaluation.py / noise_testing.py# Standalone Fold 5 evaluation & noise testing utilities
+│   ├── explainability.py               # Analytical Grad-CAM (MobileNet ONNX) & temporal-spectral saliency
+│   └── gpu_utils.py / preprocessing.py # DirectML/CPU ONNX session caching & audio decoding
+├── models/
+│   ├── model.onnx / best_model.keras   # Active promoted primary model (YAMNet-SED 13.35 MB ONNX)
+│   ├── yamnet_sed.onnx / .keras        # Explicit YAMNet-SED artifacts
+│   ├── mobilenet_sed.onnx / .keras / .tflite # Preserved 22.05 kHz fallback artifacts
+│   ├── panns_cnn14_head.keras          # Trained PANNs CNN14 SED head
+│   ├── class_mapping.json              # Canonical 51-class index mapping
+│   ├── class_thresholds.json           # Per-class + negative-calibrated unknown thresholds
+│   └── preprocessing_config.json       # Active & fallback preprocessing metadata
+├── results/
+│   ├── cv_comparison.json              # Full Stage A & Stage B Folds 1–4 CV results
+│   ├── metrics.json                    # Untouched Fold 5 3-architecture benchmark & per-class P/R/F1
+│   ├── noise_robustness.json           # Synthetic white, pink mid-burst, & unseen MS-SNSD test results
+│   ├── classification_report.txt       # Full 51-class precision/recall/F1 table
+│   └── *.png                           # Generated confusion matrix, noise curves, CV & Fold 5 bar charts
+└── tests/test_project.py               # Automated unit, pipeline, long-audio, unknown, & AppTest checks
 ```
 
 ---
 
-## 7. Project Directory Structure
+## 4. Setup, Deployment & Reproducibility
 
-```
-d:\Projects\Sound Classification\
-├── app.py                      # Professional Streamlit Dashboard Application
-├── config.py                   # Global 16-class configuration & hyperparameter constants
-├── requirements.txt            # Locked Python dependencies
-├── README.md                   # Full academic report & documentation
-├── DEMO_GUIDE.md               # Examiner walkthrough & viva defense script
-├── run_dashboard.bat           # 1-click Windows launcher (starts server & opens browser)
-├── run_dashboard.ps1           # 1-click PowerShell launcher
-│
-├── data/                       # Dataset Storage
-│   ├── ESC-50/                 # Master ESC-50 audio recordings and official metadata
-│   ├── target_esc50.csv        # Filtered 16-class metadata (640 recordings)
-│   └── dataset_summary.json    # Summary statistics of class distributions
-│
-├── models/                     # Saved Model Artifacts
-│   ├── best_model.keras        # Best trained 16-class Keras model (2.52 MB)
-│   ├── model.onnx              # Exported ONNX GPU model for DirectML (839.3 KB)
-│   ├── model.tflite            # Exported edge TensorFlow Lite model (819.8 KB)
-│   ├── class_mapping.json      # Class index to category mapping
-│   └── preprocessing_config.json # Stored audio preprocessing parameters
-│
-├── src/                        # Modular Source Code
-│   ├── __init__.py
-│   ├── gpu_utils.py            # NVIDIA GPU telemetry & DirectML acceleration utilities
-│   ├── download_data.py        # Automatic dataset downloading & verification
-│   ├── preprocessing.py        # Resampling, mono, pad/crop, normalization
-│   ├── feature_extraction.py   # Log Mel-spectrogram computation & scaling
-│   ├── model.py                # 5 benchmarked neural network architectures
-│   ├── tflite_utils.py         # Keras to TFLite converter & edge benchmarker
-│   ├── train.py                # Multi-architecture training & comparison pipeline
-│   ├── predict.py              # Inference, top alternative rankings & history storage
-│   ├── explainability.py       # Grad-CAM heatmap & region analysis
-│   ├── evaluation.py           # Test set evaluation & confusion matrix
-│   └── noise_testing.py        # Synthetic SNR background noise experiment
-│
-├── results/                    # Generated Metrics and Plots
-│   ├── metrics.json            # Final test evaluation metrics
-│   ├── classification_report.txt # Text classification report
-│   ├── confusion_matrix.png    # 16x16 Confusion matrix heatmap
-│   ├── performance_comparison.png # Per-class Precision, Recall, F1 chart
-│   ├── training_curves.png     # Accuracy & Loss curves over epochs
-│   ├── model_comparison.json   # Multi-architecture benchmark metrics
-│   └── prediction_history.json # Saved prediction audit log
-│
-└── tests/                      # Automated Unit Test Suite
-    ├── __init__.py
-    └── test_project.py         # 24 automated tests covering all modules & GPU
-```
-
----
-
-## 8. Quickstart & Running from GitHub
-
-### Option A: Deploy Live on Streamlit Community Cloud (from GitHub)
-1. Sign in at [share.streamlit.io](https://share.streamlit.io) with your GitHub account (`Tejas7575`).
-2. Click **Create app** → **Deploy a public app from GitHub** (or choose your repository if authorized for private repos).
-3. Set:
-   - **Repository:** `Tejas7575/Sound-Classification`
-   - **Branch:** `main`
-   - **Main file path:** `app.py`
-4. Click **Deploy** — Streamlit Cloud automatically installs system audio libraries from `packages.txt` and cross-platform runtime dependencies from `requirements.txt` (running ONNX Runtime CPU inference with `models/model.onnx`). Fold 5 benchmark audio clips in the simulator are fetched on-demand from ESC-50 when selected.
-
-### Option B: Clone & Run Locally
+### Run Locally or on Streamlit Cloud (Offline CPU ONNX Runtime)
 ```bash
-git clone https://github.com/Tejas7575/Sound-Classification.git
-cd Sound-Classification
-python -m venv .venv
+pip install -r requirements.txt
+streamlit run app.py
 ```
-Install inference dependencies (or `requirements-train.txt` if you also want TensorFlow/Keras training & TFLite tools):
-```powershell
-.\.venv\Scripts\pip install -r requirements.txt
-```
-*(Optional)* Download the full ESC-50 dataset locally for offline training or bulk evaluation:
-```powershell
-.\.venv\Scripts\python.exe src/download_data.py
-```
+No TensorFlow or PyTorch installation is required at runtime; inference runs from committed `models/*.onnx` files via ONNX Runtime (`CPUExecutionProvider` on Linux/Cloud or `DmlExecutionProvider` on Windows GPU).
 
-### Run Automated Test Suite
-Verify that automated tests pass:
-```powershell
-.\.venv\Scripts\python.exe -m unittest tests/test_project.py
+### Re-Run Full Evaluation & Tests (Offline Training Environment)
+```bash
+pip install -r requirements-train.txt
+python -m unittest tests/test_project.py -v
+python src/cv_benchmark.py --stages core augmented
+python src/final_pipeline.py
 ```
-
-### Launch the Streamlit Dashboard Locally
-Launch using the 1-click batch launcher (Windows):
-```cmd
-.\run_dashboard.bat
-```
-Or directly via Streamlit:
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
-The application will launch and open automatically in your browser at `http://localhost:8501`.
-
----
-
-## 9. Academic Conclusion
-**Environmental Sound Intelligence** demonstrates that lightweight, explainable, and noise-robust deep learning can be deployed on standard laptop hardware using both dedicated GPU acceleration (NVIDIA RTX 3050 Laptop GPU via DirectML) and ultra-lightweight CPU edge execution (TFLite/ONNX). By pairing an optimized neural architecture with Grad-CAM gradient attribution, the system provides transparent, trustworthy acoustic intelligence suitable for real-world smart city and home security applications.

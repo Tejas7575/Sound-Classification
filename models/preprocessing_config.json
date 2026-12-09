@@ -1,22 +1,31 @@
 {
-    "sample_rate": 22050,
+    "active_architecture": "yamnet_sed",
+    "sample_rate": 16000,
     "duration_seconds": 5.0,
-    "target_samples": 110250,
-    "n_mels": 96,
-    "n_fft": 1024,
-    "hop_length": 512,
-    "f_min": 20.0,
-    "f_max": 11025.0,
-    "n_channels": 3,
-    "channels": [
-        "log_mel_db",
-        "pcen",
-        "delta_mel"
-    ],
-    "time_steps": 216,
+    "target_samples": 80000,
+    "n_patches": 10,
+    "patch_frames": 96,
+    "n_mels": 64,
+    "f_min": 125.0,
+    "f_max": 7500.0,
     "input_shape": [
+        10,
         96,
-        216,
-        3
-    ]
+        64
+    ],
+    "fallback_architecture": {
+        "name": "mobilenet_v2_sed",
+        "sample_rate": 22050,
+        "input_shape": [
+            96,
+            216,
+            3
+        ],
+        "channels": [
+            "log_mel_db",
+            "pcen",
+            "delta_mel"
+        ],
+        "onnx_path": "models/mobilenet_sed.onnx"
+    }
 }

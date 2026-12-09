@@ -14,6 +14,7 @@ from typing import Dict, List, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 import soundfile as sf
 import streamlit as st
 
@@ -556,6 +557,19 @@ def get_cached_noise_metrics() -> Optional[Dict]:
     return None
 
 
+@st.cache_data(ttl=30)
+def get_cached_cv_comparison() -> Optional[Dict]:
+    """Load 4-fold cross-validation model comparison metrics if available."""
+    cv_path = config.RESULTS_DIR / "cv_comparison.json"
+    if cv_path.exists():
+        try:
+            with open(cv_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return None
+
+
 def audio_to_wav_bytes(audio: np.ndarray, sr: int = config.SAMPLE_RATE) -> bytes:
     """Convert numpy audio array to playable WAV bytes for st.audio."""
     buf = io.BytesIO()
@@ -760,6 +774,13 @@ def render_environment_and_timeline(res: Dict, show_audio_compare: bool = True) 
             if env.get("short_clip_tiled")
             else ""
         )
+        ameta = res.get("audio_metadata", {})
+        long_badge = (
+            f"<span style='background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.34); "
+            f"padding: 4px 10px; border-radius: 999px; color: #7dd3fc;'>🎞️ Full Scan: {ameta.get('windows_analyzed', 1)} windows (0.0s – {ameta.get('coverage_end_sec', 'N/A')}s)</span>"
+            if ameta.get("full_coverage_long_audio")
+            else ""
+        )
         st.markdown(
             f"""
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 10px 0; font-size: 0.8rem;">
@@ -774,6 +795,7 @@ def render_environment_and_timeline(res: Dict, show_audio_compare: bool = True) 
                 </span>
                 {room_badge}
                 {tiled_badge}
+                {long_badge}
             </div>
             """,
             unsafe_allow_html=True,
@@ -844,6 +866,7 @@ def render_prediction_summary_card(res: Dict) -> None:
         if f1_val is not None
         else ""
     )
+    arch_lbl = html.escape(str(res.get("model_architecture", "SED")))
     st.markdown(
         f"""
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; margin-bottom: 10px; font-size: 0.82rem;">
@@ -856,6 +879,9 @@ def render_prediction_summary_card(res: Dict) -> None:
             </span>
             <span style="background: rgba(216, 180, 254, 0.14); border: 1px solid rgba(216, 180, 254, 0.34); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 999px; color: #e9d5ff;">
                 {dev_badge}
+            </span>
+            <span style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); padding: 4px 10px; border-radius: 999px; color: #d7d0dc;">
+                🧠 {arch_lbl}
             </span>
         </div>
         """,
@@ -1058,18 +1084,43 @@ with st.sidebar:
     else:
         st.session_state["noise_mode_choice"] = "auto"
 
+    st.markdown("---")
+    st.markdown("### 🧠 Model Architecture")
+    arch_choice_lbl = st.radio(
+        "Inference Backbone",
+        [
+            "🚀 Auto (Best Validated Model)",
+            "🎵 YAMNet-SED (16 kHz AudioSet)",
+            "🛡️ MobileNetV2-SED (Fallback 22kHz)",
+        ],
+        index=0,
+        key="model_arch_selector",
+    )
+    if "MobileNetV2" in arch_choice_lbl:
+        st.session_state["model_arch_choice"] = "mobilenet"
+    elif "YAMNet" in arch_choice_lbl:
+        st.session_state["model_arch_choice"] = "yamnet"
+    else:
+        st.session_state["model_arch_choice"] = "auto"
+
     onnx_ready = config.ONNX_MODEL_PATH.exists()
     keras_ready = config.BEST_MODEL_PATH.exists()
     tflite_ready = config.TFLITE_MODEL_PATH.exists()
     _, _, _, macro_f1_sidebar = load_thresholds_and_f1()
+    m_sidebar = get_cached_metrics() or {}
+    active_arch_disp = m_sidebar.get("active_architecture", "yamnet_sed" if onnx_ready else "mobilenet_v2_sed")
 
     if keras_ready or onnx_ready or tflite_ready:
-        st.markdown(f"🟢 **Model:** `{len(config.TARGET_CATEGORIES)}-Class MobileNetV2-SED`")
+        st.markdown(f"🟢 **Primary:** `{len(config.TARGET_CATEGORIES)}-Class {active_arch_disp}`")
         if macro_f1_sidebar is not None:
-            st.markdown(f"📈 **Macro F1-Score:** `{macro_f1_sidebar}%`")
+            st.markdown(f"📈 **Fold 5 Macro F1:** `{macro_f1_sidebar}%`")
         if onnx_ready:
             onnx_mb = round(config.ONNX_MODEL_PATH.stat().st_size / (1024 * 1024), 2)
-            st.markdown(f"🚀 **ONNX SED:** `{onnx_mb} MB`")
+            st.markdown(f"🚀 **Active ONNX:** `{onnx_mb} MB`")
+        mob_fb = config.MODELS_DIR / "mobilenet_sed.onnx"
+        if mob_fb.exists():
+            fb_mb = round(mob_fb.stat().st_size / (1024 * 1024), 2)
+            st.markdown(f"🛡️ **Fallback ONNX:** `mobilenet_sed ({fb_mb} MB)`")
         if tflite_ready:
             tf_mb = round(config.TFLITE_MODEL_PATH.stat().st_size / (1024 * 1024), 2)
             st.markdown(f"⚡ **TFLite Edge:** `{tf_mb} MB`")
@@ -1143,20 +1194,22 @@ if page == "🏠 Home Dashboard":
             unsafe_allow_html=True,
         )
 
-    if metrics or noise_m:
+    cv_data_dash = get_cached_cv_comparison()
+    if metrics or noise_m or cv_data_dash:
         st.markdown("<br>", unsafe_allow_html=True)
         col_b1, col_b2 = st.columns(2)
         with col_b1:
             ov_f1 = metrics.get("multilabel_overlap_micro_f1_pct", "N/A") if metrics else "N/A"
-            ov_top3 = metrics.get("multilabel_both_in_top3_pct", "N/A") if metrics else "N/A"
-            rej = metrics.get("pure_noise_rejection_pct", "N/A") if metrics else "N/A"
+            rej_pct = metrics.get("unknown_calibrated_rejection_pct", metrics.get("pure_noise_rejection_pct", "N/A")) if metrics else "N/A"
+            far_pct = metrics.get("unknown_calibrated_far_pct", "N/A") if metrics else "N/A"
+            mdr_pct = metrics.get("known_calibrated_mdr_pct", "N/A") if metrics else "N/A"
             st.markdown(
                 f"""
                 <div class="esi-card esi-card-glow" style="min-height: 205px; display: flex; flex-direction: column; justify-content: center;">
-                    <h3 style="margin-top: 0; color: #dfc5dd;">🎯 Multi-Label & Noise Rejection</h3>
+                    <h3 style="margin-top: 0; color: #dfc5dd;">🎯 Multi-Label & Calibrated Unknown Rejection</h3>
                     <p style="color: #d7d0dc; font-size: 0.92rem; margin: 0;">
-                        • <strong>Simultaneous 2-Sound Overlap Micro-F1:</strong> {ov_f1}% (Both in Top-3: {ov_top3}%)<br>
-                        • <strong>Pure Noise / Unmatched Rejection Rate:</strong> {rej}%<br>
+                        • <strong>Simultaneous 2-Sound Overlap Micro-F1:</strong> {ov_f1}%<br>
+                        • <strong>Held-Out Unknown Rejection:</strong> {rej_pct}% (FAR: {far_pct}% • Known MDR: {mdr_pct}%)<br>
                         • <strong>{num_classes}-Class Top-3 Recall:</strong> {metrics.get('top3_accuracy_percentage', 'N/A') if metrics else 'N/A'}%
                         &nbsp;|&nbsp; <strong>Offline CPU Latency:</strong> {lat_disp}
                     </p>
@@ -1165,28 +1218,65 @@ if page == "🏠 Home Dashboard":
                 unsafe_allow_html=True,
             )
         with col_b2:
+            ms_rows = noise_m.get("realistic_ms_snsd_test_results", []) if noise_m else []
+            ms_10 = next((x for x in ms_rows if x.get("snr_db") == 10), None)
+            ms_5 = next((x for x in ms_rows if x.get("snr_db") == 5), None)
             mid_items = noise_m.get("sound_in_middle_of_noise", []) if noise_m else []
-            mid_5 = next((x for x in mid_items if x.get("snr_db") == 5.0), None)
-            if mid_5:
-                fused = mid_5["segment_fused"]
-                mid_txt = (
-                    f"• <strong>Sound-in-Noise (5 dB Mid-Burst, {num_classes}-Class):</strong> {fused['accuracy_percentage']}% (Top-3: {fused['top3_percentage']}%)<br>"
-                    f"• <strong>Core-16 Mid-Burst (5 dB):</strong> {fused['core_16_accuracy_percentage']}% (vs 23.44% baseline)"
+            mid_5 = next((x for x in mid_items if x.get("snr_db") == 5.0 or x.get("snr_db") == 5), None)
+            if ms_10:
+                ms_txt = (
+                    f"• <strong>Unseen MS-SNSD Real Noise (10 dB / 5 dB):</strong> "
+                    f"{ms_10['accuracy_percentage']}% / {ms_5['accuracy_percentage'] if ms_5 else 'N/A'}%<br>"
                 )
             else:
-                mid_txt = "Run noise_testing.py to inspect mid-noise burst benchmarks."
+                ms_txt = ""
+            if mid_5:
+                fused = mid_5.get("segment_fused", mid_5)
+                mid_txt = (
+                    f"{ms_txt}"
+                    f"• <strong>Pink Mid-Burst (5 dB, {num_classes}-Class):</strong> {fused['accuracy_percentage']}% "
+                    f"(Top-3: {fused['top3_percentage']}%)"
+                )
+            else:
+                mid_txt = ms_txt or "Run evaluation/noise scripts to inspect unseen Fold 5 noise benchmarks."
+            arch_label_dash = html.escape(str(metrics.get("active_architecture", "yamnet_sed"))) if metrics else "SED"
             st.markdown(
                 f"""
                 <div class="esi-card esi-card-emerald" style="min-height: 205px; display: flex; flex-direction: column; justify-content: center;">
-                    <h3 style="margin-top: 0; color: #52d18a;">🔊 Sound-in-the-Middle-of-Noise</h3>
+                    <h3 style="margin-top: 0; color: #52d18a;">🔊 Realistic Noise & Sound-in-Noise</h3>
                     <p style="color: #d7d0dc; font-size: 0.92rem; margin: 0;">
                         {mid_txt}<br>
-                        • <strong>Pipeline:</strong> 3-Ch (Log-Mel + PCEN + Delta) + Attention SED + 2s Sliding Fusion
+                        • <strong>Active Model:</strong> <code>{arch_label_dash}</code> • Full &gt;5s Overlapping Window Coverage
                     </p>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
+
+        # Live CV + Untouched Fold 5 Comparison Table from measured JSONs
+        f5_comp = metrics.get("fold5_model_comparison", {}) if metrics else {}
+        if f5_comp:
+            st.markdown("#### 📊 Measured Untouched Fold 5 Model Comparison (Identical Split)")
+            comp_rows = []
+            for key, disp in (
+                ("mobilenet_v2_sed_fallback", "MobileNetV2-SED (22.05 kHz Fallback)"),
+                ("yamnet_sed", "YAMNet-SED (16 kHz AudioSet Primary)"),
+                ("panns_cnn14_frozen", "PANNs CNN14 (32 kHz Heavyweight Benchmark)"),
+            ):
+                if key in f5_comp:
+                    r = f5_comp[key]
+                    rm_s = r.get("noise_suites", {}).get("realistic_ms_snsd_test_snr_acc_pct", {})
+                    comp_rows.append({
+                        "Model": disp,
+                        "Fold 5 Acc (%)": f"{r.get('accuracy_percentage', 0):.2f}%",
+                        "Macro F1 (%)": f"{r.get('macro_f1_percentage', 0):.2f}%",
+                        "Overlap F1 (%)": f"{r.get('multilabel_overlap_micro_f1_pct', 0):.2f}%",
+                        "MS-SNSD 10dB (%)": f"{rm_s.get('10', 'N/A')}%",
+                        "Unknown FAR (%)": f"{r.get('unknown_calibrated_far_pct', 'N/A')}%",
+                        "Size (MB)": r.get("model_size_mb", "N/A"),
+                    })
+            if comp_rows:
+                st.dataframe(pd.DataFrame(comp_rows), width="stretch", hide_index=True)
 
     st.markdown(f"### 🏷️ {num_classes} Supported Sound Categories (5 Acoustic Domains)")
     for grp, cats in config.CATEGORY_GROUPS.items():
@@ -1256,6 +1346,7 @@ elif page == "🎙️ Live Sound Detection":
                         device=st.session_state.get("compute_device_choice", "auto"),
                         noise_mode=st.session_state.get("noise_mode_choice", "auto"),
                         noise_profile_audio=st.session_state.get("room_noise_profile_bytes"),
+                        model_arch=st.session_state.get("model_arch_choice", "auto"),
                     )
                     st.session_state.prediction_result = result
                     st.session_state.current_audio_label = "Live Laptop Microphone Recording"
@@ -1298,7 +1389,7 @@ elif page == "📁 Upload Audio":
         uploaded_file = st.file_uploader(
             "Choose audio file",
             type=["wav", "mp3", "ogg", "flac"],
-            help="Automatically standardized to mono, 22,050 Hz, and 5.0 seconds.",
+            help="Automatically resampled to the active model's native rate; recordings >5.0s scan overlapping 5s windows across the full duration.",
         )
         if uploaded_file is not None:
             st.audio(uploaded_file)
@@ -1313,6 +1404,7 @@ elif page == "📁 Upload Audio":
                             device=st.session_state.get("compute_device_choice", "auto"),
                             noise_mode=st.session_state.get("noise_mode_choice", "auto"),
                             noise_profile_audio=st.session_state.get("room_noise_profile_bytes"),
+                            model_arch=st.session_state.get("model_arch_choice", "auto"),
                         )
                         st.session_state.prediction_result = res
                         st.session_state.current_audio_label = uploaded_file.name
@@ -1423,6 +1515,7 @@ elif page == "📁 Upload Audio":
                                 device=st.session_state.get("compute_device_choice", "auto"),
                                 noise_mode=st.session_state.get("noise_mode_choice", "auto"),
                                 noise_profile_audio=st.session_state.get("room_noise_profile_bytes"),
+                                model_arch=st.session_state.get("model_arch_choice", "auto"),
                             )
                             st.session_state.prediction_result = res
                             st.session_state.current_audio_label = sample_file
@@ -1633,11 +1726,11 @@ elif page == "ℹ️ About Project":
         <div class="esi-card esi-card-glow">
             <h3 style="color: #dfc5dd; margin-top: 0;">🚀 Key Engineering Upgrades</h3>
             <p style="color: #d7d0dc; line-height: 1.68;">
-                1. <strong>3-Channel Noise-Invariant Features (96×216×3):</strong> Combines fixed-range Log-Mel, PCEN (adaptive foreground-vs-noise gain control), and Temporal Delta onset edges.<br>
-                2. <strong>Transfer Learning + Temporal Attention SED Head:</strong> Offline MobileNetV2 backbone with frame-level sigmoid predictions + Attention/Max temporal pooling so short target bursts inside heavy background noise are never diluted.<br>
-                3. <strong>Multi-Scenario Training (Folds 1–3 only):</strong> Trained on clean clips, speaker-disjoint Human Talking speech, 2-sound simultaneous overlaps, short bursts embedded inside real & synthetic noise, SpecAugment, Mixup, and pure noise negatives.<br>
-                4. <strong>51-Class Coverage (50 ESC-50 + Human Talking) + Calibrated Closest Matching & F1:</strong> Classifies all 50 ESC-50 sounds plus spoken human voice, detects overlapping events simultaneously, rejects pure noise, and reports closest matches with per-class F1 scores.<br>
-                5. <strong>Zero-Error Offline CPU & GPU Fallback:</strong> Uses ONNX DirectML GPU when present and falls back automatically to ONNX CPU, TFLite, or Keras without internet access.
+                1. <strong>Audio-Pretrained Transfer Learning (YAMNet-SED + PANNs CNN14 Benchmark):</strong> Uses AudioSet-pretrained 16 kHz YAMNet embeddings + Temporal Attention SED (13.4 MB offline ONNX) compared via Folds 1–4 cross-validation against 32 kHz PANNs CNN14 and the preserved 22.05 kHz MobileNetV2-SED fallback.<br>
+                2. <strong>Full-Duration Long Audio Windowing (&gt;5.0s):</strong> Recordings longer than 5 seconds scan overlapping 5.0s windows across the entire recording so late acoustic events after the first 5 seconds are preserved and localized.<br>
+                3. <strong>Leak-Free Multi-Scenario Training &amp; Realistic Noise:</strong> Folds 1–3 training + curated FSD50K/MS-SNSD weak-class augmentation and unseen MS-SNSD realistic background noise; Fold 4 reserved for threshold calibration; Fold 5 isolated strictly for final testing.<br>
+                4. <strong>51-Class Coverage + Calibrated Unknown Rejection:</strong> Classifies all 50 ESC-50 sounds plus speaker-disjoint Human Talking voice, detects simultaneous overlaps, and uses negative-calibrated rejection thresholds to flag unfamiliar sounds while reporting False Accept Rate and Missed Detection Rate.<br>
+                5. <strong>Zero-Error Offline CPU &amp; GPU Fallback:</strong> Executes via ONNX Runtime DirectML GPU when present and falls back cleanly to ONNX CPU, TFLite, or Keras without internet downloads.
             </p>
         </div>
         """,

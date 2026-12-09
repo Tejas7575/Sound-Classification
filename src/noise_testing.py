@@ -23,10 +23,11 @@ from sklearn.metrics import accuracy_score, f1_score
 
 import config
 from src.audio_enhancement import scan_temporal_segments
+from src.audio_pretrained import YAMNET_SAMPLE_RATE, YAMNET_TARGET_SAMPLES, extract_yamnet_patches
 from src.download_data import resolve_audio_path, validate_and_filter_dataset
 from src.feature_extraction import extract_features
-from src.gpu_utils import run_accelerated_inference_batch
-from src.preprocessing import normalize_audio, preprocess_audio
+from src.gpu_utils import get_onnx_input_shape, run_accelerated_inference_batch
+from src.preprocessing import load_audio, normalize_audio, preprocess_audio, standardize_duration
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -109,6 +110,13 @@ def evaluate_noise_robustness(
             raise FileNotFoundError(f"Model file not found at {model_path}.")
         keras_model = keras.models.load_model(str(model_path), compile=False)
 
+    active_shape = get_onnx_input_shape(config.ONNX_MODEL_PATH, device="cpu") if config.ONNX_MODEL_PATH.exists() else None
+    is_yamnet = bool(active_shape and len(active_shape) >= 3 and tuple(active_shape[-3:]) == (10, 96, 64))
+    eval_sr = YAMNET_SAMPLE_RATE if is_yamnet else config.SAMPLE_RATE
+    eval_samples = YAMNET_TARGET_SAMPLES if is_yamnet else config.TARGET_SAMPLES
+    active_arch = "yamnet_sed" if is_yamnet else "mobilenet_v2_sed"
+    feat_fn = extract_yamnet_patches if is_yamnet else (lambda w: extract_features(w, add_channel_dim=True))
+
     df = validate_and_filter_dataset()
     test_df = df[df["fold"].isin(config.TEST_FOLDS)].reset_index(drop=True)
     classes = sorted(config.TARGET_CATEGORIES)
@@ -123,7 +131,10 @@ def evaluate_noise_robustness(
         p = resolve_audio_path(row["filename"])
         if p is None:
             raise FileNotFoundError(f"Test audio file missing: {row['filename']}")
-        w, _ = preprocess_audio(p)
+        if is_yamnet:
+            w = normalize_audio(standardize_duration(load_audio(p, sr=eval_sr), target_samples=eval_samples))
+        else:
+            w, _ = preprocess_audio(p)
         waves.append(w)
         y_true.append(int(row["class_idx"]))
     y_true_arr = np.array(y_true, dtype=np.int32)
@@ -131,7 +142,7 @@ def evaluate_noise_robustness(
     rng = np.random.default_rng(config.RANDOM_SEED)
 
     def _score_waveforms(wave_list: List[np.ndarray], use_segment_fusion: bool = False) -> Dict[str, float]:
-        feats = np.stack([extract_features(w, add_channel_dim=True) for w in wave_list], axis=0).astype(np.float32)
+        feats = np.stack([feat_fn(w) for w in wave_list], axis=0).astype(np.float32)
         probs = _infer_batch(feats, model=keras_model)
 
         if use_segment_fusion:
@@ -139,11 +150,13 @@ def evaluate_noise_robustness(
             for idx_w, (w, base_p) in enumerate(zip(wave_list, probs)):
                 segs = scan_temporal_segments(
                     w,
-                    sr=config.SAMPLE_RATE,
+                    sr=eval_sr,
                     batch_infer_fn=lambda b: _infer_batch(b, model=keras_model),
                     idx_to_class=idx_to_class,
                     window_sec=2.0,
                     hop_sec=1.0,
+                    target_samples=eval_samples,
+                    feature_extractor_fn=feat_fn,
                 )
                 if segs:
                     seg_max = np.max(np.stack([s["probs"] for s in segs], axis=0), axis=0)
@@ -192,9 +205,9 @@ def evaluate_noise_robustness(
     for snr in [10.0, 5.0, 0.0]:
         mid_waves = []
         for i, w in enumerate(waves):
-            bg = _make_pink_noise(config.TARGET_SAMPLES, rng=rng)
+            bg = _make_pink_noise(eval_samples, sr=eval_sr, rng=rng)
             offset_sec = float(rng.uniform(0.6, 2.8))
-            mid_waves.append(_embed_burst_in_noise(w, bg, snr_db=snr, offset_sec=offset_sec, burst_sec=1.6))
+            mid_waves.append(_embed_burst_in_noise(w, bg, snr_db=snr, offset_sec=offset_sec, burst_sec=1.6, sr=eval_sr))
 
         raw_m = _score_waveforms(mid_waves, use_segment_fusion=False)
         fused_m = _score_waveforms(mid_waves, use_segment_fusion=True)
@@ -239,7 +252,23 @@ def evaluate_noise_robustness(
     plt.savefig(config.NOISE_COMPARISON_PATH, dpi=200)
     plt.close()
 
+    preserved_noise: Dict[str, Any] = {}
+    if config.NOISE_METRICS_PATH.exists():
+        try:
+            existing_n = json.loads(config.NOISE_METRICS_PATH.read_text(encoding="utf-8"))
+            for k in (
+                "realistic_ms_snsd_test_results",
+                "fallback_mobilenet_comparison",
+                "panns_cnn14_comparison",
+            ):
+                if k in existing_n:
+                    preserved_noise[k] = existing_n[k]
+        except Exception:
+            pass
+
     noise_summary = {
+        **preserved_noise,
+        "active_architecture": active_arch,
         "description": f"{num_classes}-class and Core-16 robustness under white noise and sound-in-the-middle-of-noise (Fold 5, {n_test} samples)",
         "results": results,
         "sound_in_middle_of_noise": mid_noise_results,

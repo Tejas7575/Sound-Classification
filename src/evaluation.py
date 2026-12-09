@@ -21,10 +21,11 @@ from sklearn.metrics import (
 )
 
 import config
+from src.audio_pretrained import YAMNET_SAMPLE_RATE, YAMNET_TARGET_SAMPLES, extract_yamnet_patches
 from src.download_data import resolve_audio_path, validate_and_filter_dataset
 from src.feature_extraction import extract_features
-from src.gpu_utils import run_accelerated_inference_batch
-from src.preprocessing import normalize_audio, preprocess_audio
+from src.gpu_utils import get_onnx_input_shape, run_accelerated_inference_batch
+from src.preprocessing import load_audio, normalize_audio, preprocess_audio, standardize_duration
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -52,6 +53,14 @@ def _top_k_accuracy(y_true: np.ndarray, y_probs: np.ndarray, k: int) -> float:
     return float(np.mean(hits))
 
 
+def _detect_active_yamnet_onnx() -> bool:
+    """Detect whether the active exported ONNX model expects 16 kHz YAMNet patches."""
+    if not config.ONNX_MODEL_PATH.exists():
+        return False
+    shape = get_onnx_input_shape(config.ONNX_MODEL_PATH, device="cpu")
+    return bool(shape and len(shape) >= 3 and tuple(shape[-3:]) == (10, 96, 64))
+
+
 def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
     """Run full evaluation on the unseen Fold 5 test split across all target categories."""
     if not model_path.exists() and not config.ONNX_MODEL_PATH.exists():
@@ -66,6 +75,14 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
     class_to_idx = {c: i for i, c in enumerate(unique_classes)}
     class_labels = [config.CATEGORY_METADATA.get(c, {}).get("label", c) for c in unique_classes]
 
+    is_yamnet = _detect_active_yamnet_onnx()
+    eval_sr = YAMNET_SAMPLE_RATE if is_yamnet else config.SAMPLE_RATE
+    eval_samples = YAMNET_TARGET_SAMPLES if is_yamnet else config.TARGET_SAMPLES
+    active_arch = "yamnet_sed" if is_yamnet else "mobilenet_v2_sed"
+
+    def _feat_from_wave(wave: np.ndarray) -> np.ndarray:
+        return extract_yamnet_patches(wave) if is_yamnet else extract_features(wave, add_channel_dim=True)
+
     waves: List[np.ndarray] = []
     features_list: List[np.ndarray] = []
     y_true_list: List[int] = []
@@ -75,9 +92,13 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
         audio_path = resolve_audio_path(row["filename"])
         if audio_path is None:
             raise FileNotFoundError(f"Test audio file missing: {row['filename']}")
-        waveform, _ = preprocess_audio(audio_path)
+        if is_yamnet:
+            waveform = load_audio(audio_path, sr=eval_sr)
+            waveform = normalize_audio(standardize_duration(waveform, target_samples=eval_samples))
+        else:
+            waveform, _ = preprocess_audio(audio_path)
         waves.append(waveform)
-        features_list.append(extract_features(waveform, add_channel_dim=True))
+        features_list.append(_feat_from_wave(waveform))
         y_true_list.append(int(row["class_idx"]))
         cat_list.append(str(row["category"]))
 
@@ -136,7 +157,7 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
         p_j = float(np.mean(waves[j] ** 2)) + 1e-10
         sc = float(np.sqrt(p_i / (p_j * (10.0 ** (snr_ov / 10.0)))))
         ov_wave = normalize_audio((waves[i] + waves[j] * sc).astype(np.float32))
-        ov_features.append(extract_features(ov_wave, add_channel_dim=True))
+        ov_features.append(_feat_from_wave(ov_wave))
         ov_targets[k, y_true[i]] = 1
         ov_targets[k, y_true[j]] = 1
 
@@ -161,18 +182,21 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
     # 4. Pure background noise rejection test (50 synthetic noise clips)
     neg_features = []
     for n_i in range(50):
-        white = rng.normal(0.0, 1.0, size=config.TARGET_SAMPLES).astype(np.float32)
+        white = rng.normal(0.0, 1.0, size=eval_samples).astype(np.float32)
         if n_i % 2 == 0:
-            freqs = np.fft.rfftfreq(len(white), 1.0 / config.SAMPLE_RATE)
+            freqs = np.fft.rfftfreq(len(white), 1.0 / eval_sr)
             n_wave = np.fft.irfft(np.fft.rfft(white) / (np.maximum(freqs, 20.0) ** 0.5), n=len(white)).astype(np.float32)
         else:
             n_wave = white
-        neg_features.append(extract_features(normalize_audio(n_wave), add_channel_dim=True))
+        neg_features.append(_feat_from_wave(normalize_audio(n_wave)))
     neg_probs, _, _ = _predict_batch_offline(np.stack(neg_features, axis=0).astype(np.float32), model_path)
     noise_rejection_rate = float(np.mean(np.max(neg_probs, axis=1) < threshold))
 
-    model_size_mb = round(model_path.stat().st_size / (1024 * 1024), 2) if model_path.exists() else 0.0
-    model_size_kb = round(model_path.stat().st_size / 1024, 1) if model_path.exists() else 0.0
+    onnx_size_bytes = config.ONNX_MODEL_PATH.stat().st_size if config.ONNX_MODEL_PATH.exists() else (
+        model_path.stat().st_size if model_path.exists() else 0
+    )
+    model_size_mb = round(onnx_size_bytes / (1024 * 1024), 2)
+    model_size_kb = round(onnx_size_bytes / 1024, 1)
 
     # Save classification report
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -253,8 +277,31 @@ def evaluate_model(model_path: Path = config.BEST_MODEL_PATH) -> Dict[str, Any]:
             "macro_f1_percentage": round(float(np.mean(grp_f1s)) * 100.0, 2),
         }
 
+    preserved: Dict[str, Any] = {}
+    if config.METRICS_PATH.exists():
+        try:
+            existing = json.loads(config.METRICS_PATH.read_text(encoding="utf-8"))
+            for k in (
+                "fold5_model_comparison",
+                "noise_suites",
+                "unknown_calibrated_threshold",
+                "unknown_calibrated_far_pct",
+                "unknown_calibrated_rejection_pct",
+                "known_calibrated_mdr_pct",
+                "unknown_default_far_pct",
+                "unknown_default_rejection_pct",
+                "unknown_test_count",
+                "fallback_architecture",
+            ):
+                if k in existing:
+                    preserved[k] = existing[k]
+        except Exception:
+            pass
+
     metrics_dict = {
+        **preserved,
         "dataset": f"ESC-50 + Human Talking (Fold 5 Test Split - All {num_classes} Categories)",
+        "active_architecture": active_arch,
         "num_test_samples": len(test_df),
         "total_classes": len(unique_classes),
         "accuracy": round(acc, 4),

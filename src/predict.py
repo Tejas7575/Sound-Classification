@@ -14,11 +14,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
 
 import config
-from src.audio_enhancement import prepare_audio_variants, scan_temporal_segments
+from src.audio_enhancement import (
+    extract_overlapping_long_windows,
+    prepare_audio_variants,
+    scan_temporal_segments,
+)
+from src.audio_pretrained import extract_yamnet_patches
 from src.explainability import analyze_explanation_regions, generate_gradcam_heatmap
 from src.feature_extraction import compute_mel_spectrogram, extract_features
 from src.gpu_utils import (
     get_gpu_telemetry,
+    get_onnx_input_shape,
     run_accelerated_inference_batch,
     run_sed_inference_batch,
 )
@@ -202,6 +208,55 @@ def _decode_optional_noise_profile(
         return None
 
 
+def get_calibrated_unknown_threshold(thresholds_path: Path = config.CLASS_THRESHOLDS_PATH) -> float:
+    """Return calibrated unknown/uncertain probability threshold in [0, 1]."""
+    global _CLASS_THRESHOLDS
+    if _CLASS_THRESHOLDS is None:
+        load_thresholds_and_f1(thresholds_path=thresholds_path)
+    if _CLASS_THRESHOLDS and "unknown_threshold" in _CLASS_THRESHOLDS:
+        return float(_CLASS_THRESHOLDS["unknown_threshold"])
+    return float(config.LOW_CONFIDENCE_THRESHOLD / 100.0)
+
+
+def _resolve_active_onnx_path(model_arch: str = "auto") -> Optional[Path]:
+    """Resolve active ONNX model path with explicit YAMNet / MobileNet fallback selection."""
+    req = (model_arch or "auto").lower()
+    if req in ("mobilenet", "mobilenet_fallback", "mobilenet_v2_sed", "mobilenet_v2_sed_lite"):
+        cand = config.MODELS_DIR / "mobilenet_sed.onnx"
+        if cand.exists():
+            return cand
+    elif req in ("yamnet", "yamnet_sed", "yamnet_sed_finetuned", "yamnet_sed_frozen"):
+        cand = config.MODELS_DIR / "yamnet_sed.onnx"
+        if cand.exists():
+            return cand
+    if config.ONNX_MODEL_PATH.exists():
+        return config.ONNX_MODEL_PATH
+    for fallback in (config.MODELS_DIR / "yamnet_sed.onnx", config.MODELS_DIR / "mobilenet_sed.onnx"):
+        if fallback.exists():
+            return fallback
+    return None
+
+
+def _summarize_long_windows(
+    long_probs: np.ndarray,
+    long_windows: List[Dict[str, Any]],
+    class_idx: int,
+    min_prob: float = 0.25,
+) -> Optional[str]:
+    """Return active timestamp span for class_idx across full >5s overlapping windows."""
+    if long_probs is None or len(long_probs) == 0 or class_idx >= long_probs.shape[1]:
+        return None
+    curve = long_probs[:, class_idx]
+    peak = float(np.max(curve))
+    if peak < min_prob:
+        return None
+    cutoff = max(min_prob, 0.55 * peak)
+    active = [i for i, v in enumerate(curve) if float(v) >= cutoff]
+    if not active:
+        return None
+    return f"{long_windows[active[0]]['start_sec']:.1f}s - {long_windows[active[-1]]['end_sec']:.1f}s"
+
+
 def _summarize_class_time_windows(
     frame_probs: Optional[np.ndarray],
     class_idx: int,
@@ -231,11 +286,13 @@ def predict_sound(
     device: str = "auto",
     noise_mode: str = "auto",
     noise_profile_audio: Optional[Union[str, Path, bytes, io.BytesIO, np.ndarray]] = None,
+    model_arch: str = "auto",
 ) -> Dict[str, Any]:
-    """Perform end-to-end 51-class multi-label, noise-robust classification & localization."""
+    """Perform end-to-end 51-class multi-label, noise-robust classification & full-duration analysis."""
     mapping_info = load_class_mapping()
     idx_to_class = {int(k): v for k, v in mapping_info["idx_to_class"].items()}
     global_thresh, per_class_thresh, f1_map, macro_f1_pct = load_thresholds_and_f1()
+    unknown_thresh = get_calibrated_unknown_threshold()
 
     if isinstance(audio_source, np.ndarray):
         raw_audio = np.asarray(audio_source, dtype=np.float32)
@@ -245,8 +302,38 @@ def predict_sound(
 
     silent = is_audio_silent(raw_audio)
     noise_profile_wave = _decode_optional_noise_profile(noise_profile_audio)
-
     effective_mode = noise_mode if noise_mode in ("auto", "noisy", "clean") else "auto"
+
+    # Detect active architecture (YAMNet 16kHz patches vs MobileNetV2 22.05kHz 3-ch spectrogram)
+    active_onnx_path = None if model is not None else _resolve_active_onnx_path(model_arch)
+    in_shape = None
+    if model is not None:
+        in_shape = getattr(model, "input_shape", None)
+    elif active_onnx_path is not None:
+        in_shape = get_onnx_input_shape(active_onnx_path, device="cpu")
+
+    is_yamnet_arch = bool(
+        in_shape is not None and len(in_shape) == 4 and tuple(in_shape[1:]) == (10, 96, 64)
+    )
+    active_arch_name = "YAMNet-SED (16 kHz AudioSet)" if is_yamnet_arch else "MobileNetV2-SED (22.05 kHz 3-ch)"
+    # Keep thresholds consistent when explicit fallback architecture differs from primary config
+    if _CLASS_THRESHOLDS and is_yamnet_arch != ("yamnet" in str(_CLASS_THRESHOLDS.get("active_architecture", "")).lower()):
+        alt_key = "mobilenet_fallback" if not is_yamnet_arch else "yamnet_sed"
+        alt_meta = (_CLASS_THRESHOLDS or {}).get("arch_calibrations", {}).get(alt_key)
+        if alt_meta:
+            global_thresh = float(alt_meta.get("global_threshold", global_thresh))
+            per_class_thresh = {k: float(v) for k, v in alt_meta.get("per_class_thresholds", per_class_thresh).items()}
+            unknown_thresh = float(alt_meta.get("unknown_threshold", unknown_thresh))
+        else:
+            global_thresh = config.DETECTION_THRESHOLD
+            per_class_thresh = {}
+            unknown_thresh = config.LOW_CONFIDENCE_THRESHOLD / 100.0
+
+    def _ext_fn(wave_22k: np.ndarray) -> np.ndarray:
+        if is_yamnet_arch:
+            return extract_yamnet_patches(wave_22k, orig_sr=sr, num_patches=10)
+        return extract_features(wave_22k, add_channel_dim=True)
+
     prep = prepare_audio_variants(
         raw_audio,
         sr=sr,
@@ -258,6 +345,13 @@ def predict_sound(
     audio_waveform = prep["primary_waveform"]
     env_metrics = prep["environment_metrics"]
 
+    is_long_audio = bool(len(raw_audio) > config.TARGET_SAMPLES and not silent)
+    long_windows: List[Dict[str, Any]] = []
+    if is_long_audio:
+        long_windows = extract_overlapping_long_windows(
+            raw_audio, sr=sr, window_sec=config.DURATION, hop_sec=2.5, max_windows=24
+        )
+
     audio_meta = {
         "sample_rate": sr,
         "original_duration_seconds": round(float(len(raw_audio) / sr), 2),
@@ -267,105 +361,113 @@ def predict_sound(
         "max_amplitude": round(float(np.max(np.abs(audio_waveform))) if len(audio_waveform) else 0.0, 4),
         "active_window_start_sec": env_metrics.get("active_window_start_sec", 0.0),
         "short_clip_tiled": env_metrics.get("short_clip_tiled", False),
+        "windows_analyzed": len(long_windows) if is_long_audio else 1,
+        "full_coverage_long_audio": is_long_audio,
+        "coverage_end_sec": long_windows[-1]["end_sec"] if is_long_audio else round(float(len(raw_audio) / sr), 2),
+        "model_architecture": active_arch_name,
     }
 
     original_mel_db = compute_mel_spectrogram(original_waveform)
     raw_mel_db = compute_mel_spectrogram(audio_waveform)
     feature_tensor = extract_features(audio_waveform, add_channel_dim=True)
-    batch_input = np.expand_dims(feature_tensor, axis=0)
 
     probabilities: Optional[np.ndarray] = None
     frame_probs: Optional[np.ndarray] = None
+    long_probs: Optional[np.ndarray] = None
     inference_time_ms = 0.0
     compute_device = "CPU"
     segment_predictions: List[Dict[str, Any]] = []
 
-    variant_tensors = np.stack(
-        [extract_features(v, add_channel_dim=True) for v in prep["variants"]],
-        axis=0,
-    ).astype(np.float32)
+    variant_tensors = np.stack([_ext_fn(v) for v in prep["variants"]], axis=0).astype(np.float32)
     weights = prep["weights"][:, np.newaxis]
 
-    # 1. Primary path: ONNX Runtime (DirectML GPU if available -> automatic CPU fallback)
-    if model is None and config.ONNX_MODEL_PATH.exists():
-        try:
-            probs_batch, frames_batch, onnx_lat, onnx_dev = run_sed_inference_batch(
-                variant_tensors, device=device
-            )
-            if probs_batch is not None:
-                probabilities = np.sum(probs_batch * weights, axis=0)
-                if frames_batch is not None:
-                    frame_probs = frames_batch[0]
-                inference_time_ms = onnx_lat
-                compute_device = onnx_dev
+    def _run_batch_unified(batch_arr: np.ndarray) -> Tuple[Optional[np.ndarray], Optional[np.ndarray], float, str]:
+        if model is None and active_onnx_path is not None and active_onnx_path.exists():
+            try:
+                p_b, f_b, lat, dev = run_sed_inference_batch(batch_arr, onnx_path=active_onnx_path, device=device)
+                if p_b is not None:
+                    return p_b, f_b, lat, dev
+            except Exception as onnx_err:
+                logger.warning(f"ONNX execution failed, trying TFLite/Keras fallback: {onnx_err}")
 
-                if not silent:
-                    segment_predictions = scan_temporal_segments(
-                        audio_waveform,
-                        sr=sr,
-                        batch_infer_fn=lambda batch: run_accelerated_inference_batch(batch, device=device)[0],
-                        idx_to_class=idx_to_class,
-                    )
-        except Exception as onnx_err:
-            logger.warning(f"ONNX execution failed, trying TFLite/Keras fallback: {onnx_err}")
+        if model is None and not is_yamnet_arch and config.TFLITE_MODEL_PATH.exists():
+            t_p, t_lat, t_dev = run_tflite_inference_batch(batch_arr)
+            if t_p is not None:
+                return t_p, None, t_lat, t_dev
 
-    # 2. Offline Edge Fallback: TFLite Interpreter (zero-GPU, lightweight)
-    if probabilities is None and model is None and config.TFLITE_MODEL_PATH.exists():
-        tfl_probs, tfl_lat, tfl_dev = run_tflite_inference_batch(variant_tensors)
-        if tfl_probs is not None:
-            probabilities = np.sum(tfl_probs * weights, axis=0)
-            inference_time_ms = tfl_lat
-            compute_device = tfl_dev
-            if not silent:
-                segment_predictions = scan_temporal_segments(
-                    audio_waveform,
-                    sr=sr,
-                    batch_infer_fn=lambda batch: run_tflite_inference_batch(batch)[0],
-                    idx_to_class=idx_to_class,
-                )
+        k_model = model if model is not None else load_classification_model()
+        t0 = time.perf_counter()
+        k_out = k_model.predict(batch_arr, verbose=0)
+        lat = round((time.perf_counter() - t0) * 1000, 2)
+        if isinstance(k_out, (list, tuple)):
+            return k_out[0], k_out[1], lat, "CPU (Keras / oneDNN)"
+        return k_out, None, lat, "CPU (Keras / oneDNN)"
 
-    # 3. Keras / CPU Fallback (or custom passed model)
-    if probabilities is None:
-        if model is None:
-            model = load_classification_model()
-        start_time = time.perf_counter()
-        keras_batch = model.predict(variant_tensors, verbose=0)
-        if isinstance(keras_batch, (list, tuple)):
-            probs_batch, frames_batch = keras_batch[0], keras_batch[1]
-            frame_probs = frames_batch[0]
-        else:
-            probs_batch = keras_batch
+    probs_batch, frames_batch, inference_time_ms, compute_device = _run_batch_unified(variant_tensors)
+    if probs_batch is not None:
         probabilities = np.sum(probs_batch * weights, axis=0)
-        inference_time_ms = round((time.perf_counter() - start_time) * 1000, 2)
-        compute_device = "CPU (Keras / oneDNN)"
-        if not silent:
-            def _keras_seg_fn(b: np.ndarray) -> np.ndarray:
-                out = model.predict(b, verbose=0)
-                return out[0] if isinstance(out, (list, tuple)) else out
+        if frames_batch is not None:
+            frame_probs = frames_batch[0]
 
-            segment_predictions = scan_temporal_segments(
-                audio_waveform,
-                sr=sr,
-                batch_infer_fn=_keras_seg_fn,
-                idx_to_class=idx_to_class,
-            )
+    if is_long_audio and long_windows:
+        win_batch = np.stack([_ext_fn(w["waveform"]) for w in long_windows], axis=0).astype(np.float32)
+        w_probs, w_frames, w_lat, w_dev = _run_batch_unified(win_batch)
+        inference_time_ms = round(inference_time_ms + w_lat, 2)
+        if w_probs is not None:
+            long_probs = np.clip(np.asarray(w_probs, dtype=np.float32), 0.0, 1.0)
+            overall_rms = float(np.sqrt(np.mean(raw_audio ** 2))) + 1e-8
+            for w_meta, wp in zip(long_windows, long_probs):
+                top_i = int(np.argmax(wp))
+                cls_n = idx_to_class[top_i]
+                c_meta = config.CATEGORY_METADATA.get(cls_n, {})
+                segment_predictions.append({
+                    "start_sec": w_meta["start_sec"],
+                    "end_sec": w_meta["end_sec"],
+                    "time_range": w_meta["time_range"],
+                    "category": cls_n,
+                    "label": c_meta.get("label", cls_n),
+                    "icon": c_meta.get("icon", "🔊"),
+                    "confidence_percentage": round(float(wp[top_i]) * 100.0, 1),
+                    "relative_energy": round(w_meta["rms"] / overall_rms, 2),
+                    "probs": wp.astype(np.float32),
+                })
+
+            # Pick peak acoustic window so visuals/Grad-CAM reflect the strongest event even after 5s
+            best_w_idx = int(np.argmax(np.max(long_probs, axis=1)))
+            audio_waveform = long_windows[best_w_idx]["waveform"]
+            audio_meta["active_window_start_sec"] = long_windows[best_w_idx]["start_sec"]
+            raw_mel_db = compute_mel_spectrogram(audio_waveform)
+            feature_tensor = extract_features(audio_waveform, add_channel_dim=True)
+            if w_frames is not None:
+                frame_probs = w_frames[best_w_idx]
+    elif not silent:
+        segment_predictions = scan_temporal_segments(
+            audio_waveform,
+            sr=sr,
+            batch_infer_fn=lambda b: _run_batch_unified(b)[0],
+            idx_to_class=idx_to_class,
+            feature_extractor_fn=_ext_fn,
+        )
 
     probabilities = np.clip(np.asarray(probabilities, dtype=np.float32), 0.0, 1.0)
 
-    # Fuse full-clip SED prediction with strongest 2s localized segments so short sounds
-    # buried in the middle of long background noise are recovered cleanly
-    if segment_predictions and not silent:
+    # Fuse variant predictions with multi-window / 2s segment peaks
+    if long_probs is not None:
+        win_max_probs = np.max(long_probs, axis=0)
+        fused_probs = np.maximum(probabilities, win_max_probs)
+    elif segment_predictions and not silent:
         seg_probs_matrix = np.stack([s["probs"] for s in segment_predictions], axis=0)
         seg_max_probs = np.max(seg_probs_matrix, axis=0)
         fused_probs = np.maximum(probabilities, 0.55 * probabilities + 0.45 * seg_max_probs)
     else:
         fused_probs = probabilities
 
-    # Normalize segment dicts before exposing to callers/UI (keep JSON-safe clean summary)
-    clean_segments = []
-    for seg in segment_predictions:
-        seg_clean = {k: v for k, v in seg.items() if k != "probs"}
-        clean_segments.append(seg_clean)
+    clean_segments = [{k: v for k, v in seg.items() if k != "probs"} for seg in segment_predictions]
+
+    def _window_for_class(c_idx: int) -> Optional[str]:
+        if is_long_audio and long_probs is not None:
+            return _summarize_long_windows(long_probs, long_windows, c_idx)
+        return _summarize_class_time_windows(frame_probs, c_idx)
 
     # Multi-label active sound detection using calibrated per-class thresholds
     detected_sounds: List[Dict[str, Any]] = []
@@ -374,7 +476,7 @@ def predict_sound(
         cls_thresh = per_class_thresh.get(cls_name, global_thresh)
         if not silent and float(prob) >= cls_thresh:
             meta = config.CATEGORY_METADATA.get(cls_name, {})
-            win_str = _summarize_class_time_windows(frame_probs, idx)
+            win_str = _window_for_class(idx)
             detected_sounds.append({
                 "category": cls_name,
                 "label": meta.get("label", cls_name),
@@ -393,7 +495,6 @@ def predict_sound(
     confidence_pct = round(float(fused_probs[predicted_idx]) * 100.0, 2)
     pred_class_f1 = f1_map.get(predicted_class)
 
-    # Top 5 Closest / Candidate Matches (always populated, even when unmatched or noisy)
     top5_indices = np.argsort(fused_probs)[::-1][:5]
     top_5 = []
     for idx in top5_indices:
@@ -407,7 +508,7 @@ def predict_sound(
             "probability": round(float(fused_probs[idx]), 4),
             "percentage": round(float(fused_probs[idx]) * 100.0, 2),
             "class_f1_pct": f1_map.get(cls_name),
-            "active_time_window": _summarize_class_time_windows(frame_probs, int(idx)),
+            "active_time_window": _window_for_class(int(idx)),
         })
 
     top_3_alternatives = top_5[1:4] if len(top_5) > 1 else []
@@ -430,19 +531,20 @@ def predict_sound(
     pred_label = pred_meta.get("label", predicted_class)
     pred_group = pred_meta.get("group", "General")
 
+    unk_cutoff_pct = round(unknown_thresh * 100.0, 1)
     is_background_noise = bool(silent or (len(detected_sounds) == 0 and confidence_pct < config.BACKGROUND_CONFIDENCE_CAP))
-    is_uncertain = bool(silent or len(detected_sounds) == 0 or confidence_pct < config.LOW_CONFIDENCE_THRESHOLD)
+    is_uncertain = bool(silent or len(detected_sounds) == 0 or confidence_pct < unk_cutoff_pct)
 
     if silent:
         match_status = "Silent"
-    elif len(detected_sounds) >= 2:
-        match_status = "Multi-Label Match"
-    elif len(detected_sounds) == 1 and not is_uncertain:
-        match_status = "Exact Match"
     elif is_background_noise:
         match_status = "Background Noise / Unmatched"
+    elif is_uncertain:
+        match_status = "Uncertain / Unknown Sound"
+    elif len(detected_sounds) >= 2:
+        match_status = "Multi-Label Match"
     else:
-        match_status = "Closest Acoustic Match"
+        match_status = "Exact Match"
 
     strong_segment = None
     if clean_segments:
@@ -458,6 +560,23 @@ def predict_sound(
         interpretation = (
             "Silent or near-silent audio detected. Please check your microphone or record closer to the sound source."
         )
+    elif match_status == "Uncertain / Unknown Sound" or is_background_noise:
+        alt_str = (
+            f" Next closest: {top_3_alternatives[0]['icon']} {top_3_alternatives[0]['label']} ({top_3_alternatives[0]['percentage']}%)"
+            if top_3_alternatives
+            else ""
+        )
+        seg_tip = (
+            f" Strongest window [{strong_segment['time_range']}]: "
+            f"{strong_segment['icon']} {strong_segment['label']} ({strong_segment['confidence_percentage']}%)."
+            if strong_segment is not None
+            else ""
+        )
+        interpretation = (
+            f"Uncertain / Unknown Sound — peak score ({confidence_pct}%) fell below the calibrated unknown rejection "
+            f"threshold ({unk_cutoff_pct}%). Closest acoustic match: {pred_meta.get('icon', '🔊')} "
+            f"{pred_label} ({confidence_pct}%{f1_suffix}).{alt_str}.{seg_tip}"
+        )
     elif len(detected_sounds) >= 2:
         hits_str = ", ".join(
             f"{d['icon']} {d['label']} ({d['percentage']}%"
@@ -467,25 +586,8 @@ def predict_sound(
             for d in detected_sounds[:3]
         )
         interpretation = f"Simultaneous overlapping sounds detected: {hits_str}."
-    elif is_background_noise or len(detected_sounds) == 0:
-        alt_str = (
-            f" Next closest: {top_3_alternatives[0]['icon']} {top_3_alternatives[0]['label']} ({top_3_alternatives[0]['percentage']}%)"
-            if top_3_alternatives
-            else ""
-        )
-        seg_tip = (
-            f" Strongest burst window [{strong_segment['time_range']}]: "
-            f"{strong_segment['icon']} {strong_segment['label']} ({strong_segment['confidence_percentage']}%)."
-            if strong_segment is not None
-            else ""
-        )
-        interpretation = (
-            f"Unmatched / Background Noise dominant — no category crossed the calibrated threshold "
-            f"({round(global_thresh * 100, 1)}%). Closest acoustic match: {pred_meta.get('icon', '🔊')} "
-            f"{pred_label} ({confidence_pct}%{f1_suffix}).{alt_str}.{seg_tip}"
-        )
     elif confidence_pct >= 65.0:
-        win_note = _summarize_class_time_windows(frame_probs, predicted_idx)
+        win_note = _window_for_class(predicted_idx)
         win_txt = f" Active during [{win_note}]." if win_note else ""
         interpretation = (
             f"Confident detection: {pred_label} ({pred_group}) at {confidence_pct}%{f1_suffix}.{win_txt} "
@@ -497,13 +599,12 @@ def predict_sound(
             if top_3_alternatives
             else ""
         )
-        interpretation = (
-            f"Detected {pred_label} ({confidence_pct}%{f1_suffix}){alt_str}."
-        )
+        interpretation = f"Detected {pred_label} ({confidence_pct}%{f1_suffix}){alt_str}."
 
     out_of_domain_notice = (
-        f"Trained across {len(idx_to_class)} sound classes (50 ESC-50 environmental classes + Human Talking) with multi-label noise mixing. "
-        "When an unfamiliar sound or pure background noise occurs, the system flags it and displays the closest acoustic matches with F1 scores."
+        f"Trained across {len(idx_to_class)} sound classes (50 ESC-50 environmental classes + Human Talking) "
+        f"using {active_arch_name}. Unknown sounds below the calibrated threshold ({unk_cutoff_pct}%) "
+        "are flagged as Uncertain / Unknown Sound while displaying closest acoustic candidates."
     )
 
     result = {
@@ -517,12 +618,13 @@ def predict_sound(
         "predicted_class_f1_pct": pred_class_f1,
         "overall_macro_f1_pct": macro_f1_pct,
         "detection_threshold_pct": round(per_class_thresh.get(predicted_class, global_thresh) * 100.0, 1),
+        "calibrated_unknown_threshold_pct": unk_cutoff_pct,
         "match_status": match_status,
         "is_background_noise": is_background_noise,
         "detected_sounds": detected_sounds,
         "is_uncertain": is_uncertain,
         "uncertainty_message": (
-            f"Low confidence or background noise ({confidence_pct}%). Closest match: {pred_label}{f1_suffix}."
+            f"Uncertain / Unknown Sound ({confidence_pct}% < {unk_cutoff_pct}% threshold). Closest match: {pred_label}{f1_suffix}."
             if is_uncertain
             else None
         ),
@@ -534,12 +636,13 @@ def predict_sound(
         "probabilities": class_probs,
         "inference_time_ms": inference_time_ms,
         "compute_device": compute_device,
+        "model_architecture": active_arch_name,
         "noise_mode": effective_mode,
         "environment_metrics": env_metrics,
         "segment_predictions": clean_segments,
         "frame_probs": frame_probs,
         "gpu_telemetry": get_gpu_telemetry(),
-        "model_size_mb": get_model_size_mb(),
+        "model_size_mb": get_model_size_mb(active_onnx_path) if active_onnx_path is not None else get_model_size_mb(),
         "audio_waveform": audio_waveform,
         "original_waveform": original_waveform,
         "raw_mel_db": raw_mel_db,
@@ -553,12 +656,14 @@ def predict_sound(
     if with_explanation:
         try:
             xai_model = model
-            if xai_model is None and not config.ONNX_MODEL_PATH.exists():
+            if xai_model is None and active_onnx_path is None:
                 xai_model = load_classification_model()
             heatmap = generate_gradcam_heatmap(
                 model=xai_model,
                 spectrogram=feature_tensor,
                 class_index=predicted_idx,
+                onnx_path=active_onnx_path,
+                frame_probs=frame_probs,
             )
             explanation_info = analyze_explanation_regions(heatmap)
             result["gradcam_heatmap"] = heatmap

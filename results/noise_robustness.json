@@ -1,117 +1,146 @@
 {
-    "description": "51-class and Core-16 robustness under white noise and sound-in-the-middle-of-noise (Fold 5, 408 samples)",
-    "results": [
-        {
-            "snr_db": "Clean",
-            "label": "Clean (No Noise)",
-            "accuracy": 0.7426,
-            "accuracy_percentage": 74.26,
-            "top3_percentage": 88.48,
-            "macro_f1": 0.7271,
-            "macro_f1_percentage": 72.71,
-            "core_16_accuracy_percentage": 86.72
-        },
-        {
-            "snr_db": 20.0,
-            "label": "20 dB SNR",
-            "accuracy": 0.6912,
-            "accuracy_percentage": 69.12,
-            "top3_percentage": 83.82,
-            "macro_f1": 0.6713,
-            "macro_f1_percentage": 67.13,
-            "core_16_accuracy_percentage": 82.81
-        },
-        {
-            "snr_db": 10.0,
-            "label": "10 dB SNR",
-            "accuracy": 0.6495,
-            "accuracy_percentage": 64.95,
-            "top3_percentage": 79.66,
-            "macro_f1": 0.6278,
-            "macro_f1_percentage": 62.78,
-            "core_16_accuracy_percentage": 81.25
-        },
-        {
-            "snr_db": 5.0,
-            "label": "5 dB SNR",
-            "accuracy": 0.5907,
-            "accuracy_percentage": 59.07,
-            "top3_percentage": 77.21,
-            "macro_f1": 0.5719,
-            "macro_f1_percentage": 57.19,
-            "core_16_accuracy_percentage": 78.12
-        },
-        {
-            "snr_db": 0.0,
-            "label": "0 dB SNR",
-            "accuracy": 0.4951,
-            "accuracy_percentage": 49.51,
-            "top3_percentage": 68.14,
-            "macro_f1": 0.4693,
-            "macro_f1_percentage": 46.93,
-            "core_16_accuracy_percentage": 71.09
-        }
-    ],
-    "sound_in_middle_of_noise": [
-        {
-            "snr_db": 10.0,
-            "label": "Mid-Burst 10 dB Pink",
-            "raw_sed": {
-                "accuracy": 0.5931,
-                "accuracy_percentage": 59.31,
-                "top3_percentage": 76.72,
-                "macro_f1": 0.5665,
-                "macro_f1_percentage": 56.65,
-                "core_16_accuracy_percentage": 78.91
-            },
-            "segment_fused": {
-                "accuracy": 0.576,
-                "accuracy_percentage": 57.6,
-                "top3_percentage": 77.21,
-                "macro_f1": 0.5519,
-                "macro_f1_percentage": 55.19,
-                "core_16_accuracy_percentage": 79.69
-            }
-        },
-        {
-            "snr_db": 5.0,
-            "label": "Mid-Burst 5 dB Pink",
-            "raw_sed": {
-                "accuracy": 0.527,
-                "accuracy_percentage": 52.7,
-                "top3_percentage": 73.53,
-                "macro_f1": 0.5045,
-                "macro_f1_percentage": 50.45,
-                "core_16_accuracy_percentage": 70.31
-            },
-            "segment_fused": {
-                "accuracy": 0.5343,
-                "accuracy_percentage": 53.43,
-                "top3_percentage": 73.77,
-                "macro_f1": 0.5121,
-                "macro_f1_percentage": 51.21,
-                "core_16_accuracy_percentage": 73.44
-            }
-        },
-        {
-            "snr_db": 0.0,
-            "label": "Mid-Burst 0 dB Pink",
-            "raw_sed": {
-                "accuracy": 0.402,
-                "accuracy_percentage": 40.2,
-                "top3_percentage": 66.18,
-                "macro_f1": 0.3849,
-                "macro_f1_percentage": 38.49,
-                "core_16_accuracy_percentage": 63.28
-            },
-            "segment_fused": {
-                "accuracy": 0.4093,
-                "accuracy_percentage": 40.93,
-                "top3_percentage": 62.99,
-                "macro_f1": 0.3958,
-                "macro_f1_percentage": 39.58,
-                "core_16_accuracy_percentage": 63.28
-            }
-        }
-    ]
+  "active_architecture": "yamnet_sed",
+  "description": "Untouched Fold 5 Robustness: Synthetic White/Pink + Unseen MS-SNSD Real Background Noise",
+  "results": [
+    {
+      "snr_label": "Clean Audio",
+      "snr_db": null,
+      "accuracy_percentage": 84.31,
+      "macro_f1_percentage": 83.75,
+      "top3_percentage": 94.36
+    },
+    {
+      "snr_label": "20 dB SNR (Synthetic White)",
+      "snr_db": 20,
+      "accuracy_percentage": 79.9,
+      "macro_f1_percentage": 79.37,
+      "top3_percentage": 91.91
+    },
+    {
+      "snr_label": "10 dB SNR (Synthetic White)",
+      "snr_db": 10,
+      "accuracy_percentage": 67.16,
+      "macro_f1_percentage": 65.57,
+      "top3_percentage": 83.58
+    },
+    {
+      "snr_label": "5 dB SNR (Synthetic White)",
+      "snr_db": 5,
+      "accuracy_percentage": 57.6,
+      "macro_f1_percentage": 56.39,
+      "top3_percentage": 75.0
+    },
+    {
+      "snr_label": "0 dB SNR (Synthetic White)",
+      "snr_db": 0,
+      "accuracy_percentage": 41.18,
+      "macro_f1_percentage": 40.15,
+      "top3_percentage": 61.03
+    }
+  ],
+  "sound_in_middle_of_noise": [
+    {
+      "snr_db": 10,
+      "mode": "Pink Mid-Burst (10 dB)",
+      "accuracy_percentage": 71.08,
+      "top3_percentage": 85.29,
+      "core_16_accuracy_percentage": 77.34,
+      "segment_fused": {
+        "accuracy_percentage": 71.08,
+        "top3_percentage": 85.29,
+        "core_16_accuracy_percentage": 77.34
+      }
+    },
+    {
+      "snr_db": 5,
+      "mode": "Pink Mid-Burst (5 dB)",
+      "accuracy_percentage": 64.71,
+      "top3_percentage": 81.62,
+      "core_16_accuracy_percentage": 70.31,
+      "segment_fused": {
+        "accuracy_percentage": 64.71,
+        "top3_percentage": 81.62,
+        "core_16_accuracy_percentage": 70.31
+      }
+    },
+    {
+      "snr_db": 0,
+      "mode": "Pink Mid-Burst (0 dB)",
+      "accuracy_percentage": 50.98,
+      "top3_percentage": 68.38,
+      "core_16_accuracy_percentage": 53.12,
+      "segment_fused": {
+        "accuracy_percentage": 50.98,
+        "top3_percentage": 68.38,
+        "core_16_accuracy_percentage": 53.12
+      }
+    }
+  ],
+  "realistic_ms_snsd_test_results": [
+    {
+      "snr_label": "Clean Audio",
+      "snr_db": null,
+      "accuracy_percentage": 84.31,
+      "macro_f1_percentage": 83.75,
+      "top3_percentage": 94.36
+    },
+    {
+      "snr_label": "20 dB SNR (MS-SNSD Real Noise)",
+      "snr_db": 20,
+      "accuracy_percentage": 78.92,
+      "macro_f1_percentage": 78.62,
+      "top3_percentage": 92.4
+    },
+    {
+      "snr_label": "10 dB SNR (MS-SNSD Real Noise)",
+      "snr_db": 10,
+      "accuracy_percentage": 74.26,
+      "macro_f1_percentage": 73.37,
+      "top3_percentage": 86.03
+    },
+    {
+      "snr_label": "5 dB SNR (MS-SNSD Real Noise)",
+      "snr_db": 5,
+      "accuracy_percentage": 64.95,
+      "macro_f1_percentage": 64.75,
+      "top3_percentage": 75.98
+    },
+    {
+      "snr_label": "0 dB SNR (MS-SNSD Real Noise)",
+      "snr_db": 0,
+      "accuracy_percentage": 48.53,
+      "macro_f1_percentage": 49.56,
+      "top3_percentage": 65.93
+    }
+  ],
+  "fallback_mobilenet_comparison": {
+    "clean_accuracy": 74.26,
+    "synthetic_white_snr_levels": {
+      "20": 68.14,
+      "10": 68.14,
+      "5": 60.29,
+      "0": 51.72
+    },
+    "realistic_ms_snsd_test_snr_levels": {
+      "20": 67.89,
+      "10": 61.52,
+      "5": 54.41,
+      "0": 41.67
+    }
+  },
+  "panns_cnn14_comparison": {
+    "clean_accuracy": 90.2,
+    "synthetic_white_snr_levels": {
+      "20": 88.48,
+      "10": 81.13,
+      "5": 73.77,
+      "0": 63.97
+    },
+    "realistic_ms_snsd_test_snr_levels": {
+      "20": 87.5,
+      "10": 83.58,
+      "5": 79.66,
+      "0": 70.83
+    }
+  }
 }

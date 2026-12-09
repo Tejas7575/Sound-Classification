@@ -171,6 +171,17 @@ def _run_session_chunked(
     return [np.concatenate(parts, axis=0) for parts in collected]
 
 
+def get_onnx_input_shape(onnx_path: Optional[Path] = None, device: str = "cpu") -> Optional[Tuple[Any, ...]]:
+    """Inspect expected ONNX input tensor shape (e.g. (None, 10, 96, 64) vs (None, 96, 216, 3))."""
+    session = get_gpu_inference_session(onnx_path=onnx_path, device=device)
+    if session is None:
+        return None
+    try:
+        return tuple(session.get_inputs()[0].shape)
+    except Exception:
+        return None
+
+
 def run_sed_inference_batch(
     feature_batch: np.ndarray,
     onnx_path: Optional[Path] = None,
